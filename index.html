@@ -1089,6 +1089,14 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .p-grid .g-views{position:absolute;left:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;
   gap:4px;color:#fff;font-size:.84rem;font-weight:850;text-shadow:0 1px 7px rgba(0,0,0,.85)}
 .p-grid .g-views .tri{font-size:.72rem}
+.p-grid .tile-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:linear-gradient(160deg,#0d7a5c,#06231b);color:#fff;cursor:pointer}
+.p-grid .tile-upload .tu-plus{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  font-size:1.9rem;font-weight:900;line-height:1;background:rgba(255,255,255,.14);
+  box-shadow:inset 0 0 0 2px rgba(233,180,76,.9)}
+.p-grid .tile-upload .tu-label{font-size:.8rem;font-weight:850}
+.p-grid .tile-empty{position:relative;aspect-ratio:3/4;background:#14181f;display:grid;
+  place-items:center;color:rgba(255,255,255,.16);font-size:1.5rem}
 .p-empty2{grid-column:1/-1;background:#fff;text-align:center;padding:46px 26px 52px;color:#5d6470}
 .p-empty2 .pe2-ic{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;
   place-items:center;color:#0b6b4f;background:#eef7f1;border:2.5px solid #e9b44c;font-size:1.9rem}
@@ -2674,6 +2682,15 @@ function renderProfile(){
       '<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'+(btn||"")+'</div>';
   }
   var homeBtn='<button class="btn" type="button" data-p-home>🏠 Home</button>';
+  /* Iddoon kun bakka Reels kuufamanii dha — akka TikTok grid:
+     tile jalqabaa Reels galchuu, kan hafe bakka Reels kee. */
+  function reelsGridEmpty(){
+    var blanks="";
+    for(var i=0;i<8;i++)blanks+='<span class="tile-empty" aria-hidden="true">▶</span>';
+    return '<button class="tile-upload" type="button" data-p-reels '+
+      'aria-label="'+esc(pt("reels"))+'"><span class="tu-plus" aria-hidden="true">+</span>'+
+      '<span class="tu-label">'+esc(pt("reels"))+'</span></button>'+blanks;
+  }
   var reelsBtn='<button class="btn" type="button" data-p-reels>'+esc(pt("reels"))+'</button>';
   var grid="";
   if(tab==="private"){
@@ -2720,9 +2737,7 @@ function renderProfile(){
         '<video src="'+esc(v.url)+'" playsinline muted preload="metadata"></video>'+
         viewsSpan(cardViews(findCard(v.title,"me")))+'</button>';
     }).join("")
-    :emptyState("🎬","Amma Reels hin jiru",
-        (typeof activePlaylist!=="undefined"&&activePlaylist)
-          ?"Playlist kana keessa video hin jiru.":pt("emptyMe"),reelsBtn);
+    :reelsGridEmpty();
   }else{
     grid=LESSONS.length?LESSONS.map(function(l,i){
       var g=THUMB_GRADS[i%THUMB_GRADS.length];
@@ -2731,7 +2746,7 @@ function renderProfile(){
         '<span class="thumb" style="background:linear-gradient(150deg,'+g[0]+','+g[1]+')">'+
         esc(l.title)+'</span>'+viewsSpan(cardViews(findCard(l.title)))+'</button>';
     }).join("")
-    :emptyState("🎬","Amma Reels hin jiru",pt("emptyMe"),reelsBtn);
+    :reelsGridEmpty();
   }
   var favCount=allCards.filter(function(c){
     return c.querySelector("[data-save]").classList.contains("saved")}).length;
@@ -4533,6 +4548,15 @@ async function publishReel(){
     typeof sb!=="undefined"&&sb&&typeof sbUser!=="undefined"&&sbUser;
   if(editorState.privacy==="public"&&!canSave)
     saveError="login";
+  if(saveError==="login"&&typeof sb!=="undefined"&&sb){
+    /* Server jira garuu account hin seenne — Reels kuufamuuf dura
+       seenuu qaba; sheet banamaa tursiisi akka hin badne. */
+    reelsStatus("🔐 Reels kee kuufamuuf dura account keetiin seeni — "+
+      "video kee asitti qophaa'ee jira, hin banne. Seentee booda "+
+      "“Reels Maxxansi” irra deebi'ii tuqi.");
+    toast("🔐 Dura account keetiin seeni — Reels kee sana booda kuufama");
+    return false;
+  }
   if(canSave){
     if(file.size>50*1024*1024){
       reelsStatus("⚠️ Video kun guddaa dha ("+reelsFileSize(file.size)+
@@ -4567,7 +4591,17 @@ async function publishReel(){
       videoUrl=localUrl;reelId="";storagePath="";
     }finally{
       reelsUploading=false;
+      pubBtn.disabled=false;
       pubBtn.textContent="🎬 Reels Maxxansi";
+    }
+    if(!saved){
+      /* Hin kuufamne — sheet hin cufin, dogoggora dhugaa agarsiisi
+         akka irra deebi'ee yaalu danda'u. */
+      reelsStatus("❌ Reels hin kuufamne: "+saveError+
+        " — internet kee ilaaliitii “Reels Maxxansi” irra deebi'ii tuqi. "+
+        "Video kee asitti jira, hin banne.");
+      toast("❌ Reels hin kuufamne — irra deebi'ii yaali");
+      return false;
     }
   }
   var card=makeCard({title:title,caption:caption,tags:tags,
@@ -5681,26 +5715,43 @@ async function sbSaveProfile(){
 }
 /* Reels kuufaman server irraa fe'i: Home irratti hundaaf mul'ata,
    kan kee Profile kee irrattis jiraata. */
-var sbReelsLoaded=false,sbReelsLoading=false;
+var sbReelsLoaded=false,sbReelsLoading=false,sbReelsLoadedFor=null;
 async function sbLoadReels(){
-  if(!sb||sbReelsLoaded||sbReelsLoading)return;
+  if(!sb||sbReelsLoading)return;
+  if(sbReelsLoaded&&sbReelsLoadedFor===(sbUser?sbUser.id:""))return;
   sbReelsLoading=true;
   try{
     var res=await sb.from("reels")
       .select("id,owner,title,caption,video_url,likes,views,created_at")
       .order("created_at",{ascending:false}).limit(50);
     if(res.error||!Array.isArray(res.data))return;
-    sbReelsLoaded=true;
+    sbReelsLoaded=true;sbReelsLoadedFor=sbUser?sbUser.id:"";
     var known={};
     document.querySelectorAll(".short-card[data-reel-id]").forEach(function(c){
       known[c.dataset.reelId]=true});
     var mine=[];
     res.data.forEach(function(row){
       /* URL kuufame server Baraka qofa irraa dhufuu qaba */
-      if(!row||!row.video_url||known[String(row.id)]||
+      if(!row||!row.video_url||
          String(row.video_url).indexOf(
            SB_URL+"/storage/v1/object/public/reels/")!==0)return;
       var isMine=!!(sbUser&&row.owner===sbUser.id);
+      if(known[String(row.id)]){
+        /* Keessummaadhaan fe'amee ture yoo ta'e, amma abbaa isaa
+           ta'uu isaa mirkaneessi akka Profile irratti mul'atu. */
+        if(isMine){
+          var ex=document.querySelector(
+            '.short-card[data-reel-id="'+String(row.id)+'"]');
+          if(ex)ex.dataset.owner="me";
+          mine.push({title:row.title||"Reels Baraka",
+            url:row.video_url,playlist:"",pinned:false,
+            reelId:String(row.id),
+            storagePath:decodeURIComponent(
+              (String(row.video_url).match(
+                /\/object\/public\/reels\/(.+)$/)||[])[1]||"")});
+        }
+        return;
+      }
       var caption=row.caption||"Reels — Baraka. 🌍";
       var tags=(caption.match(/#[\w]+/g)||[]).join(" ")||"#Baraka #Reels";
       var path="";
@@ -5753,7 +5804,7 @@ async function sbEnter(user,announce){
 }
 async function sbLogout(){
   try{if(sb)await sb.auth.signOut()}catch(e){}
-  sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;
+  sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;sbReelsLoadedFor=null;
   document.querySelectorAll(".short-card[data-reel-id]").forEach(function(c){
     stopCardSound(c);c.remove()});
   myVideos=myVideos.filter(function(v){return !v.reelId});
@@ -5865,6 +5916,7 @@ $("loginForm").addEventListener("submit",async function(e){
     showLogin("🌐 Server Baraka hin argamne — keessummaadhaan itti fufi.");
     $("loginGuest").hidden=false;return;
   }
+  sbLoadReels();
   sb.auth.onAuthStateChange(function(event,session){
     if(session&&session.user&&!sbGuest&&event!=="INITIAL_SESSION")
       sbEnter(session.user,event==="SIGNED_IN");
