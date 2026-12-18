@@ -337,7 +337,7 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.inc-btn.yes button{animation:none}}
 
-/* ===== REELS GALCHI — upload qofa, akka Facebook Reels (kaameraa hin jiru) ===== */
+/* ===== REELS GALCHI — kaameraadhaan of waraabi (self) ykn video filadhuu upload godhi ===== */
 .reels-sheet{position:fixed;inset:0;z-index:80;display:none;background:#000}
 .reels-sheet.show{display:block}
 .reels-inner{max-width:540px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;
@@ -346,24 +346,60 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
   padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:rgba(10,15,13,.96);
   border-bottom:1px solid rgba(255,255,255,.12)}
 .reels-head h2{flex:1;text-align:center;font-size:1.08rem}
-.reels-frame{position:relative;flex:none;height:clamp(380px,56dvh,560px);overflow:hidden;
+.reels-frame{position:relative;flex:none;height:clamp(430px,60dvh,580px);overflow:hidden;
   background:radial-gradient(520px 380px at 50% 28%,rgba(13,122,92,.5),transparent 68%),#07120e}
 .reels-frame video{width:100%;height:100%;object-fit:cover;display:none;background:#000}
 .reels-frame video.live{display:block}
 .reels-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:12px;text-align:center;padding:26px 26px 30px;color:#e8f2ed;line-height:1.55}
-.reels-empty .reels-ic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  gap:11px;text-align:center;padding:22px 24px 24px;color:#e8f2ed;line-height:1.5}
+.reels-empty .reels-ic{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;color:#fff;
   background:linear-gradient(145deg,#17a374,#073f34);border:3px solid var(--amber);
   box-shadow:0 18px 40px rgba(13,122,92,.5)}
-.reels-empty .reels-ic svg{width:44px;height:44px}
+.reels-empty .reels-ic svg{width:37px;height:37px}
 .reels-empty h3{font-size:1.32rem}
 .reels-empty p{margin:0;max-width:380px;font-weight:650;color:#cdeedd}
-.reels-pick-btn{width:min(400px,100%);min-height:64px;border:0;border-radius:16px;font-weight:900;
-  font-size:1.1rem;padding:16px 18px;line-height:1.3;color:#fff;margin-top:6px;
-  background:linear-gradient(145deg,#17a374,#0b5c4b);box-shadow:0 16px 36px rgba(13,122,92,.5),
-  inset 0 0 0 2px rgba(227,154,45,.85)}
-.reels-pick-btn:active{transform:scale(.98)}
-.reels-empty small{color:#9fc4b2;font-weight:700;line-height:1.5;max-width:360px}
+.reels-cam-btn,.reels-pick-btn{width:min(400px,100%);min-height:62px;border:0;border-radius:16px;
+  font-weight:900;font-size:1.08rem;padding:14px 18px;line-height:1.3;color:#fff}
+.reels-cam-btn{margin-top:5px;background:linear-gradient(145deg,#fe2c55,#c9183f);
+  box-shadow:0 16px 36px rgba(254,44,85,.42),inset 0 0 0 2px rgba(255,255,255,.35)}
+.reels-pick-btn{background:linear-gradient(145deg,#17a374,#0b5c4b);
+  box-shadow:0 16px 36px rgba(13,122,92,.5),inset 0 0 0 2px rgba(227,154,45,.85)}
+.reels-cam-btn:active,.reels-pick-btn:active{transform:scale(.98)}
+.reels-empty small{color:#9fc4b2;font-weight:700;line-height:1.5;max-width:370px}
+/* kaameraa self — fuula waraabuu akka TikTok */
+.reels-cam{position:absolute;inset:0;z-index:7;background:#000}
+.reels-frame .reels-cam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.reels-frame .reels-cam video.mirror{transform:scaleX(-1)}
+.reels-cam-top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;padding:14px 14px 30px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent)}
+.reels-cam-timer{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.5);
+  border-radius:999px;padding:9px 15px;font-family:Sora,Manrope,sans-serif;font-weight:800;
+  font-size:.95rem;color:#fff;direction:ltr}
+.reels-cam-timer i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
+.reels-cam.recording .reels-cam-timer i{background:#fe2c55;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.reels-cam-progress{position:absolute;z-index:4;top:0;left:0;right:0;height:4px;
+  background:rgba(255,255,255,.25)}
+.reels-cam-progress i{display:block;height:100%;width:0;background:#fe2c55}
+.reels-cam-bottom{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;
+  flex-direction:column;align-items:center;gap:8px;padding:34px 20px 20px;text-align:center;
+  background:linear-gradient(0deg,rgba(0,0,0,.68),transparent)}
+.reels-cam-hint{margin:0;color:#fff;font-weight:750;line-height:1.5;font-size:.93rem;
+  text-shadow:0 2px 9px rgba(0,0,0,.75);max-width:380px}
+.reels-rec{width:80px;height:80px;border-radius:50%;border:5px solid #fff;background:transparent;
+  display:grid;place-items:center;padding:0;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.reels-rec span{width:60px;height:60px;border-radius:50%;background:#fe2c55;display:block;
+  transition:width .18s,height .18s,border-radius .18s}
+.reels-rec:active{transform:scale(.96)}
+.reels-cam.recording .reels-rec{animation:recPulse 1.4s ease-out infinite}
+.reels-cam.recording .reels-rec span{width:32px;height:32px;border-radius:9px}
+@keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(254,44,85,.55)}
+  100%{box-shadow:0 0 0 22px rgba(254,44,85,0)}}
+.reels-rec-label{color:#fff;font-weight:900;font-size:1rem;text-shadow:0 2px 9px rgba(0,0,0,.8)}
+.reels-cam .icon-btn:disabled{opacity:.4}
+@media(prefers-reduced-motion:reduce){
+  .reels-cam.recording .reels-rec,.reels-cam.recording .reels-cam-timer i{animation:none}}
 .reels-file-meta{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;
   background:rgba(0,0,0,.66);border-radius:12px;padding:10px 14px;font-weight:800;font-size:.88rem;
   line-height:1.45;overflow-wrap:anywhere}
@@ -1089,6 +1125,14 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .p-grid .g-views{position:absolute;left:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;
   gap:4px;color:#fff;font-size:.84rem;font-weight:850;text-shadow:0 1px 7px rgba(0,0,0,.85)}
 .p-grid .g-views .tri{font-size:.72rem}
+.p-grid .tile-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:linear-gradient(160deg,#0d7a5c,#06231b);color:#fff;cursor:pointer}
+.p-grid .tile-upload .tu-plus{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  font-size:1.9rem;font-weight:900;line-height:1;background:rgba(255,255,255,.14);
+  box-shadow:inset 0 0 0 2px rgba(233,180,76,.9)}
+.p-grid .tile-upload .tu-label{font-size:.8rem;font-weight:850}
+.p-grid .tile-empty{position:relative;aspect-ratio:3/4;background:#14181f;display:grid;
+  place-items:center;color:rgba(255,255,255,.16);font-size:1.5rem}
 .p-empty2{grid-column:1/-1;background:#fff;text-align:center;padding:46px 26px 52px;color:#5d6470}
 .p-empty2 .pe2-ic{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;
   place-items:center;color:#0b6b4f;background:#eef7f1;border:2.5px solid #e9b44c;font-size:1.9rem}
@@ -1219,7 +1263,7 @@ body.nav-light .nav-badge{border-color:#fff}
       <div class="feed-empty" id="feedEmpty">
         <span class="fe-plus" aria-hidden="true">+</span>
         <h2 data-i18n="feedEmptyTitle">Amma Reels hin jiru</h2>
-        <p data-i18n="feedEmptySub">Video bakka biroo waraabame (+) tuqiitii galchi — asitti mul'ata.</p>
+        <p data-i18n="feedEmptySub">(+) tuqiitii kaameraadhaan of waraabi ykn video galchi — asitti mul'ata.</p>
         <button type="button" id="feedEmptyReels" data-i18n="feedEmptyBtn">🎬 Reels Galchi (+)</button>
       </div>
     </div>
@@ -1600,7 +1644,7 @@ body.nav-light .nav-badge{border-color:#fff}
   </div>
 </div>
 
-<!-- REELS GALCHI akka Facebook — video bakka biroo waraabame upload qofa, kaameraa hin jiru -->
+<!-- REELS GALCHI — kaameraa fuula duraa (self) dhaan of waraabi, ykn video filadhuu upload godhi -->
 <div class="reels-sheet" id="reelsSheet" role="dialog" aria-modal="true" aria-label="Reels galchi">
   <div class="reels-inner">
     <div class="reels-head">
@@ -1612,16 +1656,37 @@ body.nav-light .nav-badge{border-color:#fff}
     <div class="reels-frame">
       <video id="reelsPreview" playsinline controls loop preload="metadata"></video>
       <div class="reels-empty" id="reelsEmpty">
-        <span class="reels-ic" aria-hidden="true"><svg class="ic"><use href="#i-upload"/></svg></span>
-        <h3 data-i18n="reelsPickTitle">Video kee filadhu</h3>
-        <p data-i18n="reelsPickSub">Video bakka biroo waraabame bilbila kee keessaa filadhuutii asitti galchi — akka Facebook Reels.</p>
+        <span class="reels-ic" aria-hidden="true"><svg class="ic"><use href="#i-camera"/></svg></span>
+        <h3 data-i18n="reelsPickTitle">🤳 Of waraabi ykn video filadhu</h3>
+        <p data-i18n="reelsPickSub">Kaameraa fuula duraa (self) dhaan amma asitti of waraabi, yookiin video duraan waraabame bilbila kee keessaa filadhu.</p>
+        <button class="reels-cam-btn" id="reelsCamBtn" type="button" data-i18n="reelsCamBtn">🤳 Kaameraadhaan Of Waraabi</button>
         <button class="reels-pick-btn" id="reelsPickBtn" type="button" data-i18n="reelsPickBtn">📁 Video Filadhuu Galchi</button>
-        <small data-i18n="reelsNoCam">Kaameraan asitti hin banamu — video duraan waraabame qofa galchi.</small>
+        <small data-i18n="reelsCamNote">Waraabdee booda mata-duree barreessiitii “Reels Maxxansi” tuqi — upload ta'ee Home irratti mul'ata. Hanga daqiiqaa 5.</small>
+      </div>
+      <div class="reels-cam" id="reelsCam" hidden>
+        <video id="reelsCamPreview" class="mirror" playsinline muted autoplay></video>
+        <div class="reels-cam-progress" aria-hidden="true"><i id="reelsCamProgress"></i></div>
+        <div class="reels-cam-top">
+          <button class="icon-btn" id="reelsCamClose" type="button" aria-label="Kaameraa cufi">
+            <svg class="ic"><use href="#i-x"/></svg></button>
+          <div class="reels-cam-timer" id="reelsCamTimer" role="timer" aria-label="Yeroo waraabuu">
+            <i aria-hidden="true"></i><span id="reelsCamTime">00:00 / 05:00</span></div>
+          <button class="icon-btn" id="reelsCamFlip" type="button"
+            aria-label="Kaameraa jijjiiri — fuula dura / duuba">
+            <svg class="ic"><use href="#i-flip"/></svg></button>
+        </div>
+        <div class="reels-cam-bottom">
+          <p class="reels-cam-hint" id="reelsCamHint" data-i18n="reelsCamHint">Geengoo diimaa tuqiitii waraabuu jalqabi — sagaleen kees waraabama.</p>
+          <button class="reels-rec" id="reelsRecBtn" type="button" aria-label="Waraabuu jalqabi">
+            <span aria-hidden="true"></span></button>
+          <span class="reels-rec-label" id="reelsRecLabel" data-i18n="reelsRecStart">🔴 Waraabi</span>
+        </div>
       </div>
       <p class="reels-file-meta" id="reelsFileMeta" hidden></p>
       <div class="reels-overlay-preview" id="reelsOverlayPreview" hidden></div>
       <div class="reels-sticker-preview" id="reelsStickerPreview" hidden></div>
       <input type="file" id="reelsFileInput" accept="video/*" hidden>
+      <input type="file" id="reelsCamFileInput" accept="video/*" capture="user" hidden>
     </div>
     <div class="reels-panel">
       <p class="reels-status" id="reelsStatus" role="status"></p>
@@ -1651,8 +1716,9 @@ body.nav-light .nav-badge{border-color:#fff}
       <button class="btn" id="reelsDraftBtn" type="button" disabled
         style="width:100%;min-height:54px;border-radius:14px;margin-top:10px;background:#1e1e1e;color:#fff;border:1.5px solid #3a3a3a">📝 Draft Olkaa'i (session qofa)</button>
       <div class="reels-actions" id="reelsAfter" hidden>
+        <button class="btn" id="reelsRecordAgain" type="button" data-i18n="reelsRecordAgain">🤳 Irra Deebi'ii Waraabi</button>
         <button class="btn" id="reelsChange" type="button" data-i18n="reelsChange">📁 Video Biraa Filadhu</button>
-        <button class="btn" id="reelsShareFile" type="button" data-i18n="shareWorld">🌍 Addunyaaf Qoodi</button>
+        <button class="btn" id="reelsShareFile" type="button" style="grid-column:1/-1" data-i18n="shareWorld">🌍 Addunyaaf Qoodi</button>
       </div>
     </div>
   </div>
@@ -1902,6 +1968,7 @@ body.nav-light .nav-badge{border-color:#fff}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"
   integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"
   crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1927,7 +1994,7 @@ function flashCopied(btn,label){var old=btn.textContent;btn.textContent=label;bt
 
 /* ---------- afaan addunyaa: Afaan Oromoo / English / عربي ---------- */
 var I18N={
-en:{following:"Following",foryou:"For You",searchPh:"Search Reels…",feedEmptyTitle:"No Reels yet",feedEmptySub:"Tap (+) and upload a video you recorded elsewhere — it will appear here.",feedEmptyBtn:"🎬 Upload Reels (+)",close:"Close",
+en:{following:"Following",foryou:"For You",searchPh:"Search Reels…",feedEmptyTitle:"No Reels yet",feedEmptySub:"Tap (+) to record yourself with the camera or upload a video — it will appear here.",feedEmptyBtn:"🎬 Upload Reels (+)",close:"Close",
 callTitle:"Calls — like imo",worldwide:"Call from anywhere in the world",
 online:"To receive calls, open Baraka and enter the call first",videoCall:"Video Call",audioCall:"Audio Call",
 teacherHint:"Mohamedawel: tap to create the link and code; enter first, then send it on WhatsApp.",
@@ -1948,10 +2015,13 @@ stageEmpty:"🎥 Video Call or 📞 Audio Call opens right here in Baraka — li
 mic:"Mic",camera:"Camera",end:"End",liveTitle:"🔔 People in the call now",
 liveEmpty:"No one is in the call right now.",returnCall:"Back to call",
 commentPh:"Write your comment…",send:"Send",
-reelsTitle:"🎬 Upload Reels",reelsPickTitle:"Choose your video",
-reelsPickSub:"Choose a video already recorded elsewhere on your phone and upload it here — like Facebook Reels.",
+reelsTitle:"🎬 Upload Reels",reelsPickTitle:"🤳 Record yourself or choose a video",
+reelsPickSub:"Record yourself now with the front (selfie) camera, or choose a video already recorded on your phone.",
+reelsCamBtn:"🤳 Record Myself with Camera",
 reelsPickBtn:"📁 Choose a Video to Upload",
-reelsNoCam:"No camera opens here — upload a video you recorded before.",
+reelsCamNote:"After recording, write a title and tap “Publish Reel” — it uploads and appears on Home. Up to 5 minutes.",
+reelsCamHint:"Tap the red circle to start recording — your voice is recorded too.",
+reelsRecStart:"🔴 Record",reelsRecordAgain:"🤳 Record Again",
 reelsSession:"✅ A public Reel you publish while signed in is saved on the Baraka server — it stays after you close the page, and everyone sees it on Home. Videos up to 50 MB.",
 reelsTitleLabel:"Reels title *",reelsCaptionLabel:"Description / caption",
 reelsPublish:"🎬 Publish Reel",reelsChange:"📁 Choose Another Video",
@@ -2012,7 +2082,7 @@ liveGuestSub:"Enter your name and the code the host sent you. When the host admi
 liveJoin:"👥 Join Guest LIVE",
 liveNote:"🔔 The host gets notifications only while Baraka is open in the LIVE.",
 liveChatPh:"Write a comment…",liveEnd:"End"},
-ar:{following:"أتابع",foryou:"لك",searchPh:"ابحث في Reels…",feedEmptyTitle:"لا Reels بعد",feedEmptySub:"اضغط (+) وارفع فيديو سجّلته في مكان آخر — سيظهر هنا.",feedEmptyBtn:"🎬 رفع Reels (+)",close:"إغلاق",
+ar:{following:"أتابع",foryou:"لك",searchPh:"ابحث في Reels…",feedEmptyTitle:"لا Reels بعد",feedEmptySub:"اضغط (+) لتسجيل نفسك بالكاميرا أو رفع فيديو — سيظهر هنا.",feedEmptyBtn:"🎬 رفع Reels (+)",close:"إغلاق",
 callTitle:"المكالمات — مثل imo",worldwide:"اتصل من أي مكان في العالم",
 online:"لاستقبال المكالمات، افتح Baraka App وادخل المكالمة أولاً",videoCall:"مكالمة فيديو",audioCall:"مكالمة صوتية",
 teacherHint:"محمد أول: اضغط لإنشاء الرابط والرمز؛ ادخل أولاً ثم أرسله عبر واتساب.",
@@ -2033,10 +2103,13 @@ stageEmpty:"🎥 مكالمة الفيديو أو 📞 المكالمة الصو
 mic:"الميكروفون",camera:"الكاميرا",end:"إنهاء",liveTitle:"🔔 الأشخاص في المكالمة الآن",
 liveEmpty:"لا أحد في المكالمة الآن.",returnCall:"العودة إلى المكالمة",
 commentPh:"اكتب تعليقك…",send:"إرسال",
-reelsTitle:"🎬 رفع Reels",reelsPickTitle:"اختر الفيديو",
-reelsPickSub:"اختر فيديو سجّلته من قبل على هاتفك وارفعه هنا — مثل Facebook Reels.",
+reelsTitle:"🎬 رفع Reels",reelsPickTitle:"🤳 سجّل نفسك أو اختر فيديو",
+reelsPickSub:"سجّل نفسك الآن بالكاميرا الأمامية (سيلفي)، أو اختر فيديو سجّلته من قبل على هاتفك.",
+reelsCamBtn:"🤳 سجّل نفسي بالكاميرا",
 reelsPickBtn:"📁 اختر فيديو للرفع",
-reelsNoCam:"لا تُفتح كاميرا هنا — ارفع فيديو سجّلته من قبل فقط.",
+reelsCamNote:"بعد التسجيل اكتب عنواناً واضغط «نشر الـReel» — يتم رفعه ويظهر في الرئيسية. حتى 5 دقائق.",
+reelsCamHint:"اضغط الدائرة الحمراء لبدء التسجيل — يُسجَّل صوتك أيضاً.",
+reelsRecStart:"🔴 سجّل",reelsRecordAgain:"🤳 سجّل من جديد",
 reelsSession:"✅ يُحفظ الـReel العام الذي تنشره وأنت مسجّل الدخول على خادم Baraka — يبقى بعد إغلاق الصفحة، ويراه الجميع في الرئيسية. فيديو حتى 50 MB.",
 reelsTitleLabel:"عنوان الـReels *",reelsCaptionLabel:"الوصف",
 reelsPublish:"🎬 نشر الـReel",reelsChange:"📁 اختر فيديو آخر",
@@ -2543,7 +2616,7 @@ var PT={
    liveStart:"🔴 LIVE Jalqabi",myProfile:"Profile Koo",videos:"Video",ownerPage:"👑 Abbaa Baraka",
    bioMe:"Baraka irratti Reels galchi, LIVE seeni, namoota hordofi. 🌍",
    bioBaraka:"Geography · Grade 9–12 · Ethiopia · Saudi Arabia · Addunyaa guutuu 🌍",
-   suggest:"Namoota hordofi",emptyMe:"Amma Reels hin galchine. Video bakka biroo waraabame galchi — profile kee irratti mul'ata, namoonni like, share fi follow godhu.",
+   suggest:"Namoota hordofi",emptyMe:"Amma Reels hin galchine. Kaameraadhaan of waraabi ykn video galchi — profile kee irratti mul'ata, namoonni like, share fi follow godhu.",
    emptyFollowing:"Amma nama hin hordofne. @Baraka hordofiitii asitti argi.",
    emptyFollowers:"Amma hordoftoonni hin jiran. Profile kee qoodi, Reels galchi, LIVE jalqabi — namoonni si hordofu.",
    emptyLikes:"Amma like hin goone. Feed irratti ❤️ tuqi yookiin video lama tuqi.",
@@ -2562,7 +2635,7 @@ var PT={
    liveStart:"🔴 Start LIVE",myProfile:"My Profile",videos:"Videos",ownerPage:"👑 Baraka Owner",
    bioMe:"Upload Reels on Baraka, join LIVE, follow people. 🌍",
    bioBaraka:"Geography · Grade 9–12 · Ethiopia · Saudi Arabia · Worldwide 🌍",
-   suggest:"Suggested for you",emptyMe:"No Reels yet. Upload a video you recorded elsewhere — it appears on your profile for likes, shares and follows.",
+   suggest:"Suggested for you",emptyMe:"No Reels yet. Record yourself with the camera or upload a video — it appears on your profile for likes, shares and follows.",
    emptyFollowing:"You are not following anyone yet. Follow @Baraka and see them here.",
    emptyFollowers:"No followers yet. Share your profile, upload Reels and go LIVE — people will follow you.",
    emptyLikes:"No likes yet. Tap ❤️ in the feed or double-tap a video.",
@@ -2581,7 +2654,7 @@ var PT={
    liveStart:"🔴 ابدأ البث",myProfile:"ملفي",videos:"الفيديوهات",ownerPage:"👑 مالك Baraka",
    bioMe:"ارفع Reels على Baraka، انضم إلى البث المباشر، وتابع الناس. 🌍",
    bioBaraka:"الجغرافيا · الصفوف 9–12 · إثيوبيا · السعودية · حول العالم 🌍",
-   suggest:"مقترح لك",emptyMe:"لا Reels بعد. ارفع فيديو سجّلته في مكان آخر — سيظهر في ملفك للإعجاب والمشاركة والمتابعة.",
+   suggest:"مقترح لك",emptyMe:"لا Reels بعد. سجّل نفسك بالكاميرا أو ارفع فيديو — سيظهر في ملفك للإعجاب والمشاركة والمتابعة.",
    emptyFollowing:"لا تتابع أحداً بعد. تابع @Baraka وستراه هنا.",
    emptyFollowers:"لا متابعون بعد. شارك ملفك وارفع Reels وابدأ بثاً — سيتابعك الناس.",
    emptyLikes:"لا إعجاب بعد. اضغط ❤️ في الخلاصة أو انقر الفيديو مرتين.",
@@ -2674,6 +2747,15 @@ function renderProfile(){
       '<b>'+esc(title)+'</b><p>'+esc(msg)+'</p>'+(btn||"")+'</div>';
   }
   var homeBtn='<button class="btn" type="button" data-p-home>🏠 Home</button>';
+  /* Iddoon kun bakka Reels kuufamanii dha — akka TikTok grid:
+     tile jalqabaa Reels galchuu, kan hafe bakka Reels kee. */
+  function reelsGridEmpty(){
+    var blanks="";
+    for(var i=0;i<8;i++)blanks+='<span class="tile-empty" aria-hidden="true">▶</span>';
+    return '<button class="tile-upload" type="button" data-p-reels '+
+      'aria-label="'+esc(pt("reels"))+'"><span class="tu-plus" aria-hidden="true">+</span>'+
+      '<span class="tu-label">'+esc(pt("reels"))+'</span></button>'+blanks;
+  }
   var reelsBtn='<button class="btn" type="button" data-p-reels>'+esc(pt("reels"))+'</button>';
   var grid="";
   if(tab==="private"){
@@ -2720,9 +2802,7 @@ function renderProfile(){
         '<video src="'+esc(v.url)+'" playsinline muted preload="metadata"></video>'+
         viewsSpan(cardViews(findCard(v.title,"me")))+'</button>';
     }).join("")
-    :emptyState("🎬","Amma Reels hin jiru",
-        (typeof activePlaylist!=="undefined"&&activePlaylist)
-          ?"Playlist kana keessa video hin jiru.":pt("emptyMe"),reelsBtn);
+    :reelsGridEmpty();
   }else{
     grid=LESSONS.length?LESSONS.map(function(l,i){
       var g=THUMB_GRADS[i%THUMB_GRADS.length];
@@ -2731,7 +2811,7 @@ function renderProfile(){
         '<span class="thumb" style="background:linear-gradient(150deg,'+g[0]+','+g[1]+')">'+
         esc(l.title)+'</span>'+viewsSpan(cardViews(findCard(l.title)))+'</button>';
     }).join("")
-    :emptyState("🎬","Amma Reels hin jiru",pt("emptyMe"),reelsBtn);
+    :reelsGridEmpty();
   }
   var favCount=allCards.filter(function(c){
     return c.querySelector("[data-save]").classList.contains("saved")}).length;
@@ -3104,7 +3184,7 @@ var NT={
   inboxEmptyT:"Inbox kee duwwaa dha",
   inboxEmpty:"Amma ergaan hin jiru. Like, follow, yaada, call/LIVE afeeraan yeroo ati Baraka bantee jirtu qofa asitti dhufa — server hin jiru, fuula yoo cufte ergaan ni bada.",
   welcomeT:"👋 Baga nagaan dhufte Baraka!",
-  welcomeB:"Home: Reels ilaali. Friends: namoota hordofi. Reels (+): video bakka biroo waraabame galchi."},
+  welcomeB:"Home: Reels ilaali. Friends: namoota hordofi. Reels (+): kaameraadhaan of waraabi ykn video galchi."},
  en:{friends:"Friends",friendsSub:"People you follow and people who follow you, in one place.",
   following:"Following",followers:"Followers",suggested:"Suggested for you",
   invite:"➕ Invite friends",followBack:"Follow back",ads:"Ads",
@@ -3120,7 +3200,7 @@ var NT={
   inboxEmptyT:"Your inbox is empty",
   inboxEmpty:"No messages yet. Likes, follows, comments and call/LIVE invites arrive here only while Baraka is open — there is no server, and messages are gone when you close the page.",
   welcomeT:"👋 Welcome to Baraka!",
-  welcomeB:"Home: watch Reels. Friends: follow people. Reels (+): upload a video recorded elsewhere."},
+  welcomeB:"Home: watch Reels. Friends: follow people. Reels (+): record yourself with the camera or upload a video."},
  ar:{friends:"الأصدقاء",friendsSub:"الأشخاص الذين تتابعهم والذين يتابعونك في مكان واحد.",
   following:"أتابع",followers:"المتابعون",suggested:"مقترح لك",
   invite:"➕ ادعُ أصدقاء",followBack:"تابع بالمقابل",ads:"إعلانات",
@@ -3136,7 +3216,7 @@ var NT={
   inboxEmptyT:"بريدك فارغ",
   inboxEmpty:"لا رسائل بعد. تصل الإعجابات والمتابعات والتعليقات ودعوات المكالمات/البث هنا فقط أثناء فتح Baraka — لا يوجد خادم، وتختفي الرسائل عند إغلاق الصفحة.",
   welcomeT:"👋 مرحباً بك في Baraka!",
-  welcomeB:"شاهد Reels في الرئيسية، وتابع الناس في الأصدقاء، وارفع فيديو سجّلته من قبل بزر Reels (+). كل ما يُرسل إليك يظهر في هذا البريد."}};
+  welcomeB:"شاهد Reels في الرئيسية، وتابع الناس في الأصدقاء، وسجّل نفسك بالكاميرا أو ارفع فيديو بزر Reels (+). كل ما يُرسل إليك يظهر في هذا البريد."}};
 function nt(k){return (NT[lang]&&NT[lang][k])||NT.om[k]||k}
 var friendsTab="following",inboxFilter="all",inboxItems=[],inboxSeq=0,
     sessionFollowers={},sessionPeople={},sessionFollowing={};
@@ -4197,7 +4277,7 @@ var OT={
   aAudio:"Audio Call",aAudioSub:"Sagalee qofaan haasooftu",
   aLive:"Guest LIVE",aLiveSub:"LIVE jalqabi, guest seensisi/baasi",
   aAds:"Beeksisa",aAdsSub:"Galii fi daldaltoota hordofi",
-  aReels:"Reels Galchi",aReelsSub:"Video bakka biroo waraabame maxxansi",
+  aReels:"Reels Galchi",aReelsSub:"Kaameraadhaan of waraabi ykn video maxxansi",
   aProfile:"Profile @Baraka",aProfileSub:"Follower, following fi like ilaali",
   aInstall:"App Buufadhu",aInstallSub:"Baraka bilbila irratti kaa'i",
   aShare:"Linkii Ergi",aShareSub:"Namni linkiin app buufata",
@@ -4235,7 +4315,7 @@ var OT={
   aAudio:"Audio Call",aAudioSub:"Voice only",
   aLive:"Guest LIVE",aLiveSub:"Start LIVE, admit/remove guests",
   aAds:"Advertising",aAdsSub:"Follow income and businesses",
-  aReels:"Upload Reels",aReelsSub:"Publish a video recorded elsewhere",
+  aReels:"Upload Reels",aReelsSub:"Record yourself with the camera or publish a video",
   aProfile:"@Baraka Profile",aProfileSub:"See followers, following and likes",
   aInstall:"Download App",aInstallSub:"Put Baraka on the phone",
   aShare:"Send Link",aShareSub:"People download the app from the link",
@@ -4273,7 +4353,7 @@ var OT={
   aAudio:"مكالمة صوتية",aAudioSub:"الصوت فقط",
   aLive:"بث الضيوف",aLiveSub:"ابدأ البث واقبل/أزل الضيوف",
   aAds:"الإعلانات",aAdsSub:"تابع الدخل والشركات",
-  aReels:"رفع Reels",aReelsSub:"انشر فيديو سجّلته في مكان آخر",
+  aReels:"رفع Reels",aReelsSub:"سجّل نفسك بالكاميرا أو انشر فيديو",
   aProfile:"ملف @Baraka",aProfileSub:"شاهد المتابعين والإعجاب",
   aInstall:"تحميل التطبيق",aInstallSub:"ضع Baraka على الهاتف",
   aShare:"إرسال الرابط",aShareSub:"يحمّل الناس التطبيق من الرابط",
@@ -4434,7 +4514,9 @@ $("ownerBody").addEventListener("click",async function(e){
   },250);
 })();
 
-/* ---------- REELS GALCHI akka Facebook — upload qofa, kaameraa/waraabuu hin jiru ---------- */
+/* ---------- REELS GALCHI — kaameraa fuula duraa (self) dhaan of waraabi,
+   ykn video filadhuu upload godhi. Waraabame booda file ta'ee
+   karaa upload isa duraa (handleReelsFile → publishReel) deema. ---------- */
 var reelsFile=null,reelsUrl="",reelsPublished=false,reelsUrlPublished=false;
 function reelsStatus(msg){$("reelsStatus").textContent=msg}
 function reelsSetButtons(){
@@ -4463,6 +4545,9 @@ function openReelsUpload(){
   $("reelsSheet").querySelector(".reels-inner").scrollTo({top:0});
 }
 function closeReelsUpload(){
+  /* Kaameraan banamee yoo jiraate cufi; waraabaa yoo jiraate
+     dhaabiitii video waraabame olkaa'i akka hin badne. */
+  stopReelsCamera(true);
   var pv=$("reelsPreview");if(pv)pv.pause();
   $("reelsSheet").classList.remove("show");
   document.body.classList.remove("reels-open");
@@ -4483,7 +4568,8 @@ function reelsFileSize(bytes){
   if(bytes>=1048576)return (bytes/1048576).toFixed(1)+" MB";
   return Math.max(1,Math.round(bytes/1024))+" KB";
 }
-function handleReelsFile(file){
+function handleReelsFile(file,opts){
+  opts=opts||{};
   if(!file)return;
   var isVideo=(file.type&&file.type.indexOf("video")===0)||
     /\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(file.name||"");
@@ -4492,6 +4578,7 @@ function handleReelsFile(file){
      !(typeof drafts!=="undefined"&&drafts.some(function(d){return d.url===reelsUrl})))
     URL.revokeObjectURL(reelsUrl);
   reelsFile=file;reelsPublished=false;reelsUrlPublished=false;
+  pendingReelUpload=null;
   reelsUrl=URL.createObjectURL(file);
   if(!$("reelsTitleInput").value.trim())
     $("reelsTitleInput").value=file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ");
@@ -4500,14 +4587,18 @@ function handleReelsFile(file){
   $("reelsEmpty").style.display="none";
   var meta=$("reelsFileMeta");
   meta.hidden=false;
-  meta.textContent="🎬 "+file.name+" · "+reelsFileSize(file.size);
+  var metaBase=(opts.recorded?"🤳 ":"🎬 ")+file.name+" · "+reelsFileSize(file.size);
+  meta.textContent=metaBase+(opts.duration?" · "+fmt(Math.round(opts.duration)):"");
   pv.onloadedmetadata=function(){
     if(pv.duration&&isFinite(pv.duration))
-      meta.textContent="🎬 "+file.name+" · "+reelsFileSize(file.size)+" · "+fmt(Math.round(pv.duration));
+      meta.textContent=metaBase+" · "+fmt(Math.round(pv.duration));
   };
   applyEditorPreview();
   var p=pv.play();if(p&&p.catch)p.catch(function(){});
-  reelsStatus("✅ Video qophaa'eera — filter, sticker, sagalee filadhuutii “Reels Maxxansi” tuqi.");
+  reelsStatus(opts.recorded
+    ?"✅ Of waraabdeetta"+(opts.duration?" ("+fmt(Math.round(opts.duration))+")":"")+
+      " — ilaali, mata-duree barreessiitii “Reels Maxxansi” tuqi, upload ta'ee Home irratti mul'ata."
+    :"✅ Video qophaa'eera — filter, sticker, sagalee filadhuutii “Reels Maxxansi” tuqi.");
   reelsSetButtons();
   $("reelsSheet").querySelector(".reels-inner").scrollTo({top:0});
 }
@@ -4515,7 +4606,364 @@ $("reelsFileInput").addEventListener("change",function(){
   var file=this.files&&this.files[0];this.value="";
   handleReelsFile(file);
 });
-var reelsUploading=false;
+
+/* ---------- KAAMERAA SELF — of waraabiitii upload godhi ----------
+   Kaameraa fuula duraa banama, geengoo diimaa tuqinaan waraabuu
+   jalqaba (sagalee waliin, hanga daqiiqaa 5). Dhaabnaan video
+   file ta'ee preview irratti mul'ata; “Reels Maxxansi” tuqinaan
+   upload ta'a. Kaameraan fuula keessatti yoo hin banamne
+   (fakkeenya: WhatsApp keessatti), kaameraa bilbilaa mataa isaa
+   banamee achiis of waraaban — video deebi'ee asitti galcha. */
+var CAM_MAX_SEC=300; /* daqiiqaa 5 */
+var camStream=null,camRecorder=null,camChunks=[],camFacing="user",
+    camTimerInt=null,camStartedAt=0,camRecording=false,camStarting=false,
+    camMime="",camUseNativeNext=false,camLastDuration=0;
+function camText(om,en,ar){return lang==="en"?en:(lang==="ar"?ar:om)}
+function camSetUI(){
+  var box=$("reelsCam");
+  box.classList.toggle("recording",camRecording);
+  $("reelsRecLabel").textContent=camRecording
+    ?camText("⏹ Dhaabi","⏹ Stop","⏹ إيقاف")
+    :camText("🔴 Waraabi","🔴 Record","🔴 سجّل");
+  $("reelsRecBtn").setAttribute("aria-label",camRecording
+    ?camText("Waraabuu dhaabi","Stop recording","إيقاف التسجيل")
+    :camText("Waraabuu jalqabi","Start recording","بدء التسجيل"));
+  $("reelsCamHint").textContent=camRecording
+    ?camText("Waraabamaa jira… dhaabuuf geengoo diimaa irra deebi'ii tuqi.",
+             "Recording… tap the red circle again to stop.",
+             "جارٍ التسجيل… اضغط الدائرة الحمراء مرة أخرى للإيقاف.")
+    :camText("Geengoo diimaa tuqiitii waraabuu jalqabi — sagaleen kees waraabama.",
+             "Tap the red circle to start recording — your voice is recorded too.",
+             "اضغط الدائرة الحمراء لبدء التسجيل — يُسجَّل صوتك أيضاً.");
+  $("reelsCamFlip").disabled=camRecording||camStarting;
+  $("reelsCamClose").disabled=camStarting;
+}
+function camSetTime(sec){
+  $("reelsCamTime").textContent=fmt(Math.min(sec,CAM_MAX_SEC))+" / "+fmt(CAM_MAX_SEC);
+  $("reelsCamProgress").style.width=
+    Math.min(100,sec/CAM_MAX_SEC*100)+"%";
+}
+function camStopStream(){
+  if(camTimerInt){clearInterval(camTimerInt);camTimerInt=null}
+  if(camStream){
+    camStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+    camStream=null;
+  }
+  var pv=$("reelsCamPreview");
+  if(pv){pv.pause();pv.srcObject=null}
+}
+/* Kaameraa cufi. keepRecording=true yoo ta'e, waraabaa jiru
+   dhaabiitii video isaa olkaa'a (fuula cufnaan hin badu). */
+function stopReelsCamera(keepRecording){
+  if(camRecording&&camRecorder&&camRecorder.state!=="inactive"){
+    if(keepRecording){
+      /* Dhaabi, garuu stream hin cufin hanga video xumuramutti —
+         camFinishRecording booda ofumaan cufa */
+      camLastDuration=(Date.now()-camStartedAt)/1000;
+      camRecording=false;
+      if(camTimerInt){clearInterval(camTimerInt);camTimerInt=null}
+      $("reelsCam").hidden=true;
+      camSetTime(0);camSetUI();
+      try{camRecorder.stop()}catch(e){camFinishRecording()}
+      return;
+    }
+    camRecorder.onstop=null;try{camRecorder.stop()}catch(e){}
+  }
+  camRecording=false;
+  camStopStream();
+  $("reelsCam").hidden=true;
+  camSetTime(0);camSetUI();
+}
+function camPickMime(){
+  if(typeof MediaRecorder==="undefined"||!MediaRecorder.isTypeSupported)
+    return "";
+  var types=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4",
+    "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(var i=0;i<types.length;i++){
+    try{if(MediaRecorder.isTypeSupported(types[i]))return types[i]}catch(e){}
+  }
+  return "";
+}
+function camNativeFallback(){
+  /* Kaameraa bilbilaa mataa isaa — fuula duraa (self) dhaan banama */
+  $("reelsCamFileInput").click();
+}
+$("reelsCamFileInput").addEventListener("change",function(){
+  var file=this.files&&this.files[0];this.value="";
+  if(file)handleReelsFile(file,{recorded:true});
+});
+async function camStartStream(){
+  var attempts=[
+    {video:{facingMode:{ideal:camFacing},width:{ideal:720},
+      height:{ideal:1280},frameRate:{ideal:30}},
+     audio:{echoCancellation:true,noiseSuppression:true}},
+    {video:{facingMode:camFacing},audio:true},
+    {video:true,audio:true},
+    {video:true,audio:false}
+  ];
+  var lastErr=null;
+  for(var i=0;i<attempts.length;i++){
+    try{return await navigator.mediaDevices.getUserMedia(attempts[i])}
+    catch(e){
+      lastErr=e;
+      /* Hayyamni yoo dhowwame irra deddeebi'anii hin gaafatin */
+      if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;
+    }
+  }
+  throw lastErr||new Error("camera");
+}
+async function openReelsCamera(){
+  if(camStarting||camRecording)return;
+  if(camUseNativeNext){camNativeFallback();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
+     typeof MediaRecorder==="undefined"){
+    reelsStatus(camText(
+      "📷 Kaameraan fuula kana keessatti hin banamu — kaameraa bilbilaa kee banameera, achitti of waraabiitii deebi'i.",
+      "📷 The in-page camera is not available here — your phone camera opens instead; record yourself there and come back.",
+      "📷 الكاميرا داخل الصفحة غير متاحة هنا — تُفتح كاميرا هاتفك؛ سجّل نفسك هناك وارجع."));
+    camNativeFallback();
+    return;
+  }
+  camStarting=true;camSetUI();
+  var pv=$("reelsPreview");if(pv)pv.pause();
+  $("reelsCam").hidden=false;
+  $("reelsCamPreview").classList.toggle("mirror",camFacing==="user");
+  camSetTime(0);
+  $("reelsCamHint").textContent=camText(
+    "📷 Kaameraan banamaa jira… hayyama kaameraa fi sagalee kenni.",
+    "📷 Opening the camera… allow camera and microphone access.",
+    "📷 جارٍ فتح الكاميرا… اسمح بالكاميرا والميكروفون.");
+  try{
+    camStream=await camStartStream();
+    var cpv=$("reelsCamPreview");
+    cpv.srcObject=camStream;
+    cpv.classList.toggle("mirror",camFacing==="user");
+    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+    camStarting=false;camSetUI();
+    if(!camStream.getAudioTracks().length)
+      $("reelsCamHint").textContent=camText(
+        "Geengoo diimaa tuqiitii waraabuu jalqabi. (Sagaleen hin jiru — hayyama sagalee hin kennine.)",
+        "Tap the red circle to start recording. (No sound — microphone was not allowed.)",
+        "اضغط الدائرة الحمراء لبدء التسجيل. (بدون صوت — لم يُسمح بالميكروفون.)");
+    $("reelsSheet").querySelector(".reels-inner").scrollTo({top:0});
+  }catch(e){
+    camStarting=false;
+    stopReelsCamera(false);
+    /* Itti aansee tuqinaan kaameraa bilbilaa mataa isaa haa banamu —
+       WhatsApp keessatti kaameraan fuulaa yeroo baay'ee hin banamu */
+    camUseNativeNext=true;
+    $("reelsCamBtn").textContent=camText(
+      "📷 Kaameraa Bilbilaa Baniitii Of Waraabi",
+      "📷 Open Phone Camera and Record Myself",
+      "📷 افتح كاميرا الهاتف وسجّل نفسي");
+    var denied=e&&(e.name==="NotAllowedError"||e.name==="SecurityError");
+    reelsStatus(denied
+      ?camText("⚠️ Hayyamni kaameraa dhowwameera. Amma buttoona diimaa irra deebi'ii tuqi — kaameraa bilbilaa kee banamee achitti of waraabda, video asitti deebi'a. Yookiin browser keessatti hayyama kaameraa kenni.",
+               "⚠️ Camera permission was denied. Tap the red button again — your phone camera opens, you record there, and the video comes back here. Or allow the camera in your browser.",
+               "⚠️ تم رفض إذن الكاميرا. اضغط الزر الأحمر مرة أخرى — تُفتح كاميرا هاتفك، تسجّل هناك، ويعود الفيديو إلى هنا. أو اسمح بالكاميرا في المتصفح.")
+      :camText("⚠️ Kaameraan asitti hin banamne. Amma buttoona diimaa irra deebi'ii tuqi — kaameraa bilbilaa kee banamee achitti of waraabda, video asitti deebi'a.",
+               "⚠️ The camera could not open here. Tap the red button again — your phone camera opens, you record there, and the video comes back here.",
+               "⚠️ لم تُفتح الكاميرا هنا. اضغط الزر الأحمر مرة أخرى — تُفتح كاميرا هاتفك، تسجّل هناك، ويعود الفيديو إلى هنا."));
+    toast(camText("📷 Kaameraa bilbilaa fayyadami — buttoona diimaa irra deebi'ii tuqi",
+                  "📷 Use the phone camera — tap the red button again",
+                  "📷 استخدم كاميرا الهاتف — اضغط الزر الأحمر مرة أخرى"));
+  }
+}
+function camFinishRecording(){
+  var type=(camRecorder&&camRecorder.mimeType)||camMime||"video/webm";
+  var blob=new Blob(camChunks,{type:type});
+  camChunks=[];
+  var dur=camLastDuration;
+  stopReelsCamera(false);
+  if(!blob.size||dur<1){
+    reelsStatus(camText(
+      "⚠️ Video waraabame gabaabaa dha — irra deebi'ii waraabi (yoo xiqqaate sekondii 1).",
+      "⚠️ That recording was too short — record again (at least 1 second).",
+      "⚠️ التسجيل قصير جداً — سجّل من جديد (ثانية واحدة على الأقل)."));
+    return;
+  }
+  var ext=type.indexOf("mp4")>=0?"mp4":"webm";
+  var file;
+  try{
+    file=new File([blob],"Baraka-self-video."+ext,{type:type});
+  }catch(e){
+    file=blob;file.name="Baraka-self-video."+ext;
+  }
+  handleReelsFile(file,{recorded:true,duration:dur});
+}
+function camStartRecording(){
+  if(!camStream||camRecording)return;
+  camChunks=[];camMime=camPickMime();
+  /* Daqiiqaa 5 guutuun 50 MB upload keessa akka galu bitrate
+     gadi buufameera: (1.1 Mbps + 96 kbps) x 300s / 8 = ~45 MB. */
+  var opts={videoBitsPerSecond:1100000,audioBitsPerSecond:96000};
+  if(camMime)opts.mimeType=camMime;
+  try{camRecorder=new MediaRecorder(camStream,opts)}
+  catch(e){
+    /* Mime yoo dide, bitrate qofa qabadhu — file guddaa hin ta'u */
+    try{camRecorder=new MediaRecorder(camStream,
+      {videoBitsPerSecond:1100000,audioBitsPerSecond:96000})}
+    catch(e1){try{camRecorder=new MediaRecorder(camStream)}
+    catch(e2){
+      reelsStatus(camText(
+        "⚠️ Waraabuun bilbila kana irratti hin deeggaramu — buttoona diimaa irra deebi'ii tuqiitii kaameraa bilbilaa fayyadami.",
+        "⚠️ Recording is not supported on this phone — tap the red button again to use the phone camera.",
+        "⚠️ التسجيل غير مدعوم على هذا الهاتف — اضغط الزر الأحمر مرة أخرى لاستخدام كاميرا الهاتف."));
+      camUseNativeNext=true;
+      stopReelsCamera(false);
+      return;
+    }}
+  }
+  camRecorder.ondataavailable=function(e){
+    if(e.data&&e.data.size)camChunks.push(e.data)};
+  camRecorder.onstop=function(){camFinishRecording()};
+  camRecorder.onerror=function(){
+    camRecording=false;camSetUI();
+    reelsStatus(camText("⚠️ Waraabuun citeera — irra deebi'ii yaali.",
+      "⚠️ Recording stopped with an error — try again.",
+      "⚠️ توقف التسجيل بسبب خطأ — حاول مرة أخرى."));
+  };
+  try{camRecorder.start(250)}catch(e){
+    reelsStatus(camText("⚠️ Waraabuun hin jalqabne — irra deebi'ii yaali.",
+      "⚠️ Recording could not start — try again.",
+      "⚠️ لم يبدأ التسجيل — حاول مرة أخرى."));
+    return;
+  }
+  camRecording=true;camStartedAt=Date.now();camLastDuration=0;
+  camSetTime(0);camSetUI();
+  camTimerInt=setInterval(function(){
+    var sec=(Date.now()-camStartedAt)/1000;
+    camLastDuration=sec;
+    camSetTime(Math.floor(sec));
+    if(sec>=CAM_MAX_SEC)camStopRecording();
+  },200);
+}
+function camStopRecording(){
+  if(!camRecording)return;
+  camLastDuration=(Date.now()-camStartedAt)/1000;
+  camRecording=false;
+  if(camTimerInt){clearInterval(camTimerInt);camTimerInt=null}
+  camSetUI();
+  if(camRecorder&&camRecorder.state!=="inactive"){
+    try{camRecorder.stop()}catch(e){camFinishRecording()}
+  }else camFinishRecording();
+}
+$("reelsCamBtn").addEventListener("click",openReelsCamera);
+$("reelsRecordAgain").addEventListener("click",openReelsCamera);
+$("reelsRecBtn").addEventListener("click",function(){
+  if(camRecording)camStopRecording();else camStartRecording();
+});
+$("reelsCamClose").addEventListener("click",function(){
+  stopReelsCamera(false);
+  if(!reelsFile)$("reelsEmpty").style.display="flex";
+});
+$("reelsCamFlip").addEventListener("click",async function(){
+  if(camRecording||camStarting||!camStream)return;
+  camFacing=camFacing==="user"?"environment":"user";
+  camStarting=true;camSetUI();
+  camStopStream();
+  try{
+    camStream=await camStartStream();
+    var cpv=$("reelsCamPreview");
+    cpv.srcObject=camStream;
+    cpv.classList.toggle("mirror",camFacing==="user");
+    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+  }catch(e){
+    camFacing=camFacing==="user"?"environment":"user";
+    try{
+      camStream=await camStartStream();
+      var cpv2=$("reelsCamPreview");
+      cpv2.srcObject=camStream;
+      cpv2.classList.toggle("mirror",camFacing==="user");
+      var p2=cpv2.play();if(p2&&p2.catch)p2.catch(function(){});
+    }catch(e2){stopReelsCamera(false)}
+    toast(camText("📷 Kaameraan biraa hin banamne",
+      "📷 The other camera could not open","📷 لم تُفتح الكاميرا الأخرى"));
+  }
+  camStarting=false;camSetUI();
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&camRecording)camStopRecording();
+});
+var reelsUploading=false,pendingReelUpload=null;
+function reelsMime(file,ext){
+  var t=String((file&&file.type)||"").toLowerCase();
+  if(t&&t!=="application/octet-stream")return t;
+  var map={mp4:"video/mp4",m4v:"video/x-m4v",mov:"video/quicktime",
+    webm:"video/webm","3gp":"video/3gpp",mkv:"video/x-matroska",
+    avi:"video/x-msvideo"};
+  return map[ext]||"video/mp4";
+}
+/* Dogoggora server Afaan Oromootiin ibsi — sababni dhugaa
+   hin dhokatin, akka namni maal gochuu qabu beeku. */
+function reelsSaveErrorText(raw){
+  var m=String(raw||"");
+  if(/bucket not found|nosuchbucket/i.test(m))
+    return "kuusaan video server irratti hin uumamne (bucket “reels” hin jiru) — Abbaa Baraka Supabase irratti SQL kuusaa hojjechuu qaba";
+  if(/baraka-login-required|jwt expired|invalid token|not authenticated/i.test(m))
+    return "seensi kee dhumeera — Settings keessatti ba'iitii deebi'ii seeni, sana booda irra deebi'i yaali";
+  if(/row-level security|violates.*policy/i.test(m))
+    return "hayyama kuusaa server hin jiru (RLS) — Abbaa Baraka beeksisi";
+  if(/payload too large|entity too large|file size|413/i.test(m))
+    return "video kun server bilisaaf guddaa dha — video gabaabaa ykn xiqqaa filadhu";
+  if(/mime|invalid file type|not allowed/i.test(m))
+    return "gosa video kana server hin fudhatu — video MP4 filadhu";
+  if(/fetch|network|timeout|timed out|connection/i.test(m))
+    return "internet citeera — internet kee ilaaliitii irra deebi'i yaali";
+  return m||"dogoggora hin beekamne";
+}
+function reelsShowStatus(msg){
+  reelsStatus(msg);
+  var el=$("reelsStatus");
+  if(el&&el.scrollIntoView)
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function reelsFreshSession(){
+  try{
+    var r=await sb.auth.getSession();
+    var s=r&&r.data&&r.data.session;
+    if(s&&s.user){sbUser=s.user;return s}
+  }catch(e){}
+  return null;
+}
+/* Video guddaa (>6 MB) karaa resumable (TUS) kuusi: internet
+   yoo cite bakka dhaabbatetti itti fufa, progress % mul'ata. */
+function reelsTusUpload(file,path,token,contentType,onProgress){
+  return new Promise(function(resolve,reject){
+    if(typeof tus==="undefined"||!tus.Upload){
+      reject(new Error("tus hin jiru"));return;
+    }
+    var upload=new tus.Upload(file,{
+      endpoint:SB_URL+"/storage/v1/upload/resumable",
+      retryDelays:[0,3000,5000,10000,20000],
+      headers:{authorization:"Bearer "+token,apikey:SB_KEY,
+        "x-upsert":"false"},
+      uploadDataDuringCreation:true,
+      removeFingerprintOnSuccess:true,
+      metadata:{bucketName:"reels",objectName:path,
+        contentType:contentType,cacheControl:"3600"},
+      chunkSize:6*1024*1024,
+      onError:function(err){
+        var msg=String((err&&err.message)||err||"");
+        try{
+          var body=err.originalResponse&&err.originalResponse.getBody();
+          var parsed=body?JSON.parse(body):null;
+          if(parsed&&(parsed.message||parsed.error))
+            msg=String(parsed.message||parsed.error);
+        }catch(e){}
+        reject(new Error(msg));
+      },
+      onProgress:function(sent,total){
+        if(onProgress&&total)onProgress(Math.round(sent/total*100));
+      },
+      onSuccess:function(){resolve()}
+    });
+    upload.findPreviousUploads().then(function(prev){
+      if(prev&&prev.length)upload.resumeFromPreviousUpload(prev[0]);
+      upload.start();
+    }).catch(function(){upload.start()});
+  });
+}
 async function publishReel(){
   if(!reelsFile||reelsUploading)return false;
   var title=$("reelsTitleInput").value.trim();
@@ -4533,9 +4981,18 @@ async function publishReel(){
     typeof sb!=="undefined"&&sb&&typeof sbUser!=="undefined"&&sbUser;
   if(editorState.privacy==="public"&&!canSave)
     saveError="login";
+  if(saveError==="login"&&typeof sb!=="undefined"&&sb){
+    /* Server jira garuu account hin seenne — Reels kuufamuuf dura
+       seenuu qaba; sheet banamaa tursiisi akka hin badne. */
+    reelsStatus("🔐 Reels kee kuufamuuf dura account keetiin seeni — "+
+      "video kee asitti qophaa'ee jira, hin banne. Seentee booda "+
+      "“Reels Maxxansi” irra deebi'ii tuqi.");
+    toast("🔐 Dura account keetiin seeni — Reels kee sana booda kuufama");
+    return false;
+  }
   if(canSave){
     if(file.size>50*1024*1024){
-      reelsStatus("⚠️ Video kun guddaa dha ("+reelsFileSize(file.size)+
+      reelsShowStatus("⚠️ Video kun guddaa dha ("+reelsFileSize(file.size)+
         ") — server bilisaa hanga 50 MB qofa fudhata. Video gabaabaa "+
         "ykn xiqqaa filadhu.");
       return false;
@@ -4546,28 +5003,81 @@ async function publishReel(){
     reelsStatus("⏳ Video kee server Baraka irratti kuufamaa jira ("+
       reelsFileSize(file.size)+") — internet kee irratti hundaa'a, xiqqoo eegi…");
     try{
-      var ext=(file.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"mp4";
-      storagePath=sbUser.id+"/"+Date.now()+"-"+
-        Math.random().toString(36).slice(2,8)+"."+ext.toLowerCase();
-      var up=await sb.storage.from("reels").upload(storagePath,file,{
-        contentType:file.type||"video/mp4",upsert:false});
-      if(up.error)throw up.error;
-      var pub=sb.storage.from("reels").getPublicUrl(storagePath);
-      videoUrl=pub&&pub.data?pub.data.publicUrl:"";
-      if(!videoUrl)throw new Error("public url hin argamne");
+      /* Session haaromsi: token dhumee yoo jiraate upload
+         RLS dhaan kufee sababni hin mul'atu ture. */
+      var session=await reelsFreshSession();
+      if(!session||!session.user)
+        throw new Error("baraka-login-required");
+      var uid=session.user.id;
+      var ext=((file.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"mp4")
+        .toLowerCase();
+      var contentType=reelsMime(file,ext);
+      if(pendingReelUpload&&pendingReelUpload.file===file&&
+         pendingReelUpload.uid===uid){
+        /* Video duraan kuufameera, maxxansi qofa kufee ture —
+           irra deebi'ee upload hin godhin. */
+        storagePath=pendingReelUpload.path;
+        videoUrl=pendingReelUpload.url;
+        reelsStatus("⏳ Video duraan kuufameera — amma maxxansa qofa xumurra…");
+      }else{
+        storagePath=uid+"/"+Date.now()+"-"+
+          Math.random().toString(36).slice(2,8)+"."+ext;
+        if(file.size>6*1024*1024&&
+           typeof tus!=="undefined"&&tus.Upload){
+          var lastPct=-1;
+          await reelsTusUpload(file,storagePath,
+            session.access_token,contentType,function(pct){
+              if(pct===lastPct)return;lastPct=pct;
+              pubBtn.textContent="⏳ Video kuufamaa jira… "+pct+
+                "% — eegi, fuula hin cufin";
+              reelsStatus("⏳ Video kee kuufamaa jira: "+pct+"% ("+
+                reelsFileSize(file.size)+") — internet yoo cites "+
+                "bakka dhaabbatetti itti fufa.");
+            });
+        }else{
+          var up=await sb.storage.from("reels").upload(storagePath,file,{
+            contentType:contentType,upsert:false});
+          if(up.error)throw up.error;
+        }
+        var pub=sb.storage.from("reels").getPublicUrl(storagePath);
+        videoUrl=pub&&pub.data?pub.data.publicUrl:"";
+        if(!videoUrl)throw new Error("public url hin argamne");
+        pendingReelUpload={file:file,uid:uid,path:storagePath,url:videoUrl};
+      }
       var ins=await sb.from("reels")
-        .insert({owner:sbUser.id,title:title,caption:caption,
+        .insert({owner:uid,title:title,caption:caption,
           video_url:videoUrl})
         .select("id").maybeSingle();
+      if(ins.error&&/fetch|network|timeout/i.test(
+           String(ins.error.message||""))){
+        await new Promise(function(r){setTimeout(r,1500)});
+        ins=await sb.from("reels")
+          .insert({owner:uid,title:title,caption:caption,
+            video_url:videoUrl})
+          .select("id").maybeSingle();
+      }
       if(ins.error)throw ins.error;
       reelId=ins.data&&ins.data.id?String(ins.data.id):"";
-      saved=true;
+      saved=true;pendingReelUpload=null;
     }catch(err){
       saveError=String((err&&err.message)||err||"");
       videoUrl=localUrl;reelId="";storagePath="";
     }finally{
       reelsUploading=false;
+      pubBtn.disabled=false;
       pubBtn.textContent="🎬 Reels Maxxansi";
+    }
+    if(!saved){
+      /* Hin kuufamne — sheet hin cufin, sababa dhugaa bakka
+         mul'atutti agarsiisi akka maal gochuu qabu beeku. */
+      var friendly=reelsSaveErrorText(saveError);
+      reelsShowStatus("❌ Reels hin kuufamne: "+friendly+
+        " — “Reels Maxxansi” irra deebi'ii tuqi. "+
+        "Video kee asitti jira, hin banne."+
+        (saveError&&friendly.indexOf(saveError)<0
+          ?" ("+saveError+")":""));
+      toast("❌ Reels hin kuufamne — "+friendly);
+      return false;
     }
   }
   var card=makeCard({title:title,caption:caption,tags:tags,
@@ -5681,26 +6191,43 @@ async function sbSaveProfile(){
 }
 /* Reels kuufaman server irraa fe'i: Home irratti hundaaf mul'ata,
    kan kee Profile kee irrattis jiraata. */
-var sbReelsLoaded=false,sbReelsLoading=false;
+var sbReelsLoaded=false,sbReelsLoading=false,sbReelsLoadedFor=null;
 async function sbLoadReels(){
-  if(!sb||sbReelsLoaded||sbReelsLoading)return;
+  if(!sb||sbReelsLoading)return;
+  if(sbReelsLoaded&&sbReelsLoadedFor===(sbUser?sbUser.id:""))return;
   sbReelsLoading=true;
   try{
     var res=await sb.from("reels")
       .select("id,owner,title,caption,video_url,likes,views,created_at")
       .order("created_at",{ascending:false}).limit(50);
     if(res.error||!Array.isArray(res.data))return;
-    sbReelsLoaded=true;
+    sbReelsLoaded=true;sbReelsLoadedFor=sbUser?sbUser.id:"";
     var known={};
     document.querySelectorAll(".short-card[data-reel-id]").forEach(function(c){
       known[c.dataset.reelId]=true});
     var mine=[];
     res.data.forEach(function(row){
       /* URL kuufame server Baraka qofa irraa dhufuu qaba */
-      if(!row||!row.video_url||known[String(row.id)]||
+      if(!row||!row.video_url||
          String(row.video_url).indexOf(
            SB_URL+"/storage/v1/object/public/reels/")!==0)return;
       var isMine=!!(sbUser&&row.owner===sbUser.id);
+      if(known[String(row.id)]){
+        /* Keessummaadhaan fe'amee ture yoo ta'e, amma abbaa isaa
+           ta'uu isaa mirkaneessi akka Profile irratti mul'atu. */
+        if(isMine){
+          var ex=document.querySelector(
+            '.short-card[data-reel-id="'+String(row.id)+'"]');
+          if(ex)ex.dataset.owner="me";
+          mine.push({title:row.title||"Reels Baraka",
+            url:row.video_url,playlist:"",pinned:false,
+            reelId:String(row.id),
+            storagePath:decodeURIComponent(
+              (String(row.video_url).match(
+                /\/object\/public\/reels\/(.+)$/)||[])[1]||"")});
+        }
+        return;
+      }
       var caption=row.caption||"Reels — Baraka. 🌍";
       var tags=(caption.match(/#[\w]+/g)||[]).join(" ")||"#Baraka #Reels";
       var path="";
@@ -5753,7 +6280,7 @@ async function sbEnter(user,announce){
 }
 async function sbLogout(){
   try{if(sb)await sb.auth.signOut()}catch(e){}
-  sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;
+  sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;sbReelsLoadedFor=null;
   document.querySelectorAll(".short-card[data-reel-id]").forEach(function(c){
     stopCardSound(c);c.remove()});
   myVideos=myVideos.filter(function(v){return !v.reelId});
@@ -5865,6 +6392,7 @@ $("loginForm").addEventListener("submit",async function(e){
     showLogin("🌐 Server Baraka hin argamne — keessummaadhaan itti fufi.");
     $("loginGuest").hidden=false;return;
   }
+  sbLoadReels();
   sb.auth.onAuthStateChange(function(event,session){
     if(session&&session.user&&!sbGuest&&event!=="INITIAL_SESSION")
       sbEnter(session.user,event==="SIGNED_IN");
