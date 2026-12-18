@@ -1077,6 +1077,7 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .app.app-dark #viewDiscover,.app.app-dark #viewSettings{background:#121212;color:#f2f2f2}
 .app.app-dark .profile-head,.app.app-dark .page-head{background:rgba(18,18,18,.95);border-color:#2a2a2a}
 .app.app-dark .profile-head button,.app.app-dark .page-head h2{color:#f2f2f2}
+.app.app-dark .page-head .head-act{background:#262626;color:#f2f2f2}
 .app.app-dark .p-stats button,.app.app-dark .p-tabs button.sel{color:#f2f2f2}
 .app.app-dark .p-tabs{border-color:#2a2a2a}
 .app.app-dark .p-tabs button.sel{border-bottom-color:#f2f2f2}
@@ -2219,6 +2220,7 @@ function applyLang(next){
 function cycleLang(){
   var next=lang==="om"?"en":(lang==="en"?"ar":"om");
   applyLang(next);
+  if(typeof ttSettingsSave==="function")ttSettingsSave();
   toast(next==="en"?"🌍 Language: English":(next==="ar"?"🌍 اللغة: العربية":"🌍 Afaan: Afaan Oromoo"));
 }
 
@@ -2747,6 +2749,8 @@ if("IntersectionObserver" in window){
 }
 function addCard(card,top){
   var feed=$("feed");
+  if(typeof isBlockedOwner==="function"&&isBlockedOwner(card.dataset.owner))
+    card.style.display="none";
   if(top&&feed.firstChild)feed.insertBefore(card,feed.firstChild);
   else feed.appendChild(card);
   if(feedObserver)feedObserver.observe(card);
@@ -2756,8 +2760,14 @@ function addCard(card,top){
 function syncFeedEmpty(){
   var e=$("feedEmpty");
   /* Baraka yeroo banamu barreeffamni hin dhufu: Reels fe'amuun
-     xumuramee video dhugumaan hin jiru yoo ta'e qofa mul'ata */
-  if(e)e.hidden=!!document.querySelector(".short-card")||!sbReelsTried;
+     xumuramee video mul'atu dhugumaan hin jiru yoo ta'e qofa mul'ata
+     (video hundi block godhame yoo ta'es akkasuma; search yeroo
+     banamee jiru garuu hin mul'atu) */
+  var anyVisible=false;
+  document.querySelectorAll(".short-card").forEach(function(c){
+    if(c.style.display!=="none")anyVisible=true;});
+  var searching=$("searchBar")&&$("searchBar").classList.contains("on");
+  if(e)e.hidden=anyVisible||searching||!sbReelsTried;
 }
 $("feedEmptyReels").addEventListener("click",function(){openReelsUpload()});
 syncFeedEmpty();
@@ -2870,12 +2880,15 @@ $("searchBtn").addEventListener("click",function(){openDiscover()});
 function closeSearch(){
   $("searchBar").classList.remove("on");$("searchInput").value="";
   document.querySelectorAll(".short-card").forEach(function(c){c.style.display=""});
+  if(typeof applyBlockedCards==="function")applyBlockedCards();
+  syncFeedEmpty();
 }
 $("searchClose").addEventListener("click",closeSearch);
 $("searchInput").addEventListener("input",function(){
   var q=this.value.trim().toLowerCase(),found=0;
   document.querySelectorAll(".short-card").forEach(function(c){
-    var hit=!q||c.dataset.title.toLowerCase().indexOf(q)>=0;
+    var hit=(!q||c.dataset.title.toLowerCase().indexOf(q)>=0)&&
+      !(typeof isBlockedOwner==="function"&&isBlockedOwner(c.dataset.owner));
     c.style.display=hit?"":"none";if(hit)found++;
   });
   if(q&&!found)toast("Video “"+this.value.trim()+"” hin argamne");
@@ -5513,7 +5526,9 @@ reelsSetButtons();
 
 /* ===== TikTok guutuu: Discover, Duet/Stitch, Editor, Drafts, Favorites,
    QR, Settings, Analytics, Report/Block, Pin, Playlist, LIVE Gifts =====
-   Hundi session qofa — server hin jiru, fuula yoo cufte ni haarawa. */
+   Settings bilbila irratti kuufama (localStorage) — fuula cuftee
+   deebitee yoo bante filannoon kee akkuma turetti jiraata. Kan biroo
+   session qofa — server hin jiru, fuula yoo cufte ni haarawa. */
 var feedMuted=false,feedSpeed=1,suppressFeedClick=0; /* sagaleen banamaa jalqaba */
 var ttSettings={private:false,comments:true,duet:true,download:true,dark:false,
   notif:{like:true,follow:true,comment:true,call:true,live:true}};
@@ -5522,6 +5537,44 @@ var profileTab="videos",activePlaylist="",myBio="",drafts=[],playlists={},
     discoverQuery="",duetMode="duet",duetOrigCard=null,duetMineUrl="",duetMineFile=null;
 var editorState={filter:"none",sticker:"",color:"#ffffff",sound:"none",
   speed:1,privacy:"public"};
+
+/* --- Settings bilbila kana irratti kuufama ---
+   Privacy, notification, dark mode, afaan fi block godhaman hundi
+   localStorage keessatti kuufamu: Baraka cuftee deebitee yoo bante
+   Settings akkuma filatteetti jiraata. Jijjiirama hunda booda
+   ttSettingsSave() waamama. */
+var TT_SETTINGS_KEY="baraka-settings-v1";
+function ttSettingsSave(){
+  try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
+    settings:ttSettings,lang:lang,
+    blocked:Object.keys(blockedOwners)}))}catch(e){}
+}
+function isBlockedOwner(owner){
+  return !!(owner&&typeof blockedOwners!=="undefined"&&blockedOwners[owner]);
+}
+function applyBlockedCards(){
+  document.querySelectorAll(".short-card").forEach(function(c){
+    if(isBlockedOwner(c.dataset.owner))c.style.display="none";
+  });
+}
+(function ttSettingsLoad(){
+  try{
+    var data=JSON.parse(localStorage.getItem(TT_SETTINGS_KEY)||"null");
+    if(data){
+      var s=data.settings||{};
+      ["private","comments","duet","download","dark"].forEach(function(k){
+        if(typeof s[k]==="boolean")ttSettings[k]=s[k];});
+      if(s.notif)["like","follow","comment","call","live"].forEach(function(k){
+        if(typeof s.notif[k]==="boolean")ttSettings.notif[k]=s.notif[k];});
+      if(Array.isArray(data.blocked))data.blocked.forEach(function(o){
+        if(typeof o==="string"&&o)blockedOwners[o]=true;});
+      if(data.lang==="en"||data.lang==="ar")applyLang(data.lang);
+    }
+  }catch(e){}
+  if(ttSettings.dark)
+    document.querySelector(".app").classList.add("app-dark");
+  applyBlockedCards();
+})();
 
 /* --- sagalee Baraka keessatti uumame (WebAudio, copyright hin jiru) --- */
 var SOUNDS=[
@@ -5863,9 +5916,11 @@ $("ttBody").addEventListener("click",async function(e){
   }
   if(act==="block-yes"){
     blockedOwners[card.dataset.owner]=true;
+    ttSettingsSave();
     document.querySelectorAll('.short-card[data-owner="'+card.dataset.owner+'"]')
       .forEach(function(c){c.style.display="none"});
-    closeTT();toast("🚫 Block ta'eera — Settings keessatti deebisuu dandeessa");
+    syncFeedEmpty();
+    closeTT();toast("🚫 Block ta'eera, bilbila irratti kuufameera — Settings keessatti deebisuu dandeessa");
     return;
   }
 });
@@ -6183,7 +6238,8 @@ $("discoverBody").addEventListener("click",function(e){
     var cards=document.querySelectorAll(".short-card");
     for(var i=0;i<cards.length;i++)
       if(cards[i].dataset.title===gv.dataset.discVideo){
-        cards[i].style.display="";cards[i].scrollIntoView({behavior:"smooth"});break}
+        if(!isBlockedOwner(cards[i].dataset.owner))cards[i].style.display="";
+        cards[i].scrollIntoView({behavior:"smooth"});break}
   }
 });
 
@@ -6250,7 +6306,7 @@ function renderSettings(){
     '<div class="set-group">ℹ️ Waa\'ee Baraka</div>'+
     setRow("about","B","Baraka App","Reels · Guest LIVE · Video/Audio Call · Beeksisa")+
 
-    '<p class="session-note" style="margin:18px 0 0">⚙️ Account fi profile kee Supabase server Baraka irratti kuufama — seensa kee yaadatamee Home kallattiin banama. Settings biroo session qofa.</p>'+
+    '<p class="session-note" style="margin:18px 0 0">⚙️ Account fi profile kee Supabase server Baraka irratti kuufama — seensa kee yaadatamee Home kallattiin banama. Settings kee bilbila kana irratti kuufama — Baraka cuftee deebitee yoo bante akkuma filatteetti jiraata.</p>'+
   '</div>';
 }
 function openSettings(){
@@ -6267,15 +6323,18 @@ $("settingsBody").addEventListener("click",function(e){
     }else ttSettings[key]=!ttSettings[key];
     if(key==="dark")
       document.querySelector(".app").classList.toggle("app-dark",ttSettings.dark);
+    ttSettingsSave();
     renderSettings();
-    toast("⚙️ Settings haaromeera (session qofa)");
+    toast("⚙️ Settings bilbila irratti kuufameera ✓");
     return;
   }
   var un=e.target.closest("[data-unblock]");
   if(un){
     delete blockedOwners[un.dataset.unblock];
+    ttSettingsSave();
     document.querySelectorAll('.short-card[data-owner="'+un.dataset.unblock+'"]')
       .forEach(function(c){c.style.display=""});
+    syncFeedEmpty();
     renderSettings();toast("✅ Block ba'eera — video deebi'ee mul'ata");return;
   }
   var b=e.target.closest("[data-set]");if(!b)return;
