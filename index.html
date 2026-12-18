@@ -143,9 +143,9 @@ svg.ic.fill{fill:currentColor;stroke:none}
 .rail-ava img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #fff;display:block;
   box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .rail-ava .follow{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
-  width:20px;height:20px;border-radius:50%;background:#fe2c55;color:#fff;display:grid;place-items:center;
-  font-size:.95rem;font-weight:900;line-height:1;border:2px solid #000}
-.rail-ava.following .follow{background:#fff;color:#fe2c55;font-size:.72rem}
+  width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;
+  font-size:1.05rem;font-weight:900;line-height:1;border:2px solid #fff}
+.rail-ava.following .follow{background:#fff;color:var(--green);font-size:.72rem}
 .rail-btn{border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;
   gap:2px;font-size:.74rem;font-weight:850;padding:0;text-shadow:0 2px 8px rgba(0,0,0,.75)}
 .rail-btn svg{width:37px;height:37px;filter:drop-shadow(0 2px 7px rgba(0,0,0,.65))}
@@ -550,12 +550,14 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .rail-ava .ava-init{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,var(--green),#073f34);
   color:#fff;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:1.05rem;
   border:2px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.45)}
-/* Mallattoo diimaa profile jalatti: hordofnaan "Na hordofi" waliin ni bada, akka TikTok */
-.follow-badge{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:2;
-  width:22px;height:22px;border-radius:50%;background:#fe2c55;color:#fff;display:grid;place-items:center;
-  font-size:1rem;font-weight:900;line-height:1;border:2px solid #000;padding:0;
+/* Mallattoo + round green profile jalatti, akka TikTok: namni plus
+   tuqnaan account san hordofa, mallattoon + ni bada. */
+.follow-badge{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:2;
+  width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;
+  font-size:1.1rem;font-weight:900;line-height:1;border:2px solid #fff;padding:0;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.4);
   transition:opacity .28s ease,transform .28s ease}
-.follow-badge.following{background:#fff;color:#fe2c55;font-size:.72rem}
+.follow-badge.following{background:#fff;color:var(--green);font-size:.72rem}
 .follow-badge.gone{opacity:0;transform:translateX(-50%) scale(.4);pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   .acct-follow,.follow-badge{transition:none}}
@@ -3079,8 +3081,8 @@ function profileStats(which){
     followers:(typeof followersCount==="function"?followersCount():0),likes:likedCards("me").length};
 }
 function syncFollowUI(){
-  /* Akka TikTok: namni account hordofnaan mallattoon diimaa fi
-     jechi "Na hordofi" background diimaa qabu ni bada. Hordoffii
+  /* Akka TikTok: namni + round green profile jalatti tuqnaan
+     account san hordofa, mallattoon + fi "Na hordofi" ni bada. Hordoffii
      Profile/Friends keessaa yoo dhaabe, deebi'ee mul'ata. */
   document.querySelectorAll("[data-follow],[data-follow-pill]").forEach(function(b){
     var card=b.closest(".short-card");
