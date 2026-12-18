@@ -369,7 +369,10 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
 /* kaameraa self — fuula waraabuu akka TikTok */
 .reels-cam{position:absolute;inset:0;z-index:7;background:#000}
 .reels-frame .reels-cam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-.reels-frame .reels-cam video.mirror{transform:scaleX(-1)}
+/* Preview dhaabbataa (9:16) — waraabamuun isa kana, zoom hin qabu */
+.reels-frame .reels-cam canvas{position:absolute;inset:0;z-index:1;display:block;
+  width:100%;height:100%;object-fit:cover;background:#000}
+.reels-frame .reels-cam video.mirror,.reels-frame .reels-cam canvas.mirror{transform:scaleX(-1)}
 .reels-cam-top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;
   justify-content:space-between;gap:10px;padding:14px 14px 30px;
   background:linear-gradient(180deg,rgba(0,0,0,.55),transparent)}
@@ -988,10 +991,16 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .an-bar i{display:block;height:100%;border-radius:99px;
   background:linear-gradient(90deg,#0d7a5c,#e39a2d)}
 /* feed dabalata */
-.short-tools{position:absolute;z-index:6;left:12px;top:calc(104px + env(safe-area-inset-top,0px));
+.short-tools{position:absolute;z-index:6;left:12px;top:calc(152px + env(safe-area-inset-top,0px));
   display:flex;flex-direction:column;gap:9px}
 .short-tools button{border:0;background:rgba(0,0,0,.45);color:#fff;width:42px;height:42px;
   border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.72rem;backdrop-filter:blur(5px)}
+.short-tools button[data-mute]{font-size:1.05rem}
+.short-tools button.sound-blocked{background:#fe2c55;animation:soundPulse 1.2s ease-in-out infinite}
+@keyframes soundPulse{0%,100%{box-shadow:0 0 0 0 rgba(254,44,85,.55)}
+  50%{box-shadow:0 0 0 9px rgba(254,44,85,0)}}
+@media(prefers-reduced-motion:reduce){
+  .short-tools button.sound-blocked{animation:none}}
 .short-tools button svg{width:21px;height:21px}
 .short-tools button:active{transform:scale(.93)}
 .short-time{position:absolute;z-index:6;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;
@@ -1061,7 +1070,7 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .app.app-dark .seg-tabs button.sel{background:#fff;color:#111}
 .app.app-dark .p-quick button{background:#1e1e1e;border-color:#333;color:#eee}
 @media(max-width:380px){.gift-grid{grid-template-columns:repeat(3,1fr)}
-  .short-tools{top:calc(96px + env(safe-area-inset-top,0px))}
+  .short-tools{top:calc(134px + env(safe-area-inset-top,0px))}
   .short-tools button{width:38px;height:38px}}
 
 /* ===== PROFILE akka screenshot TikTok isaa — Baraka green/gold ===== */
@@ -1665,6 +1674,7 @@ body.nav-light .nav-badge{border-color:#fff}
       </div>
       <div class="reels-cam" id="reelsCam" hidden>
         <video id="reelsCamPreview" class="mirror" playsinline muted autoplay></video>
+        <canvas id="reelsCamCanvas" class="mirror" width="540" height="960" aria-hidden="true"></canvas>
         <div class="reels-cam-progress" aria-hidden="true"><i id="reelsCamProgress"></i></div>
         <div class="reels-cam-top">
           <button class="icon-btn" id="reelsCamClose" type="button" aria-label="Kaameraa cufi">
@@ -2279,6 +2289,8 @@ function showView(name){
   document.querySelectorAll(".app-nav button").forEach(function(b){
     b.classList.toggle("sel",b.dataset.nav===(navFor[name]||""));
   });
+  /* Home deebi'inaan video sagalee waliin ofumaan itti fufa */
+  if(name==="shorts")requestAnimationFrame(function(){unlockFeedSound()});
 }
 function selectNav(nav){
   document.querySelectorAll(".app-nav button").forEach(function(b){
@@ -2324,6 +2336,94 @@ $("segTeacher").addEventListener("click",function(){setSeg("teacher")});
 /* ---------- REELS feed akka Facebook ---------- */
 var cardSeq=0,comments={},currentCommentCard=null,following=false,myDisplayName="Keessummaa Baraka",myPhotoUrl="";
 var LESSONS=[]; /* feed qulqulluu: video duraan kaa'ame hin jiru */
+var feedSoundBlocked=false,feedSoundToastShown=false;
+/* Sagaleen Home irratti banamaa dha: video Home gahe hundi sagalee
+   waliin ofumaan jalqaba — "mic" tuquun hin barbaachisu. Browser
+   sagalee waliin ofiin jalqabuu yoo dhorke (autoplay policy, fuula
+   haaraa baname irratti tuqaan dura), video dhaabuu mannaa sagalee
+   cufnee taphanna, mallattoon sagalee diimaa ni mul'ata, tuqaa
+   jalqabaa kamiyyuutiin sagaleen ofumaan ni banama. */
+function playFeedVideo(card,v){
+  v.defaultMuted=false;v.volume=1;
+  var loginOpen=!$("loginWrap").hidden;
+  v.muted=!!feedMuted||loginOpen;
+  if(typeof feedSpeed==="number")v.playbackRate=feedSpeed;
+  var p=null;
+  try{p=v.play()}catch(e){}
+  if(p&&p.then)p.then(function(){
+    v._playRetry=0;
+    if(!v.muted&&!feedMuted&&feedSoundBlocked){
+      feedSoundBlocked=false;v._soundRetry=0;
+      document.querySelectorAll(".short-card").forEach(function(c){
+        syncCardTools(c)});
+      if(card&&card.dataset.sound&&card.dataset.sound!=="none"&&
+         !card._soundTimer)startCardSound(card);
+    }
+  },function(err){
+    if(!card||!card.classList.contains("playing"))return;
+    if(err&&err.name==="AbortError"){
+      /* Fe'iinsi video play dhaabe — yeroo gabaabaa booda irra deebi'i */
+      v._playRetry=(v._playRetry||0)+1;
+      if(v._playRetry<=3)setTimeout(function(){
+        if(card.classList.contains("playing")&&v.paused)
+          playFeedVideo(card,v)},400);
+      return;
+    }
+    if(err&&err.name&&err.name!=="NotAllowedError")return;
+    if(!feedMuted&&!v.muted&&$("loginWrap").hidden){
+      feedSoundBlocked=true;
+      v.muted=true;
+      var p2=null;
+      try{p2=v.play()}catch(e2){}
+      if(p2&&p2.catch)p2.catch(function(){});
+      syncCardTools(card);
+      if(!feedSoundToastShown){
+        feedSoundToastShown=true;
+        toast("🔊 Sagalee banuuf bakka kamiyyuu tuqi");
+      }
+      /* Namni fuula kana duraan tuqee yoo jiraate sagaleen
+         hayyamamuu qaba — ofumaan irra deebi'ii yaali. */
+      if(navigator.userActivation&&navigator.userActivation.hasBeenActive){
+        v._soundRetry=(v._soundRetry||0)+1;
+        if(v._soundRetry<=3)setTimeout(function(){
+          if(feedSoundBlocked&&!feedMuted&&
+             card.classList.contains("playing")&&$("loginWrap").hidden)
+            playFeedVideo(card,v)},700);
+      }
+    }
+  });
+}
+/* Sagalee banamee jiraachuu mirkaneessi: video taphataa jiru hunda
+   sagalee waliin godhi. Seensa booda, Home deebi'inaan, tuqaa
+   jalqabaatiin ni waamama. */
+function unlockFeedSound(){
+  if(feedMuted||!$("loginWrap").hidden)return;
+  feedSoundBlocked=false;
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    card.querySelectorAll("video").forEach(function(v){
+      if(v.hasAttribute("data-stitch-b")&&
+         !card.querySelector(".stitch-wrap.show-second"))return;
+      v.defaultMuted=false;v.volume=1;v.muted=false;v._soundRetry=0;
+      if(v.paused)playFeedVideo(card,v);
+      /* Browser sagalee banuu yoo dhorkee video dhaabe, sagalee
+         cufnee taphachuu itti fufna — video hin dhaabatu. */
+      setTimeout(function(){
+        if(card.classList.contains("playing")&&v.paused&&!feedMuted&&
+           $("loginWrap").hidden)playFeedVideo(card,v)},350);
+    });
+    if(card.dataset.sound&&card.dataset.sound!=="none")
+      startCardSound(card);
+  });
+  document.querySelectorAll(".short-card").forEach(function(card){
+    syncCardTools(card)});
+}
+function feedSoundOn(){
+  /* Video maxxanfamee Home gahe sagaleen isaa hin cufamu */
+  feedMuted=false;feedSoundBlocked=false;
+  unlockFeedSound();
+  document.querySelectorAll(".short-card").forEach(function(card){
+    syncCardTools(card)});
+}
 function makeCard(opts){
   cardSeq++;
   var card=document.createElement("article");
@@ -2341,13 +2441,13 @@ function makeCard(opts){
   var filterStyle=opts.filter?' style="filter:'+opts.filter+'"':"";
   var media;
   if(opts.duetUrl&&opts.videoUrl)
-    media='<div class="duet-wrap"><video playsinline loop muted preload="metadata" data-duet-a></video>'+
-      '<video playsinline loop muted preload="metadata" data-duet-b></video></div>';
+    media='<div class="duet-wrap"><video playsinline loop preload="metadata" data-duet-a></video>'+
+      '<video playsinline loop preload="metadata" data-duet-b></video></div>';
   else if(opts.stitchUrl&&opts.videoUrl)
-    media='<div class="stitch-wrap"><video playsinline muted preload="metadata" data-stitch-a></video>'+
-      '<video class="second" playsinline loop muted preload="metadata" data-stitch-b></video></div>';
+    media='<div class="stitch-wrap"><video playsinline preload="metadata" data-stitch-a></video>'+
+      '<video class="second" playsinline loop preload="metadata" data-stitch-b></video></div>';
   else media=opts.videoUrl
-    ?'<video class="short-scene" playsinline loop muted preload="metadata"'+filterStyle+'></video>'
+    ?'<video class="short-scene" playsinline loop preload="metadata"'+filterStyle+'></video>'
     :'<div class="short-scene">'+opts.scene+'</div>';
   card.innerHTML=media+
   '<div class="short-shade"></div>'+
@@ -2359,7 +2459,7 @@ function makeCard(opts){
     (opts.privacy==="private"?"🔒 Ati qofa":"👥 Hordoftoota qofa")+'</span>':"")+
   (opts.sponsored?'<span class="short-sponsored">Beeksisa · Sponsored</span>':"")+
   '<div class="short-tools">'+
-    '<button type="button" data-mute aria-label="Sagalee cufi/bani">🔇</button>'+
+    '<button type="button" data-mute aria-label="Sagalee cufi/bani">🔊</button>'+
     '<button type="button" data-speed aria-label="Ariitii">1x</button>'+
   '</div>'+
   '<button class="short-play" type="button" aria-label="Dhaabi / taphadhu — lama tuqi jaalladhu">'+
@@ -2417,7 +2517,7 @@ function makeCard(opts){
         if(wrap&&!wrap.classList.contains("show-second")){
           wrap.classList.add("show-second");vid.pause();
           var second=card.querySelector("[data-stitch-b]");
-          second.muted=feedMuted;var sp=second.play();if(sp&&sp.catch)sp.catch(function(){});
+          playFeedVideo(card,second);
         }
       }
     });
@@ -2441,8 +2541,7 @@ if("IntersectionObserver" in window){
         vids.forEach(function(v){
           if(v.hasAttribute("data-stitch-b")&&
              !card.querySelector(".stitch-wrap.show-second"))return;
-          v.muted=feedMuted;v.playbackRate=feedSpeed;
-          var p=v.play();if(p&&p.catch)p.catch(function(){});
+          playFeedVideo(card,v);
         });
         syncCardTools(card);
         if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted)
@@ -2460,6 +2559,7 @@ function addCard(card,top){
   if(top&&feed.firstChild)feed.insertBefore(card,feed.firstChild);
   else feed.appendChild(card);
   if(feedObserver)feedObserver.observe(card);
+  syncCardTools(card);
   syncFeedEmpty();
 }
 function syncFeedEmpty(){
@@ -2531,8 +2631,7 @@ $("feed").addEventListener("click",async function(e){
           card.querySelectorAll("video").forEach(function(v){
             if(v.hasAttribute("data-stitch-b")&&
                !card.querySelector(".stitch-wrap.show-second"))return;
-            v.muted=feedMuted;v.playbackRate=feedSpeed;
-            var p=v.play();if(p&&p.catch)p.catch(function(){})});
+            playFeedVideo(card,v)});
           card.classList.remove("paused");card.classList.add("playing");
           if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted)startCardSound(card);
         }
@@ -4617,7 +4716,47 @@ $("reelsFileInput").addEventListener("change",function(){
 var CAM_MAX_SEC=300; /* daqiiqaa 5 */
 var camStream=null,camRecorder=null,camChunks=[],camFacing="user",
     camTimerInt=null,camStartedAt=0,camRecording=false,camStarting=false,
-    camMime="",camUseNativeNext=false,camLastDuration=0;
+    camMime="",camUseNativeNext=false,camLastDuration=0,
+    camDrawRaf=null,camRecStream=null;
+/* Kaameraan bilbilaa baay'een video bal'aa (landscape, 1280x720)
+   kenna; isa akkasitti waraabnaan Home dhaabbataa irratti cinaa
+   muramee zoom guddaa ta'ee mul'ata. Kanaaf suuraa kaameraa
+   gidduu irraa dhaabbataa 9:16 murree canvas irratti kaafna,
+   canvas sana waraabna — namni zoom malee, akka preview
+   mul'atutti waraabama. */
+function camSetupCanvas(){
+  var pv=$("reelsCamPreview"),cv=$("reelsCamCanvas");
+  if(!pv||!cv||!pv.videoWidth||!pv.videoHeight)return false;
+  var cropW=Math.min(pv.videoWidth,pv.videoHeight*9/16);
+  var w=Math.max(240,Math.min(540,Math.round(cropW/2)*2));
+  var h=Math.round(w*16/18)*2; /* w*16/9, lakkoofsa guutuu (even) */
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  return true;
+}
+function camDrawLoop(){
+  camDrawRaf=null;
+  var pv=$("reelsCamPreview"),cv=$("reelsCamCanvas");
+  if(!camStream||!pv||!cv)return;
+  if(pv.readyState>=2&&pv.videoWidth){
+    camSetupCanvas();
+    var sw=pv.videoWidth,sh=pv.videoHeight;
+    var cropW=Math.min(sw,sh*9/16),cropH=cropW*16/9;
+    if(cropH>sh){cropH=sh;cropW=cropH*9/16}
+    try{
+      cv.getContext("2d").drawImage(pv,(sw-cropW)/2,(sh-cropH)/2,
+        cropW,cropH,0,0,cv.width,cv.height);
+    }catch(e){}
+  }
+  camDrawRaf=requestAnimationFrame(camDrawLoop);
+}
+function camAttachStream(){
+  var cpv=$("reelsCamPreview");
+  cpv.srcObject=camStream;
+  cpv.classList.toggle("mirror",camFacing==="user");
+  $("reelsCamCanvas").classList.toggle("mirror",camFacing==="user");
+  var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+  if(!camDrawRaf)camDrawRaf=requestAnimationFrame(camDrawLoop);
+}
 function camText(om,en,ar){return lang==="en"?en:(lang==="ar"?ar:om)}
 function camSetUI(){
   var box=$("reelsCam");
@@ -4645,6 +4784,11 @@ function camSetTime(sec){
 }
 function camStopStream(){
   if(camTimerInt){clearInterval(camTimerInt);camTimerInt=null}
+  if(camDrawRaf){cancelAnimationFrame(camDrawRaf);camDrawRaf=null}
+  if(camRecStream){
+    camRecStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+    camRecStream=null;
+  }
   if(camStream){
     camStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
     camStream=null;
@@ -4693,9 +4837,13 @@ $("reelsCamFileInput").addEventListener("change",function(){
   if(file)handleReelsFile(file,{recorded:true});
 });
 async function camStartStream(){
+  /* Dhaabbataa (720x1280) gaafachuun bilbila tokko tokko irratti
+     kaameraa zoom godha ykn suuraa xiqqaa kenna. Kanaaf kaameraa
+     bal'ina isaa uumamaa (1280x720) gaafanna, dhaabbataa 9:16
+     canvas irratti murra — zoom hin jiru. */
   var attempts=[
-    {video:{facingMode:{ideal:camFacing},width:{ideal:720},
-      height:{ideal:1280},frameRate:{ideal:30}},
+    {video:{facingMode:{ideal:camFacing},width:{ideal:1280},
+      height:{ideal:720},frameRate:{ideal:30}},
      audio:{echoCancellation:true,noiseSuppression:true}},
     {video:{facingMode:camFacing},audio:true},
     {video:true,audio:true},
@@ -4703,7 +4851,18 @@ async function camStartStream(){
   ];
   var lastErr=null;
   for(var i=0;i<attempts.length;i++){
-    try{return await navigator.mediaDevices.getUserMedia(attempts[i])}
+    try{
+      var stream=await navigator.mediaDevices.getUserMedia(attempts[i]);
+      /* Zoom kaameraa gara isa xiqqaatti deebisi — namni zoom
+         malee akka waraabamu */
+      try{
+        var track=stream.getVideoTracks()[0];
+        var caps=track&&track.getCapabilities?track.getCapabilities():null;
+        if(caps&&caps.zoom&&typeof caps.zoom.min==="number")
+          await track.applyConstraints({advanced:[{zoom:caps.zoom.min}]});
+      }catch(eZoom){}
+      return stream;
+    }
     catch(e){
       lastErr=e;
       /* Hayyamni yoo dhowwame irra deddeebi'anii hin gaafatin */
@@ -4728,6 +4887,7 @@ async function openReelsCamera(){
   var pv=$("reelsPreview");if(pv)pv.pause();
   $("reelsCam").hidden=false;
   $("reelsCamPreview").classList.toggle("mirror",camFacing==="user");
+  $("reelsCamCanvas").classList.toggle("mirror",camFacing==="user");
   camSetTime(0);
   $("reelsCamHint").textContent=camText(
     "📷 Kaameraan banamaa jira… hayyama kaameraa fi sagalee kenni.",
@@ -4735,10 +4895,7 @@ async function openReelsCamera(){
     "📷 جارٍ فتح الكاميرا… اسمح بالكاميرا والميكروفون.");
   try{
     camStream=await camStartStream();
-    var cpv=$("reelsCamPreview");
-    cpv.srcObject=camStream;
-    cpv.classList.toggle("mirror",camFacing==="user");
-    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+    camAttachStream();
     camStarting=false;camSetUI();
     if(!camStream.getAudioTracks().length)
       $("reelsCamHint").textContent=camText(
@@ -4794,16 +4951,30 @@ function camFinishRecording(){
 function camStartRecording(){
   if(!camStream||camRecording)return;
   camChunks=[];camMime=camPickMime();
+  /* Canvas dhaabbataa 9:16 waraabi (zoom malee), sagalee
+     kaameraa itti dabali. Canvas yoo hin deeggaramne kaameraa
+     mataa isaa waraabi. */
+  var recStream=camStream;
+  try{
+    var cv=$("reelsCamCanvas");
+    if(cv&&cv.captureStream&&camSetupCanvas()){
+      if(!camDrawRaf)camDrawRaf=requestAnimationFrame(camDrawLoop);
+      camRecStream=cv.captureStream(30);
+      camStream.getAudioTracks().forEach(function(t){
+        camRecStream.addTrack(t)});
+      recStream=camRecStream;
+    }
+  }catch(eCap){camRecStream=null;recStream=camStream}
   /* Daqiiqaa 5 guutuun 50 MB upload keessa akka galu bitrate
-     gadi buufameera: (1.1 Mbps + 96 kbps) x 300s / 8 = ~45 MB. */
-  var opts={videoBitsPerSecond:1100000,audioBitsPerSecond:96000};
+     murtaa'eera: (1.15 Mbps + 96 kbps) x 300s / 8 = ~47 MB. */
+  var opts={videoBitsPerSecond:1150000,audioBitsPerSecond:96000};
   if(camMime)opts.mimeType=camMime;
-  try{camRecorder=new MediaRecorder(camStream,opts)}
+  try{camRecorder=new MediaRecorder(recStream,opts)}
   catch(e){
     /* Mime yoo dide, bitrate qofa qabadhu — file guddaa hin ta'u */
-    try{camRecorder=new MediaRecorder(camStream,
-      {videoBitsPerSecond:1100000,audioBitsPerSecond:96000})}
-    catch(e1){try{camRecorder=new MediaRecorder(camStream)}
+    try{camRecorder=new MediaRecorder(recStream,
+      {videoBitsPerSecond:1150000,audioBitsPerSecond:96000})}
+    catch(e1){try{camRecorder=new MediaRecorder(recStream)}
     catch(e2){
       reelsStatus(camText(
         "⚠️ Waraabuun bilbila kana irratti hin deeggaramu — buttoona diimaa irra deebi'ii tuqiitii kaameraa bilbilaa fayyadami.",
@@ -4864,18 +5035,12 @@ $("reelsCamFlip").addEventListener("click",async function(){
   camStopStream();
   try{
     camStream=await camStartStream();
-    var cpv=$("reelsCamPreview");
-    cpv.srcObject=camStream;
-    cpv.classList.toggle("mirror",camFacing==="user");
-    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+    camAttachStream();
   }catch(e){
     camFacing=camFacing==="user"?"environment":"user";
     try{
       camStream=await camStartStream();
-      var cpv2=$("reelsCamPreview");
-      cpv2.srcObject=camStream;
-      cpv2.classList.toggle("mirror",camFacing==="user");
-      var p2=cpv2.play();if(p2&&p2.catch)p2.catch(function(){});
+      camAttachStream();
     }catch(e2){stopReelsCamera(false)}
     toast(camText("📷 Kaameraan biraa hin banamne",
       "📷 The other camera could not open","📷 لم تُفتح الكاميرا الأخرى"));
@@ -5086,6 +5251,7 @@ async function publishReel(){
     sticker:editorState.sticker,sound:editorState.sound,
     privacy:editorState.privacy,playlist:playlist,
     reelId:reelId,storagePath:storagePath});
+  feedSoundOn(); /* Home gahee sagaleen isaa hin cufamu */
   addCard(card,true);
   myVideos.unshift({title:title,url:videoUrl,playlist:playlist,pinned:false,
     reelId:reelId,storagePath:storagePath});
@@ -5094,6 +5260,8 @@ async function publishReel(){
   reelsPublished=true;reelsUrlPublished=true;reelsSetButtons();
   closeReelsUpload();showView("shorts");selectNav("home");
   $("feed").scrollTo({top:0,behavior:"smooth"});
+  card.classList.add("playing");card.classList.remove("paused");
+  card.querySelectorAll("video").forEach(function(v){playFeedVideo(card,v)});
   if(saved)
     toast("✅ Reels kee kuufameera — fuula cuftee yoo bantus ni jiraata, namni hundinuu ilaala 🎉");
   else if(editorState.privacy!=="public")
@@ -5119,7 +5287,7 @@ reelsSetButtons();
 /* ===== TikTok guutuu: Discover, Duet/Stitch, Editor, Drafts, Favorites,
    QR, Settings, Analytics, Report/Block, Pin, Playlist, LIVE Gifts =====
    Hundi session qofa — server hin jiru, fuula yoo cufte ni haarawa. */
-var feedMuted=true,feedSpeed=1,suppressFeedClick=0;
+var feedMuted=false,feedSpeed=1,suppressFeedClick=0; /* sagaleen banamaa jalqaba */
 var ttSettings={private:false,comments:true,duet:true,download:true,dark:false,
   notif:{like:true,follow:true,comment:true,call:true,live:true}};
 var profileTab="videos",activePlaylist="",myBio="",drafts=[],playlists={},
@@ -5171,6 +5339,7 @@ function togglePreviewSound(id){
 }
 function startCardSound(card){
   stopCardSound(card);
+  if(feedSoundBlocked||!$("loginWrap").hidden)return;
   card._soundTimer=startToneLoop(card.dataset.sound);
 }
 function stopCardSound(card){
@@ -5178,13 +5347,26 @@ function stopCardSound(card){
 }
 function syncCardTools(card){
   var m=card.querySelector("[data-mute]"),s=card.querySelector("[data-speed]");
-  if(m)m.textContent=feedMuted?"🔇":"🔊";
+  if(m){
+    m.textContent=(feedMuted||feedSoundBlocked)?"🔇":"🔊";
+    m.classList.toggle("sound-blocked",!!feedSoundBlocked&&!feedMuted);
+    m.setAttribute("aria-label",
+      (feedMuted||feedSoundBlocked)?"Sagalee bani":"Sagalee cufi");
+  }
   if(s)s.textContent=feedSpeed+"x";
 }
 function toggleFeedMute(){
+  if(feedSoundBlocked&&!feedMuted){
+    /* Browser-tu sagalee dhorke, namni hin cufne — tuqaan kun bana */
+    unlockFeedSound();
+    toast("🔊 Sagaleen banameera");
+    return;
+  }
   feedMuted=!feedMuted;
+  if(!feedMuted)feedSoundBlocked=false;
   document.querySelectorAll(".short-card").forEach(function(card){
-    card.querySelectorAll("video").forEach(function(v){v.muted=feedMuted});
+    card.querySelectorAll("video").forEach(function(v){
+      v.volume=1;v.muted=feedMuted});
     syncCardTools(card);
     if(feedMuted)stopCardSound(card);
     else if(card.classList.contains("playing")&&card.dataset.sound!=="none")
@@ -5192,6 +5374,22 @@ function toggleFeedMute(){
   });
   toast(feedMuted?"🔇 Sagaleen cufameera":"🔊 Sagaleen banameera");
 }
+/* Browser sagalee dhorkee yoo jiraate, tuqaa jalqabaa kamiyyuu
+   (Home tuquu, scroll gochuu, video tuquu) sagalee bana. */
+document.addEventListener("pointerdown",function(e){
+  if(!feedSoundBlocked||feedMuted)return;
+  if(!$("loginWrap").hidden)return;
+  if(e.target.closest&&(e.target.closest("[data-mute]")||
+     e.target.closest('[data-tt="mute"]')))return;
+  unlockFeedSound();
+  if(e.target.closest&&e.target.closest(".short-play"))
+    suppressFeedClick=Date.now()+500;
+},true);
+document.addEventListener("keydown",function(e){
+  if(!feedSoundBlocked||feedMuted)return;
+  if(e.target.closest&&e.target.closest("input,textarea,select"))return;
+  unlockFeedSound();
+},true);
 function cycleFeedSpeed(){
   var speeds=[0.5,1,1.5,2];
   feedSpeed=speeds[(speeds.indexOf(feedSpeed)+1)%speeds.length];
@@ -5221,7 +5419,7 @@ function cycleFeedSpeed(){
       card.querySelectorAll("video").forEach(function(v){
         if(v.hasAttribute("data-stitch-b")&&
            !card.querySelector(".stitch-wrap.show-second"))return;
-        v.muted=feedMuted;var p=v.play();if(p&&p.catch)p.catch(function(){})});
+        playFeedVideo(card,v)});
       card.classList.remove("paused");card.classList.add("playing");
       if(card.dataset.sound!=="none"&&!feedMuted)startCardSound(card);
     }
@@ -5267,7 +5465,8 @@ function openCardActions(card){
   html+=ttAct("share","🔗","Qoodi","WhatsApp / copy / Guest LIVE");
   html+=ttAct("copy-caption","📋","Caption copy godhi",card.dataset.caption||"");
   html+=ttAct("speed","⏩","Ariitii: "+feedSpeed+"x","0.5x · 1x · 1.5x · 2x");
-  html+=ttAct("mute",feedMuted?"🔊":"🔇",feedMuted?"Sagalee bani":"Sagalee cufi","");
+  html+=ttAct("mute",(feedMuted||feedSoundBlocked)?"🔊":"🔇",
+    (feedMuted||feedSoundBlocked)?"Sagalee bani":"Sagalee cufi","");
   if(mine){
     html+=ttAct("pin","📌",pinned?"Pin baasi":"Profile irratti pin godhi","Video kun gubbaa jiraata");
     html+=ttAct("playlist","📂","Playlist / Series tti dabali",card.dataset.playlist||"Series uumi");
@@ -5477,11 +5676,16 @@ $("duetPublish").addEventListener("click",function(){
     tags:"#Baraka #"+(duetMode==="duet"?"Duet":"Stitch"),
     dur:30,videoUrl:duetOrigCard.dataset.videoUrl,owner:"me"};
   if(duetMode==="duet")opts.duetUrl=duetMineUrl;else opts.stitchUrl=duetMineUrl;
-  addCard(makeCard(opts),true);
+  feedSoundOn(); /* Home gahee sagaleen isaa hin cufamu */
+  var newCard=makeCard(opts);
+  addCard(newCard,true);
   myVideos.unshift({title:title,url:duetMineUrl,playlist:"",pinned:false});
   duetMineUrl=""; /* feed keessa jiraata, hin haqamu */
   closeDuet();showView("shorts");selectNav("home");
   $("feed").scrollTo({top:0,behavior:"smooth"});
+  newCard.classList.add("playing");newCard.classList.remove("paused");
+  newCard.querySelectorAll("video").forEach(function(v){
+    playFeedVideo(newCard,v)});
   toast((duetMode==="duet"?"👥 Duet":"✂️ Stitch")+
     " kee maxxanfameera — fuula kana irratti qofa");
 });
@@ -6089,7 +6293,11 @@ function showLogin(msg,kind){
     if(f&&window.innerWidth>700)f.focus();
   },60);
 }
-function hideLogin(){$("loginWrap").hidden=true}
+function hideLogin(){
+  $("loginWrap").hidden=true;
+  /* Seensa booda Home video sagalee waliin ofumaan taphata */
+  unlockFeedSound();
+}
 function setLoginTab(tab){
   sbTab=tab;
   $("loginTabEmail").classList.toggle("sel",tab==="email");
