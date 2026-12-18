@@ -101,6 +101,15 @@ svg.ic.fill{fill:currentColor;stroke:none}
   background:rgba(0,0,0,.42);opacity:0;transition:opacity .18s;pointer-events:none}
 .short-play .play-ic svg{width:36px;height:36px;margin-left:5px}
 .short-card.paused .play-ic{opacity:1}
+/* Video fe'amaa jiraachuu agarsiisi — dhaabate fakkaatee hin mul'atin */
+.short-buffer{position:absolute;z-index:7;left:50%;top:44%;width:52px;height:52px;
+  margin:-26px 0 0 -26px;border-radius:50%;pointer-events:none;opacity:0;
+  border:5px solid rgba(255,255,255,.28);border-top-color:#fff;
+  transition:opacity .18s}
+.short-card.buffering .short-buffer{opacity:1;animation:shortSpin .8s linear infinite}
+@keyframes shortSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .short-card.buffering .short-buffer{animation:none}}
 .heart-burst{position:absolute;z-index:8;left:50%;top:42%;transform:translate(-50%,-50%) scale(.4) rotate(-10deg);
   color:#fe2c55;opacity:0;pointer-events:none;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))}
 .heart-burst svg{width:118px;height:118px}
@@ -135,6 +144,8 @@ svg.ic.fill{fill:currentColor;stroke:none}
 .short-progress{position:absolute;z-index:6;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.28)}
 .short-progress i{display:block;height:100%;width:0;background:#fe2c55}
 .short-card.playing .short-progress i{animation:shortProg var(--dur,18s) linear infinite}
+/* Video dhugaa: sararri progress yeroo video hordofa, animation miti */
+.short-card.has-video.playing .short-progress i{animation:none}
 @keyframes shortProg{from{width:0}to{width:100%}}
 .scene-anim{transform-origin:50% 45%}
 .short-card.playing .scene-anim{animation:scenePan 9s ease-in-out infinite alternate}
@@ -2350,7 +2361,168 @@ var feedSoundBlocked=false,feedSoundToastShown=false;
    haaraa baname irratti tuqaan dura), video dhaabuu mannaa sagalee
    cufnee taphanna, mallattoon sagalee diimaa ni mul'ata, tuqaa
    jalqabaa kamiyyuutiin sagaleen ofumaan ni banama. */
+/* ---------- Video addaan hin dhaabatu ----------
+   Sababoota dhaabuu: video fagoo hundi download wal-dorgomuu,
+   internet cituu, browser/OS dhaabuu, fi scroll yeroo dheeraa
+   tuquun walitti bu'uu. Asitti hundi ni sirreeffama: kan
+   taphataa jiru fi kan itti aanu qofa fe'ama, dhaabate yoo
+   ta'e ofumaan itti fufa, fe'iinsi cite bakka dhaabbatetti
+   irra deebi'ee fe'ama. */
+var feedOverlayHold=false;
+function feedVideoShouldPlay(card,v){
+  var wrap=card.querySelector(".stitch-wrap");
+  if(v.hasAttribute("data-stitch-b")&&
+     !(wrap&&wrap.classList.contains("show-second")))return false;
+  if(v.hasAttribute("data-stitch-a")&&
+     wrap&&wrap.classList.contains("show-second"))return false;
+  return true;
+}
+function ensureFeedSrc(v){
+  if(!v.getAttribute("src")&&v.dataset.src){
+    v._srcRemoved=false;
+    v.src=v.dataset.src;
+    var t=Number(v.dataset.t||0);
+    if(t>0){try{v.currentTime=t}catch(e){}}
+  }
+}
+function feedOverlayOpen(){
+  return feedOverlayHold||
+    $("liveOverlay").classList.contains("show")||
+    $("reelsSheet").classList.contains("show")||
+    $("duetSheet").classList.contains("show");
+}
+function resumeFeedCard(card){
+  if(!card||document.hidden||feedOverlayOpen())return;
+  if(!$("viewShorts").classList.contains("on"))return;
+  card.querySelectorAll("video").forEach(function(v){
+    if(feedVideoShouldPlay(card,v)&&v.paused&&!v.ended)
+      playFeedVideo(card,v)});
+}
+/* LIVE / kaameraa / Duet banamee yeroo jiru video Home duubaan
+   hin taphatu — sagalee fi internet wal hin dorgoman. Cufamee
+   yeroo deebi'u bakka dhaabbatetti itti fufa. */
+function pauseFeedForOverlay(){
+  feedOverlayHold=true;
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    card.querySelectorAll("video").forEach(function(v){v.pause()});
+    stopCardSound(card);
+  });
+}
+function resumeFeedAfterOverlay(){
+  feedOverlayHold=false;
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    resumeFeedCard(card);
+    if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted)
+      startCardSound(card);
+  });
+}
+function reloadFeedVideo(card,v){
+  var t=v.currentTime||0;
+  v.dataset.t=String(t);
+  try{v.load()}catch(e){}
+  if(t>0){try{v.currentTime=t}catch(e2){}}
+  if(card.classList.contains("playing"))playFeedVideo(card,v);
+}
+function guardFeedVideo(card,v){
+  v.addEventListener("playing",function(){
+    card.classList.remove("buffering");
+    v._errRetry=0;v._stallReloads=0;
+    if(v._stallTimer){clearTimeout(v._stallTimer);v._stallTimer=null}
+  });
+  v.addEventListener("canplay",function(){
+    card.classList.remove("buffering")});
+  v.addEventListener("loadedmetadata",function(){
+    var t=Number(v.dataset.t||0);
+    if(t>0&&v.duration&&t<v.duration-0.5&&
+       Math.abs(v.currentTime-t)>1){
+      try{v.currentTime=t}catch(e){}
+    }
+  });
+  v.addEventListener("waiting",function(){
+    if(!card.classList.contains("playing"))return;
+    card.classList.add("buffering");
+    if(v._stallTimer)clearTimeout(v._stallTimer);
+    v._stallTimer=setTimeout(function(){
+      v._stallTimer=null;
+      if(!card.classList.contains("playing")||document.hidden||
+         feedOverlayOpen())return;
+      if(v.readyState>=3||v.ended||!v.getAttribute("src"))return;
+      /* Fe'iinsi citeera: bakka dhaabbatetti irra deebi'ii fe'i */
+      if((v._stallReloads||0)>=3){playFeedVideo(card,v);return}
+      v._stallReloads=(v._stallReloads||0)+1;
+      reloadFeedVideo(card,v);
+    },7000);
+  });
+  v.addEventListener("pause",function(){
+    /* Namni dhaabe yoo ta'e card "paused" ta'a — hin tuqnu.
+       Browser ykn bilbilli dhaabe yoo ta'e ofumaan itti fufa. */
+    setTimeout(function(){
+      if(!card.classList.contains("playing")||document.hidden)return;
+      if(feedOverlayOpen())return;
+      if(!$("viewShorts").classList.contains("on"))return;
+      if(!feedVideoShouldPlay(card,v))return;
+      if(v.paused&&!v.ended)playFeedVideo(card,v);
+    },300);
+  });
+  v.addEventListener("ended",function(){
+    if(v.hasAttribute("data-stitch-a")){
+      var wrap=card.querySelector(".stitch-wrap");
+      if(wrap&&!wrap.classList.contains("show-second")){
+        wrap.classList.add("show-second");
+        var second=card.querySelector("[data-stitch-b]");
+        if(second&&card.classList.contains("playing"))
+          playFeedVideo(card,second);
+        return;
+      }
+    }
+    if(card.classList.contains("playing")&&feedVideoShouldPlay(card,v)){
+      try{v.currentTime=0}catch(e){}
+      playFeedVideo(card,v);
+    }
+  });
+  v.addEventListener("error",function(){
+    if(v._srcRemoved||!v.getAttribute("src"))return;
+    if(!card.classList.contains("playing"))return;
+    if((v._errRetry||0)>=3)return;
+    v._errRetry=(v._errRetry||0)+1;
+    setTimeout(function(){
+      if(card.classList.contains("playing")&&!document.hidden)
+        reloadFeedVideo(card,v);
+    },800*v._errRetry);
+  });
+}
+/* Kan taphataa jiru fi kan itti aanu qofa guutuutti fe'ama.
+   Video fagoo download isaa dhaabama — internet guutuun kan
+   taphataa jiruuf ta'a, addaan hin dhaabatu. */
+function tuneFeedPreload(active){
+  var cards=Array.prototype.slice.call(
+    document.querySelectorAll(".short-card"));
+  var visible=cards.filter(function(c){return c.style.display!=="none"});
+  var ai=visible.indexOf(active);
+  if(ai<0)return;
+  cards.forEach(function(c){
+    var vi=visible.indexOf(c);
+    var dist=vi<0?99:vi-ai;
+    c.querySelectorAll("video").forEach(function(v){
+      if(!v.dataset.src)return;
+      if(dist===0||dist===1){
+        v.preload="auto";ensureFeedSrc(v);
+      }else if(dist===-1){
+        if(v.getAttribute("src"))v.preload="metadata";
+      }else if(v.getAttribute("src")){
+        v.dataset.t=String(v.currentTime||0);
+        v._srcRemoved=true;
+        v.removeAttribute("src");
+        try{v.load()}catch(e){}
+      }
+    });
+  });
+}
 function playFeedVideo(card,v){
+  if(feedOverlayOpen())return;
+  if(card&&!feedVideoShouldPlay(card,v))return;
+  ensureFeedSrc(v);
+  v.preload="auto";
   v.defaultMuted=false;v.volume=1;
   var loginOpen=!$("loginWrap").hidden;
   v.muted=!!feedMuted||loginOpen;
@@ -2472,6 +2644,7 @@ function makeCard(opts){
   '<button class="short-play" type="button" aria-label="Dhaabi / taphadhu — lama tuqi jaalladhu">'+
     '<span class="play-ic"><svg class="ic fill"><use href="#i-play"/></svg></span></button>'+
   '<div class="heart-burst"><svg class="ic fill"><use href="#i-heart"/></svg></div>'+
+  '<div class="short-buffer" aria-hidden="true"></div>'+
   '<div class="short-meta">'+
     '<h3>'+esc(opts.title)+'</h3><p>'+esc(opts.caption)+'</p>'+
     '<p class="short-tags">'+esc(opts.tags||"#Baraka")+'</p>'+
@@ -2507,10 +2680,21 @@ function makeCard(opts){
   '</div><span class="short-time" data-time hidden>0:00 / 0:00</span>'+
   '<div class="short-progress" data-progress role="slider" aria-label="Video keessa deemi"><i></i></div>';
   if(opts.videoUrl){
+    card.classList.add("has-video");
     var vids=card.querySelectorAll("video");
-    if(opts.duetUrl){vids[0].src=opts.videoUrl;vids[1].src=opts.duetUrl}
-    else if(opts.stitchUrl){vids[0].src=opts.videoUrl;vids[1].src=opts.stitchUrl}
-    else vids[0].src=opts.videoUrl;
+    /* Src amma hin kaa'amu: video hundi yeroo tokkotti download
+       yoo jalqabe kan taphataa jiru addaan dhaabata. Kan
+       taphataa jiru fi kan itti aanu qofa tuneFeedPreload
+       dhaan fe'ama. */
+    if(opts.duetUrl){vids[0].dataset.src=opts.videoUrl;
+      vids[1].dataset.src=opts.duetUrl}
+    else if(opts.stitchUrl){vids[0].dataset.src=opts.videoUrl;
+      vids[1].dataset.src=opts.stitchUrl}
+    else vids[0].dataset.src=opts.videoUrl;
+    vids.forEach(function(v){
+      guardFeedVideo(card,v);
+      if(!("IntersectionObserver" in window))ensureFeedSrc(v);
+    });
     var vid=vids[0],timeEl=card.querySelector("[data-time]");
     timeEl.hidden=false;
     vid.addEventListener("timeupdate",function(){
@@ -2539,22 +2723,29 @@ if("IntersectionObserver" in window){
     entries.forEach(function(en){
       var card=en.target,vids=card.querySelectorAll("video");
       if(en.isIntersecting&&en.intersectionRatio>0.55){
+        tuneFeedPreload(card);
+        /* Namni tuqee dhaabe yoo ta'e, scroll xiqqoon ofiin
+           hin jalqabu; card guutuutti ba'ee deebi'e qofa
+           itti fufa akka TikTok. */
+        if(card.classList.contains("paused")&&!card._seenOffscreen){
+          syncCardTools(card);
+          return;
+        }
+        card._seenOffscreen=false;
         card.classList.add("playing");card.classList.remove("paused");
         var now=Date.now();
         if(!card.dataset.lastView||now-Number(card.dataset.lastView)>4000){
           card.dataset.lastView=now;
           card.dataset.views=String(Number(card.dataset.views||0)+1);
         }
-        vids.forEach(function(v){
-          if(v.hasAttribute("data-stitch-b")&&
-             !card.querySelector(".stitch-wrap.show-second"))return;
-          playFeedVideo(card,v);
-        });
+        vids.forEach(function(v){playFeedVideo(card,v)});
         syncCardTools(card);
-        if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted)
+        if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted&&
+           !feedOverlayOpen())
           startCardSound(card);
       }else{
-        card.classList.remove("playing");
+        card._seenOffscreen=true;
+        card.classList.remove("playing","buffering");
         vids.forEach(function(v){v.pause()});
         stopCardSound(card);
       }
@@ -2575,6 +2766,21 @@ function syncFeedEmpty(){
 }
 $("feedEmptyReels").addEventListener("click",function(){openReelsUpload()});
 syncFeedEmpty();
+/* App irraa ba'ee deebi'inaan, ykn internet deebi'inaan,
+   video taphataa ture bakka dhaabbatetti ofumaan itti fufa. */
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)return;
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    resumeFeedCard(card)});
+});
+window.addEventListener("online",function(){
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    card.querySelectorAll("video").forEach(function(v){
+      if(v.readyState<3&&!v.ended)reloadFeedVideo(card,v);
+      else resumeFeedCard(card);
+    });
+  });
+});
 
 function setLike(card,on,burst){
   var btn=card.querySelector("[data-like]");
@@ -2600,6 +2806,8 @@ $("feed").addEventListener("click",async function(e){
     if(pv&&pv.duration){
       var r=prog.getBoundingClientRect();
       pv.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*pv.duration;
+      pv.dataset.t=String(pv.currentTime);
+      if(card.classList.contains("playing"))resumeFeedCard(card);
     }
     return;
   }
@@ -2634,12 +2842,14 @@ $("feed").addEventListener("click",async function(e){
     tapTimer=setTimeout(function(){
       var vid=card.querySelector("video");
       if(vid){
-        if(vid.paused){
-          card.querySelectorAll("video").forEach(function(v){
-            if(v.hasAttribute("data-stitch-b")&&
-               !card.querySelector(".stitch-wrap.show-second"))return;
-            playFeedVideo(card,v)});
+        var anyPlaying=false;
+        card.querySelectorAll("video").forEach(function(v){
+          if(feedVideoShouldPlay(card,v)&&!v.paused&&!v.ended)
+            anyPlaying=true});
+        if(!anyPlaying){
           card.classList.remove("paused");card.classList.add("playing");
+          card.querySelectorAll("video").forEach(function(v){
+            playFeedVideo(card,v)});
           if(card.dataset.sound&&card.dataset.sound!=="none"&&!feedMuted)startCardSound(card);
         }
         else{card.querySelectorAll("video").forEach(function(v){v.pause()});
@@ -3532,10 +3742,12 @@ function liveGuestCount(){return Object.keys(liveParticipants).length}
 function liveRoomFull(){return liveGuestCount()>=LIVE_GUEST_MAX}
 function openLiveEntry(){
   if(inRoom){toast("Dura call amma jiru cufi — sana booda LIVE jalqabi");return}
-  if(liveApi){$("liveOverlay").classList.add("show");return}
+  if(liveApi){$("liveOverlay").classList.add("show");
+    pauseFeedForOverlay();return}
   $("liveEntry").style.display="block";
   $("liveStage").classList.remove("on");
   $("liveOverlay").classList.add("show");
+  pauseFeedForOverlay();
   document.body.style.overflow="hidden";
   if(!$("liveGuestName").value.trim()&&myDisplayName!=="Keessummaa Baraka")
     $("liveGuestName").value=myDisplayName.replace(/\s*\(.*\)$/,"");
@@ -3543,6 +3755,7 @@ function openLiveEntry(){
 function closeLiveEntry(){
   $("liveOverlay").classList.remove("show");
   document.body.style.overflow="";
+  resumeFeedAfterOverlay();
 }
 $("livePill").addEventListener("click",openLiveEntry);
 $("liveEntryClose").addEventListener("click",closeLiveEntry);
@@ -4663,6 +4876,7 @@ function openReelsUpload(){
   }
   reelsSetButtons();renderEditor();renderDrafts();
   $("reelsSheet").classList.add("show");
+  pauseFeedForOverlay();
   document.body.classList.add("reels-open");
   document.body.style.overflow="hidden";
   $("reelsSheet").querySelector(".reels-inner").scrollTo({top:0});
@@ -4675,6 +4889,7 @@ function closeReelsUpload(){
   $("reelsSheet").classList.remove("show");
   document.body.classList.remove("reels-open");
   document.body.style.overflow="";
+  resumeFeedAfterOverlay();
 }
 $("reelsClose").addEventListener("click",closeReelsUpload);
 document.addEventListener("keydown",function(e){
@@ -5423,12 +5638,16 @@ function cycleFeedSpeed(){
   });
   toast("⏩ Ariitii: "+feedSpeed+"x");
 }
-/* yeroo dheeraa tuqi = dhaabi, gadhiisi = itti fufi */
+/* yeroo dheeraa tuqi = dhaabi, gadhiisi = itti fufi.
+   Scroll gochuuf quba sochooste yoo ta'e dhaabuu hin jalqabu —
+   video scroll keessa addaan hin dhaabatu. */
 (function(){
-  var holdTimer=null,heldCard=null;
+  var holdTimer=null,heldCard=null,holdX=0,holdY=0;
   $("feed").addEventListener("pointerdown",function(e){
     var card=e.target.closest(".short-card");
     if(!card||!e.target.closest(".short-play"))return;
+    holdX=e.clientX;holdY=e.clientY;
+    clearTimeout(holdTimer);
     holdTimer=setTimeout(function(){
       heldCard=card;suppressFeedClick=Date.now()+700;clearTimeout(tapTimer);
       card.querySelectorAll("video").forEach(function(v){v.pause()});
@@ -5436,15 +5655,25 @@ function cycleFeedSpeed(){
       card.classList.add("paused");card.classList.remove("playing");
     },450);
   });
+  $("feed").addEventListener("pointermove",function(e){
+    if(heldCard)return;
+    if(Math.abs(e.clientX-holdX)>12||Math.abs(e.clientY-holdY)>12)
+      clearTimeout(holdTimer);
+  });
   function release(){
     clearTimeout(holdTimer);
     if(heldCard){
       var card=heldCard;heldCard=null;
-      card.querySelectorAll("video").forEach(function(v){
-        if(v.hasAttribute("data-stitch-b")&&
-           !card.querySelector(".stitch-wrap.show-second"))return;
-        playFeedVideo(card,v)});
+      /* Card scroll ta'ee ba'e yoo ta'e duubaan hin taphatu —
+         observer yeroo deebi'u itti fufsiisa. */
+      var fr=$("feed").getBoundingClientRect(),
+          cr=card.getBoundingClientRect();
+      var visible=Math.max(0,Math.min(cr.bottom,fr.bottom)-
+        Math.max(cr.top,fr.top));
+      if(!cr.height||visible/cr.height<=0.55)return;
       card.classList.remove("paused");card.classList.add("playing");
+      card.querySelectorAll("video").forEach(function(v){
+        playFeedVideo(card,v)});
       if(card.dataset.sound!=="none"&&!feedMuted)startCardSound(card);
     }
   }
@@ -5668,11 +5897,13 @@ function openDuet(card,mode){
   $("duetPublish").disabled=true;
   $("duetSheet").classList.add("show");
   document.body.style.overflow="hidden";
+  pauseFeedForOverlay();
 }
 function closeDuet(){
   $("duetOrig").pause();$("duetMine").pause();
   $("duetSheet").classList.remove("show");
   document.body.style.overflow="";
+  resumeFeedAfterOverlay();
 }
 $("duetClose").addEventListener("click",closeDuet);
 $("duetPick").addEventListener("click",function(){$("duetFileInput").click()});
