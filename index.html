@@ -369,7 +369,10 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
 /* kaameraa self — fuula waraabuu akka TikTok */
 .reels-cam{position:absolute;inset:0;z-index:7;background:#000}
 .reels-frame .reels-cam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-.reels-frame .reels-cam video.mirror{transform:scaleX(-1)}
+/* Preview dhaabbataa (9:16) — waraabamuun isa kana, zoom hin qabu */
+.reels-frame .reels-cam canvas{position:absolute;inset:0;z-index:1;display:block;
+  width:100%;height:100%;object-fit:cover;background:#000}
+.reels-frame .reels-cam video.mirror,.reels-frame .reels-cam canvas.mirror{transform:scaleX(-1)}
 .reels-cam-top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;
   justify-content:space-between;gap:10px;padding:14px 14px 30px;
   background:linear-gradient(180deg,rgba(0,0,0,.55),transparent)}
@@ -1671,6 +1674,7 @@ body.nav-light .nav-badge{border-color:#fff}
       </div>
       <div class="reels-cam" id="reelsCam" hidden>
         <video id="reelsCamPreview" class="mirror" playsinline muted autoplay></video>
+        <canvas id="reelsCamCanvas" class="mirror" width="540" height="960" aria-hidden="true"></canvas>
         <div class="reels-cam-progress" aria-hidden="true"><i id="reelsCamProgress"></i></div>
         <div class="reels-cam-top">
           <button class="icon-btn" id="reelsCamClose" type="button" aria-label="Kaameraa cufi">
@@ -4712,7 +4716,47 @@ $("reelsFileInput").addEventListener("change",function(){
 var CAM_MAX_SEC=300; /* daqiiqaa 5 */
 var camStream=null,camRecorder=null,camChunks=[],camFacing="user",
     camTimerInt=null,camStartedAt=0,camRecording=false,camStarting=false,
-    camMime="",camUseNativeNext=false,camLastDuration=0;
+    camMime="",camUseNativeNext=false,camLastDuration=0,
+    camDrawRaf=null,camRecStream=null;
+/* Kaameraan bilbilaa baay'een video bal'aa (landscape, 1280x720)
+   kenna; isa akkasitti waraabnaan Home dhaabbataa irratti cinaa
+   muramee zoom guddaa ta'ee mul'ata. Kanaaf suuraa kaameraa
+   gidduu irraa dhaabbataa 9:16 murree canvas irratti kaafna,
+   canvas sana waraabna — namni zoom malee, akka preview
+   mul'atutti waraabama. */
+function camSetupCanvas(){
+  var pv=$("reelsCamPreview"),cv=$("reelsCamCanvas");
+  if(!pv||!cv||!pv.videoWidth||!pv.videoHeight)return false;
+  var cropW=Math.min(pv.videoWidth,pv.videoHeight*9/16);
+  var w=Math.max(240,Math.min(540,Math.round(cropW/2)*2));
+  var h=Math.round(w*16/18)*2; /* w*16/9, lakkoofsa guutuu (even) */
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  return true;
+}
+function camDrawLoop(){
+  camDrawRaf=null;
+  var pv=$("reelsCamPreview"),cv=$("reelsCamCanvas");
+  if(!camStream||!pv||!cv)return;
+  if(pv.readyState>=2&&pv.videoWidth){
+    camSetupCanvas();
+    var sw=pv.videoWidth,sh=pv.videoHeight;
+    var cropW=Math.min(sw,sh*9/16),cropH=cropW*16/9;
+    if(cropH>sh){cropH=sh;cropW=cropH*9/16}
+    try{
+      cv.getContext("2d").drawImage(pv,(sw-cropW)/2,(sh-cropH)/2,
+        cropW,cropH,0,0,cv.width,cv.height);
+    }catch(e){}
+  }
+  camDrawRaf=requestAnimationFrame(camDrawLoop);
+}
+function camAttachStream(){
+  var cpv=$("reelsCamPreview");
+  cpv.srcObject=camStream;
+  cpv.classList.toggle("mirror",camFacing==="user");
+  $("reelsCamCanvas").classList.toggle("mirror",camFacing==="user");
+  var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+  if(!camDrawRaf)camDrawRaf=requestAnimationFrame(camDrawLoop);
+}
 function camText(om,en,ar){return lang==="en"?en:(lang==="ar"?ar:om)}
 function camSetUI(){
   var box=$("reelsCam");
@@ -4740,6 +4784,11 @@ function camSetTime(sec){
 }
 function camStopStream(){
   if(camTimerInt){clearInterval(camTimerInt);camTimerInt=null}
+  if(camDrawRaf){cancelAnimationFrame(camDrawRaf);camDrawRaf=null}
+  if(camRecStream){
+    camRecStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+    camRecStream=null;
+  }
   if(camStream){
     camStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
     camStream=null;
@@ -4788,9 +4837,13 @@ $("reelsCamFileInput").addEventListener("change",function(){
   if(file)handleReelsFile(file,{recorded:true});
 });
 async function camStartStream(){
+  /* Dhaabbataa (720x1280) gaafachuun bilbila tokko tokko irratti
+     kaameraa zoom godha ykn suuraa xiqqaa kenna. Kanaaf kaameraa
+     bal'ina isaa uumamaa (1280x720) gaafanna, dhaabbataa 9:16
+     canvas irratti murra — zoom hin jiru. */
   var attempts=[
-    {video:{facingMode:{ideal:camFacing},width:{ideal:720},
-      height:{ideal:1280},frameRate:{ideal:30}},
+    {video:{facingMode:{ideal:camFacing},width:{ideal:1280},
+      height:{ideal:720},frameRate:{ideal:30}},
      audio:{echoCancellation:true,noiseSuppression:true}},
     {video:{facingMode:camFacing},audio:true},
     {video:true,audio:true},
@@ -4798,7 +4851,18 @@ async function camStartStream(){
   ];
   var lastErr=null;
   for(var i=0;i<attempts.length;i++){
-    try{return await navigator.mediaDevices.getUserMedia(attempts[i])}
+    try{
+      var stream=await navigator.mediaDevices.getUserMedia(attempts[i]);
+      /* Zoom kaameraa gara isa xiqqaatti deebisi — namni zoom
+         malee akka waraabamu */
+      try{
+        var track=stream.getVideoTracks()[0];
+        var caps=track&&track.getCapabilities?track.getCapabilities():null;
+        if(caps&&caps.zoom&&typeof caps.zoom.min==="number")
+          await track.applyConstraints({advanced:[{zoom:caps.zoom.min}]});
+      }catch(eZoom){}
+      return stream;
+    }
     catch(e){
       lastErr=e;
       /* Hayyamni yoo dhowwame irra deddeebi'anii hin gaafatin */
@@ -4823,6 +4887,7 @@ async function openReelsCamera(){
   var pv=$("reelsPreview");if(pv)pv.pause();
   $("reelsCam").hidden=false;
   $("reelsCamPreview").classList.toggle("mirror",camFacing==="user");
+  $("reelsCamCanvas").classList.toggle("mirror",camFacing==="user");
   camSetTime(0);
   $("reelsCamHint").textContent=camText(
     "📷 Kaameraan banamaa jira… hayyama kaameraa fi sagalee kenni.",
@@ -4830,10 +4895,7 @@ async function openReelsCamera(){
     "📷 جارٍ فتح الكاميرا… اسمح بالكاميرا والميكروفون.");
   try{
     camStream=await camStartStream();
-    var cpv=$("reelsCamPreview");
-    cpv.srcObject=camStream;
-    cpv.classList.toggle("mirror",camFacing==="user");
-    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+    camAttachStream();
     camStarting=false;camSetUI();
     if(!camStream.getAudioTracks().length)
       $("reelsCamHint").textContent=camText(
@@ -4889,16 +4951,30 @@ function camFinishRecording(){
 function camStartRecording(){
   if(!camStream||camRecording)return;
   camChunks=[];camMime=camPickMime();
+  /* Canvas dhaabbataa 9:16 waraabi (zoom malee), sagalee
+     kaameraa itti dabali. Canvas yoo hin deeggaramne kaameraa
+     mataa isaa waraabi. */
+  var recStream=camStream;
+  try{
+    var cv=$("reelsCamCanvas");
+    if(cv&&cv.captureStream&&camSetupCanvas()){
+      if(!camDrawRaf)camDrawRaf=requestAnimationFrame(camDrawLoop);
+      camRecStream=cv.captureStream(30);
+      camStream.getAudioTracks().forEach(function(t){
+        camRecStream.addTrack(t)});
+      recStream=camRecStream;
+    }
+  }catch(eCap){camRecStream=null;recStream=camStream}
   /* Daqiiqaa 5 guutuun 50 MB upload keessa akka galu bitrate
-     gadi buufameera: (1.1 Mbps + 96 kbps) x 300s / 8 = ~45 MB. */
-  var opts={videoBitsPerSecond:1100000,audioBitsPerSecond:96000};
+     murtaa'eera: (1.15 Mbps + 96 kbps) x 300s / 8 = ~47 MB. */
+  var opts={videoBitsPerSecond:1150000,audioBitsPerSecond:96000};
   if(camMime)opts.mimeType=camMime;
-  try{camRecorder=new MediaRecorder(camStream,opts)}
+  try{camRecorder=new MediaRecorder(recStream,opts)}
   catch(e){
     /* Mime yoo dide, bitrate qofa qabadhu — file guddaa hin ta'u */
-    try{camRecorder=new MediaRecorder(camStream,
-      {videoBitsPerSecond:1100000,audioBitsPerSecond:96000})}
-    catch(e1){try{camRecorder=new MediaRecorder(camStream)}
+    try{camRecorder=new MediaRecorder(recStream,
+      {videoBitsPerSecond:1150000,audioBitsPerSecond:96000})}
+    catch(e1){try{camRecorder=new MediaRecorder(recStream)}
     catch(e2){
       reelsStatus(camText(
         "⚠️ Waraabuun bilbila kana irratti hin deeggaramu — buttoona diimaa irra deebi'ii tuqiitii kaameraa bilbilaa fayyadami.",
@@ -4959,18 +5035,12 @@ $("reelsCamFlip").addEventListener("click",async function(){
   camStopStream();
   try{
     camStream=await camStartStream();
-    var cpv=$("reelsCamPreview");
-    cpv.srcObject=camStream;
-    cpv.classList.toggle("mirror",camFacing==="user");
-    var p=cpv.play();if(p&&p.catch)p.catch(function(){});
+    camAttachStream();
   }catch(e){
     camFacing=camFacing==="user"?"environment":"user";
     try{
       camStream=await camStartStream();
-      var cpv2=$("reelsCamPreview");
-      cpv2.srcObject=camStream;
-      cpv2.classList.toggle("mirror",camFacing==="user");
-      var p2=cpv2.play();if(p2&&p2.catch)p2.catch(function(){});
+      camAttachStream();
     }catch(e2){stopReelsCamera(false)}
     toast(camText("📷 Kaameraan biraa hin banamne",
       "📷 The other camera could not open","📷 لم تُفتح الكاميرا الأخرى"));
