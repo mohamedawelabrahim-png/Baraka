@@ -868,7 +868,7 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
   font-size:1.25rem;color:#fff}
 .inbox-row .ib-ic.like{background:#fe2c55}.inbox-row .ib-ic.follow{background:var(--green)}
 .inbox-row .ib-ic.comment{background:#159bd8}.inbox-row .ib-ic.call{background:#2fbf71}
-.inbox-row .ib-ic.live{background:#fe2c55}.inbox-row .ib-ic.welcome{background:var(--amber)}
+.inbox-row .ib-ic.live{background:#fe2c55}
 .inbox-row .grow{flex:1;min-width:0}
 .inbox-row b{display:block;line-height:1.4;overflow-wrap:anywhere}
 .inbox-row .grow span{display:block;color:#5d6470;font-weight:650;font-size:.9rem;
@@ -3498,9 +3498,7 @@ var NT={
   markRead:"Hunda dubbifame godhi",all:"Hunda",likes:"❤️ Like",follows:"👥 Follow",
   comments:"💬 Yaada",callsLive:"📞 Call / LIVE",
   inboxEmptyT:"Inbox kee duwwaa dha",
-  inboxEmpty:"Amma ergaan hin jiru. Like, follow, yaada, call/LIVE afeeraan yeroo ati Baraka bantee jirtu qofa asitti dhufa — server hin jiru, fuula yoo cufte ergaan ni bada.",
-  welcomeT:"👋 Baga nagaan dhufte Baraka!",
-  welcomeB:"Home: Reels ilaali. Friends: namoota hordofi. Reels (+): kaameraadhaan of waraabi ykn video galchi."},
+  inboxEmpty:"Amma ergaan hin jiru. Like, follow, yaada, call/LIVE afeeraan yeroo ati Baraka bantee jirtu qofa asitti dhufa — server hin jiru, fuula yoo cufte ergaan ni bada."},
  en:{friends:"Friends",friendsSub:"People you follow and people who follow you, in one place.",
   following:"Following",followers:"Followers",suggested:"Suggested for you",
   invite:"➕ Invite friends",followBack:"Follow back",ads:"Ads",
@@ -3514,9 +3512,7 @@ var NT={
   markRead:"Mark all read",all:"All",likes:"❤️ Likes",follows:"👥 Follows",
   comments:"💬 Comments",callsLive:"📞 Calls / LIVE",
   inboxEmptyT:"Your inbox is empty",
-  inboxEmpty:"No messages yet. Likes, follows, comments and call/LIVE invites arrive here only while Baraka is open — there is no server, and messages are gone when you close the page.",
-  welcomeT:"👋 Welcome to Baraka!",
-  welcomeB:"Home: watch Reels. Friends: follow people. Reels (+): record yourself with the camera or upload a video."},
+  inboxEmpty:"No messages yet. Likes, follows, comments and call/LIVE invites arrive here only while Baraka is open — there is no server, and messages are gone when you close the page."},
  ar:{friends:"الأصدقاء",friendsSub:"الأشخاص الذين تتابعهم والذين يتابعونك في مكان واحد.",
   following:"أتابع",followers:"المتابعون",suggested:"مقترح لك",
   invite:"➕ ادعُ أصدقاء",followBack:"تابع بالمقابل",ads:"إعلانات",
@@ -3530,9 +3526,7 @@ var NT={
   markRead:"تحديد الكل كمقروء",all:"الكل",likes:"❤️ إعجاب",follows:"👥 متابعة",
   comments:"💬 تعليقات",callsLive:"📞 مكالمات / بث",
   inboxEmptyT:"بريدك فارغ",
-  inboxEmpty:"لا رسائل بعد. تصل الإعجابات والمتابعات والتعليقات ودعوات المكالمات/البث هنا فقط أثناء فتح Baraka — لا يوجد خادم، وتختفي الرسائل عند إغلاق الصفحة.",
-  welcomeT:"👋 مرحباً بك في Baraka!",
-  welcomeB:"شاهد Reels في الرئيسية، وتابع الناس في الأصدقاء، وسجّل نفسك بالكاميرا أو ارفع فيديو بزر Reels (+). كل ما يُرسل إليك يظهر في هذا البريد."}};
+  inboxEmpty:"لا رسائل بعد. تصل الإعجابات والمتابعات والتعليقات ودعوات المكالمات/البث هنا فقط أثناء فتح Baraka — لا يوجد خادم، وتختفي الرسائل عند إغلاق الصفحة."}};
 function nt(k){return (NT[lang]&&NT[lang][k])||NT.om[k]||k}
 var friendsTab="following",inboxFilter="all",inboxItems=[],inboxSeq=0,
     sessionFollowers={},sessionPeople={},sessionFollowing={};
@@ -3548,7 +3542,7 @@ function rememberPerson(name){
   if($("viewFriends").classList.contains("on"))renderFriends();
 }
 function inboxIcon(type){
-  return {welcome:"👋",like:"❤️",follow:"👥",comment:"💬",call:"📞",live:"🔴"}[type]||"🔔"}
+  return {like:"❤️",follow:"👥",comment:"💬",call:"📞",live:"🔴"}[type]||"🔔"}
 function updateInboxBadge(){
   var n=inboxItems.filter(function(i){return !i.read}).length,b=$("inboxBadge");
   b.hidden=!n;b.textContent=n>99?"99+":String(n);
@@ -4529,7 +4523,6 @@ function joinRoomEmbedded(code,name,mode,audioOnly){
    arrival() gara fuula call geessa. */
 (function guestInit(){
   $("identityName").textContent=myDisplayName;
-  addInbox("welcome",nt("welcomeT"),nt("welcomeB"),"home","welcome");
   syncMyPhotoUI();
 })();
 /* ---------- BEEKSISA: advertising irraa galii ---------- */
@@ -6738,8 +6731,6 @@ async function sbEnter(user,announce){
   if(!$("viewCalls").classList.contains("on")){
     showView("shorts");selectNav("home");
   }
-  if(announce)
-    toast("✅ Baga nagaan dhufte, "+myDisplayName+"! Yeroo itti aanu Baraka kallattiin Home banama");
 }
 async function sbLogout(){
   try{if(sb)await sb.auth.signOut()}catch(e){}
