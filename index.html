@@ -610,6 +610,14 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
   padding:18px;margin-top:18px}
 .live-card h3{font-size:1.08rem}
 .live-card p{color:#cdeedd;font-weight:650;line-height:1.55;margin:7px 0 14px}
+.live-cap{display:flex;align-items:center;gap:10px;margin-top:14px;padding:13px 15px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(37,211,102,.22),rgba(227,154,45,.22));
+  border:1.5px solid rgba(227,154,45,.75);font-weight:900;line-height:1.45}
+.live-cap b{font-size:1.55rem;color:#ffd98a;flex:none}
+.live-seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.live-seats span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:900;
+  font-size:.85rem;color:#eafff3;background:rgba(255,255,255,.1);
+  border:1.5px dashed rgba(255,255,255,.45)}
 .live-card .field{background:rgba(255,255,255,.94);border-color:transparent;color:var(--ink)}
 .live-card label.f{color:#fff}
 .live-stage{position:absolute;inset:0;display:none}
@@ -1852,17 +1860,20 @@ body.nav-light .nav-badge{border-color:#fff}
     <div class="live-entry" id="liveEntry">
       <button class="le-close" id="liveEntryClose" type="button" aria-label="Cufi">
         <svg class="ic"><use href="#i-x"/></svg></button>
-      <h2>🔴 Guest LIVE<br>akka TikTok</h2>
-      <p class="le-sub" data-i18n="liveSub">LIVE jalqabi, namoota afeeri — guest si waliin fuulaan mul'atee haasawa. Ilaaltonni like (❤️), yaada fi share godhu.</p>
+      <h2>🔴 Guest LIVE</h2>
+      <div class="live-cap"><b>15</b><span data-i18n="liveSub">👥 Guest 15 seenuu danda'a — TikTok 9, Baraka caala! 🎉</span></div>
+      <div class="live-seats" role="img" aria-label="Guest room Baraka: teessoo guest 15">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+        <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+        <span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+      </div>
       <section class="live-card">
         <h3 data-i18n="liveHostTitle">🎥 Ati LIVE jalqabi (Host)</h3>
-        <p data-i18n="liveHostSub">Koodiin uumama; guest fi ilaaltoota WhatsApp dhaan afeeri. Namni dhufu notification siif dhufa — ati seensista yookiin baasta.</p>
-        <button class="btn big" id="liveStartBtn" type="button" style="background:#fe2c55"
+        <button class="btn big" id="liveStartBtn" type="button" style="background:#fe2c55;margin-top:14px"
           data-i18n="liveStart">🔴 LIVE Jalqabi</button>
       </section>
       <section class="live-card">
         <h3 data-i18n="liveGuestTitle">👥 Guest ta'ii LIVE seeni</h3>
-        <p data-i18n="liveGuestSub">Maqaa kee fi koodii host siif erge galchi. Host yoo si seensise, fuula kee fi sagaleen kee LIVE irratti mul'ata.</p>
         <label class="f" for="liveGuestName" data-i18n="yourName">Maqaa kee</label>
         <input class="field" id="liveGuestName" placeholder="Fakkeenya: Amina" autocomplete="off">
         <label class="f" for="liveGuestCode" data-i18n="yourCode">🔐 Koodii siif ergeme</label>
@@ -1883,7 +1894,7 @@ body.nav-light .nav-badge{border-color:#fff}
           <button class="lh-follow" id="liveFollowBtn" type="button">+</button>
         </div>
         <span class="live-badge">LIVE</span>
-        <span class="live-viewers">👁 <span id="liveViewerCount">0</span></span>
+        <span class="live-viewers">👥 <span id="liveViewerCount">0/15</span></span>
         <span class="spacer"></span>
         <button class="icon-btn" id="liveGuestsBtn" type="button" aria-label="Guest / ilaaltoota">
           <svg class="ic"><use href="#i-users"/></svg></button>
@@ -2084,11 +2095,9 @@ adPreviewName:"Your business name",adPreviewMsg:"Your ad message will appear her
 errAdBiz:"Enter your business name first",errAdMsg:"Write your ad message first",
 errAdWa:"Enter your WhatsApp number correctly",
 navProfile:"Profile",shareMore:"Share…",shareCopy:"Copy",shareWord:"Share",
-liveSub:"Go LIVE and invite people — a guest appears face to face with you and talks. Viewers like (❤️), comment and share.",
+liveSub:"👥 15 guests can join — TikTok 9, Baraka is more! 🎉",
 liveHostTitle:"🎥 Start a LIVE (Host)",
-liveHostSub:"A code is created; invite guests and viewers on WhatsApp. When someone arrives you get a notification — you admit or remove them.",
 liveStart:"🔴 Start LIVE",liveGuestTitle:"👥 Join a LIVE as Guest",
-liveGuestSub:"Enter your name and the code the host sent you. When the host admits you, your face and voice appear on the LIVE.",
 liveJoin:"👥 Join Guest LIVE",
 liveNote:"🔔 The host gets notifications only while Baraka is open in the LIVE.",
 liveChatPh:"Write a comment…",liveEnd:"End"},
@@ -2172,11 +2181,9 @@ adPreviewName:"اسم عملك",adPreviewMsg:"ستظهر رسالة إعلانك
 errAdBiz:"أدخل اسم عملك أولاً",errAdMsg:"اكتب رسالة إعلانك أولاً",
 errAdWa:"أدخل رقم واتساب بشكل صحيح",
 navProfile:"الملف",shareMore:"مشاركة…",shareCopy:"نسخ",shareWord:"مشاركة",
-liveSub:"ابدأ بثاً مباشراً وادعُ الناس — يظهر الضيف وجهاً لوجه معك ويتحدث. المشاهدون يعجبون (❤️) ويعلّقون ويشاركون.",
+liveSub:"👥 يمكن انضمام 15 ضيفاً — TikTok 9، Baraka أكثر! 🎉",
 liveHostTitle:"🎥 ابدأ بثاً مباشراً (المضيف)",
-liveHostSub:"يتم إنشاء رمز؛ ادعُ الضيوف والمشاهدين عبر واتساب. عندما يصل شخص يصلك إشعار — تقبله أو تزيله.",
 liveStart:"🔴 ابدأ البث المباشر",liveGuestTitle:"👥 انضم إلى البث كضيف",
-liveGuestSub:"أدخل اسمك والرمز الذي أرسله المضيف. عندما يقبلك المضيف يظهر وجهك وصوتك في البث.",
 liveJoin:"👥 انضم كضيف",
 liveNote:"🔔 تصل الإشعارات للمضيف فقط أثناء فتح Baraka في البث.",
 liveChatPh:"اكتب تعليقاً…",liveEnd:"إنهاء"}};
@@ -3519,6 +3526,10 @@ $("friendsBody").addEventListener("click",function(e){
 /* ---------- GUEST LIVE akka TikTok ---------- */
 var liveApi=null,liveCodeStr="",liveMode=null,liveParticipants={},liveKnocking={},
     liveHearts=0,liveStartAt=0,liveTimerId=null,liveMyId=null,liveLobbyOn=false;
+/* Guest room Baraka: guest 15 (TikTok 9 caala) — host guest 15 qofa seensisa */
+var LIVE_GUEST_MAX=15;
+function liveGuestCount(){return Object.keys(liveParticipants).length}
+function liveRoomFull(){return liveGuestCount()>=LIVE_GUEST_MAX}
 function openLiveEntry(){
   if(inRoom){toast("Dura call amma jiru cufi — sana booda LIVE jalqabi");return}
   if(liveApi){$("liveOverlay").classList.add("show");return}
@@ -3536,7 +3547,8 @@ function closeLiveEntry(){
 $("livePill").addEventListener("click",openLiveEntry);
 $("liveEntryClose").addEventListener("click",closeLiveEntry);
 function liveInviteText(){
-  return "Baraka App\n🔴 Guest LIVE — akka TikTok!\n"+
+  return "Baraka App\n🔴 Guest LIVE!\n"+
+    "👥 Guest 15 seenuu danda'a — TikTok 9, Baraka caala! 🎉\n"+
     "Host: "+(liveMode==="host"?myDisplayName:"Mohamedawel")+"\n"+
     "🔐 Koodii LIVE: "+groupCode(liveCodeStr)+"\n"+
     "Akkamitti seenta: 1) Linkii Baraka bani. 2) 🔴 LIVE tuqi. 3) “Guest LIVE Seeni” filadhu. "+
@@ -3597,9 +3609,12 @@ $("liveGuestsBtn").addEventListener("click",function(){
 });
 function renderLiveGuests(){
   var host=liveMode==="host",html="";
-  $("liveGuestsHint").textContent=host
-    ?"Guest dhufu asitti seensisi yookiin baasi. Seensiste fuulaan si waliin mul'ata."
-    :"Namoota amma LIVE keessa jiran.";
+  $("liveGuestsTitle").textContent="👥 Guest "+liveGuestCount()+"/"+LIVE_GUEST_MAX;
+  $("liveGuestsHint").textContent=liveRoomFull()
+    ?"Guest room guutameera — "+LIVE_GUEST_MAX+"/"+LIVE_GUEST_MAX+" 🎉"
+    :(host
+      ?"Guest dhufu asitti seensisi yookiin baasi — hanga guest "+LIVE_GUEST_MAX+"tti."
+      :"Namoota amma LIVE keessa jiran — guest hanga "+LIVE_GUEST_MAX+"tti.");
   Object.keys(liveKnocking).forEach(function(id){
     html+='<div class="live-guest-row"><span class="grow">🔔 '+esc(liveKnocking[id])+
       ' — seenuuf gaafachaa jira</span>'+
@@ -3614,13 +3629,17 @@ function renderLiveGuests(){
   });
   $("liveGuestsList").innerHTML=html||
     '<p class="hint" style="margin:8px 0 2px">Amma guest hin jiru — “Guest” tuqiitii afeeri.</p>';
-  $("liveViewerCount").textContent=Object.keys(liveParticipants).length;
+  $("liveViewerCount").textContent=liveGuestCount()+"/"+LIVE_GUEST_MAX;
 }
 $("liveGuestsList").addEventListener("click",function(e){
   var admit=e.target.closest("[data-live-admit]"),
       reject=e.target.closest("[data-live-reject]"),
       kick=e.target.closest("[data-live-kick]");
   if(!liveApi)return;
+  if(admit&&liveRoomFull()){
+    toast("👥 Guest room guutameera — 15/15. Dura guest tokko baasi.");
+    return;
+  }
   try{
     if(admit){liveApi.executeCommand("answerKnockingParticipant",admit.dataset.liveAdmit,true);
       toast("✅ "+(liveKnocking[admit.dataset.liveAdmit]||"Guest")+" seensisteetta — guest LIVE keessa jira");
@@ -3708,6 +3727,11 @@ function joinLive(code,name,mode){
   function onLiveKnock(e){
     if(liveMode!=="host"||!e.id)return;
     var nm=(e.participant&&e.participant.name)||e.displayName||e.name||"Guest";
+    if(liveRoomFull()){
+      try{liveApi.executeCommand("answerKnockingParticipant",e.id,false)}catch(err){}
+      toast("👥 Guest room guutameera — 15/15. "+nm+" hin seensine.");
+      return;
+    }
     liveKnocking[e.id]=nm;
     beep();flashTitle(true);
     barakaNotify("🔔 Guest LIVE seenuuf gaafachaa jira",
