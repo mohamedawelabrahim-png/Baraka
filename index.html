@@ -965,6 +965,30 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .owner-note{background:#fff7e6;border:1.5px solid #ecd9b8;border-radius:16px;padding:15px 16px;
   color:#5c4210;font-weight:650;line-height:1.65}
 .owner-note b{color:#8a5a00}
+.owner-web{background:radial-gradient(460px 260px at 92% -30%,rgba(227,154,45,.7),transparent 62%),
+    linear-gradient(150deg,#0d7a5c,#06231b 76%);color:#fff;border-radius:20px;padding:18px;
+  box-shadow:0 14px 34px rgba(7,63,52,.35)}
+.owner-web h3{font-size:1.16rem;line-height:1.3}
+.owner-web p{color:#d9f2e4;font-weight:650;line-height:1.6;margin:8px 0 0}
+.web-url{margin-top:13px;background:rgba(255,255,255,.12);
+  border:1.5px dashed rgba(242,176,74,.9);border-radius:13px;padding:12px 14px;
+  font-weight:850;direction:ltr;text-align:start;overflow-wrap:anywhere;line-height:1.5}
+.web-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.web-actions .btn{min-height:54px;border-radius:13px;line-height:1.3}
+.web-actions .btn.open{background:#f2b04a;color:#2b1a00}
+.web-actions .btn.copy{background:#fff;color:#073f34}
+.owner-server .owner-stats{grid-template-columns:1fr 1fr}
+.srv-h{margin:16px 0 0;font-size:.98rem}
+.srv-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.srv-list li{display:flex;align-items:center;gap:11px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:13px;padding:9px 12px;font-weight:700}
+.srv-ava{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--green),#073f34);color:#fff;font-weight:900}
+.srv-list .grow{flex:1;min-width:0}
+.srv-list b{display:block;overflow-wrap:anywhere;line-height:1.35}
+.srv-list span.sub{display:block;color:var(--muted);font-size:.86rem;margin-top:2px;
+  overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:420px){.web-actions{grid-template-columns:1fr}}
 @media(max-width:380px){
   .owner-stats{grid-template-columns:repeat(2,1fr)}
   .owner-id img{width:64px;height:64px}
@@ -1614,8 +1638,8 @@ body.nav-light .nav-badge{border-color:#fff}
 
       <button class="owner-strip" id="ownerStripBtn" type="button">
         <span class="os-crown" aria-hidden="true">👑</span>
-        <span><span data-i18n="ownerStrip">Abbaa Baraka — Mohamedawel</span>
-          <small data-i18n="ownerStripSub">Call, LIVE, beeksisa fi follower bakka tokkootti hordofi</small></span>
+        <span><span data-i18n="ownerStrip">🌐 Website Koo — To'annoo Baraka</span>
+          <small data-i18n="ownerStripSub">Website kee, namoota, video, LIVE, call fi beeksisa bakka tokkootti to'adhu</small></span>
         <b aria-hidden="true">→</b>
       </button>
 
@@ -1863,7 +1887,7 @@ body.nav-light .nav-badge{border-color:#fff}
   </section>
 
   <!-- ===== ABBAA BARAKA: fuula abbaa — call / LIVE / beeksisa / hordoffii ===== -->
-  <section class="view" id="viewOwner" aria-label="Abbaa Baraka">
+  <section class="view" id="viewOwner" aria-label="Website Koo — To'annoo Baraka">
     <div id="ownerBody"></div>
   </section>
 
@@ -2392,8 +2416,8 @@ errCodeWrong:"That code is not correct. Check it and try again.",
 errCodeNew:"Too many wrong tries. A new code is shown above — enter that one.",
 loggedOut:"You have logged out of Baraka",
 navAds:"Ads",adStrip:"📣 Have a business? Advertise on Baraka — everyone will see you",
-ownerStrip:"Baraka Owner — Mohamedawel",
-ownerStripSub:"Follow calls, LIVE, ads and followers in one place",
+ownerStrip:"🌐 My Website — Baraka Control",
+ownerStripSub:"Control your website, people, videos, LIVE, calls and ads in one place",
 adsTitle:"📣 Advertising — Earn Income",
 adsSub:"Businesses pay you to advertise on Baraka. Their ads appear in the Short Video feed and inside the app for everyone.",
 adsHowTitle:"💰 How does the income come?",
@@ -2478,8 +2502,8 @@ errCodeWrong:"هذا الرمز غير صحيح. تحقق منه وحاول مر
 errCodeNew:"محاولات خاطئة كثيرة. يظهر رمز جديد بالأعلى — أدخله.",
 loggedOut:"لقد سجّلت الخروج من Baraka",
 navAds:"إعلانات",adStrip:"📣 لديك عمل تجاري؟ أعلن على Baraka — سيراك الجميع",
-ownerStrip:"مالك Baraka — محمد أول",
-ownerStripSub:"تابع المكالمات والبث والإعلانات والمتابعين في مكان واحد",
+ownerStrip:"🌐 موقعي — تحكم Baraka",
+ownerStripSub:"تحكّم في موقعك والأشخاص والفيديوهات والبث والمكالمات والإعلانات في مكان واحد",
 adsTitle:"📣 الإعلانات — اكسب دخلاً",
 adsSub:"تدفع لك الشركات للإعلان على Baraka. تظهر إعلاناتها في خلاصة الفيديو القصير وداخل التطبيق للجميع.",
 adsHowTitle:"💰 كيف يأتي الدخل؟",
@@ -3305,7 +3329,7 @@ var myThought="",repostedTitles={};
 var PT={
  om:{following:"Hordofaa",followers:"Hordoftoota",likes:"Like",follow:"Follow godhi",
    followingBtn:"✓ Hordofaa jirta",shareProfile:"Profile Qoodi",reels:"🎬 Reels Galchi",
-   liveStart:"🔴 LIVE Jalqabi",myProfile:"Profile Koo",videos:"Video",ownerPage:"👑 Abbaa Baraka",
+   liveStart:"🔴 LIVE Jalqabi",myProfile:"Profile Koo",videos:"Video",ownerPage:"🌐 Website Koo",
    bioMe:"Baraka irratti Reels galchi, LIVE seeni, namoota hordofi. 🌍",
    bioBaraka:"Geography · Grade 9–12 · Ethiopia · Saudi Arabia · Addunyaa guutuu 🌍",
    suggest:"Namoota hordofi",emptyMe:"Amma Reels hin galchine. Kaameraadhaan of waraabi ykn video galchi — profile kee irratti mul'ata, namoonni like, share fi follow godhu.",
@@ -3324,7 +3348,7 @@ var PT={
    photoBig:"Suuraan baay'ee guddaadha — suuraa xiqqaa filadhu"},
  en:{following:"Following",followers:"Followers",likes:"Likes",follow:"Follow",
    followingBtn:"✓ Following",shareProfile:"Share profile",reels:"🎬 Upload Reels",
-   liveStart:"🔴 Start LIVE",myProfile:"My Profile",videos:"Videos",ownerPage:"👑 Baraka Owner",
+   liveStart:"🔴 Start LIVE",myProfile:"My Profile",videos:"Videos",ownerPage:"🌐 My Website",
    bioMe:"Upload Reels on Baraka, join LIVE, follow people. 🌍",
    bioBaraka:"Geography · Grade 9–12 · Ethiopia · Saudi Arabia · Worldwide 🌍",
    suggest:"Suggested for you",emptyMe:"No Reels yet. Record yourself with the camera or upload a video — it appears on your profile for likes, shares and follows.",
@@ -3343,7 +3367,7 @@ var PT={
    photoBig:"That photo is too large — choose a smaller one"},
  ar:{following:"أتابع",followers:"المتابعون",likes:"الإعجاب",follow:"متابعة",
    followingBtn:"✓ أتابع",shareProfile:"مشاركة الملف",reels:"🎬 رفع Reels",
-   liveStart:"🔴 ابدأ البث",myProfile:"ملفي",videos:"الفيديوهات",ownerPage:"👑 مالك Baraka",
+   liveStart:"🔴 ابدأ البث",myProfile:"ملفي",videos:"الفيديوهات",ownerPage:"🌐 موقعي",
    bioMe:"ارفع Reels على Baraka، انضم إلى البث المباشر، وتابع الناس. 🌍",
    bioBaraka:"الجغرافيا · الصفوف 9–12 · إثيوبيا · السعودية · حول العالم 🌍",
    suggest:"مقترح لك",emptyMe:"لا Reels بعد. سجّل نفسك بالكاميرا أو ارفع فيديو — سيظهر في ملفك للإعجاب والمشاركة والمتابعة.",
@@ -5441,16 +5465,21 @@ $("calcCurrencySel").addEventListener("change",updateCalc);
 
 /* ---------- ABBAA BARAKA: fuula abbaa — hordoffii bakka tokkootti ---------- */
 var ownerReturn="profile";
+/* Website dhunfaa Mohamedawel — linkiin namoonni banan, akka
+   TikTok/Facebook website mataa isaanii qaban. */
+var BARAKA_WEBSITE="https://mohamedawelabrahim-png.github.io/Baraka/";
+var ownerServer={state:"idle",users:null,videos:null,people:[],reels:[]};
+var ownerServerLoading=false;
 var OT={
- om:{back:"← Deebi'i",refresh:"🔄 Haaromsi",title:"👑 Abbaa Baraka",
+ om:{back:"← Deebi'i",refresh:"🔄 Haaromsi",title:"🌐 Website Koo — To'annoo Baraka",
   role:"Mohamedawel · Abbaa fi hogganaa Baraka",
-  sub:"Fuula kana keessatti call, Guest LIVE, beeksisa, follower fi video hunda bakka tokkootti hordoftee to'atta.",
+  sub:"Kun fuula to'annoo website keetii ti: namoota galmaa'an, video, call, Guest LIVE, beeksisa, Wallet fi follower bakka tokkootti hordoftee to'atta.",
   callOn:"🟢 Call banameera",callOff:"⚪ Call hin banamne",
   liveOn:"🔴 LIVE banameera",liveOff:"⚪ LIVE hin banamne",adsPill:"📣 Beeksisa: daldaltoonni WhatsApp dhaan siif ergu",
   statFeed:"Video feed keessa",statMine:"Reels ati galchite",statLikes:"Like godhame (fuula kana)",
   statFollowers:"Follower @Baraka",statCallPeople:"Namoota call keessa",statLiveViewers:"Ilaaltoota LIVE",
   statsNote:"Lakkoofsi kun amma fuula kana irratti jiru qofa agarsiisa — fuula yoo cufte ni haarawa. Namoota addunyaa guutuu hunda bakka tokkootti arguuf server barbaachisa.",
-  controlTitle:"🎛 To'annoo Abbaa Baraka",controlSub:"Waan hunda asirraa jalqabiitii to'adhu:",
+  controlTitle:"🎛 To'annoo Website Koo",controlSub:"Waan hunda asirraa jalqabiitii to'adhu:",
   aCall:"Call Jalqabi",aCallSub:"Linkii fi koodii uumi, ati dura seeni",
   aVideo:"Video Call",aVideoSub:"Fuula wal argitanii haasooftu",
   aAudio:"Audio Call",aAudioSub:"Sagalee qofaan haasooftu",
@@ -5478,17 +5507,30 @@ var OT={
   g4:"Beeksisa: daldalaan form Beeksisaa guutee WhatsApp dhaan siif erga. Gatii walii galtu, kaffaltii kallattiin fudhatta, sana booda beeksisni maxxanfama.",
   g5:"Jijjiirama Baraka: waan haaraa yoo barbaadde Muse gaafadhu; linkii namoonni banan haaromsuu hayyamni si harka jira.",
   noteTitle:"🔒 Waan beekuu qabdu:",
-  note:"Fuulli kun hordoffiif si gargaara, garuu cufaa miti — namni linkii Baraka qabu banuu danda'a. Kanaaf koodii call fi LIVE nama hin beekneef hin ergin, linkii haaraa yeroo yerootti uumi. Notification yoo ati Baraka bantee call/LIVE keessa jirtu qofa dhufa; bilbilli cufamee yoo jiraate hin dhufu. Reels maxxanfame server Baraka irratti kuufamee addunyaa guutuuf mul'ata; follower fi like ammaaf fuula kana irratti qofa jira.",
-  refreshed:"✓ Fuulli Abbaa Baraka haaromeera",codeCopied:"✓ Koodiin copy ta'eera"},
- en:{back:"← Back",refresh:"🔄 Refresh",title:"👑 Baraka Owner",
+  note:"Website kee amma linkii GitHub armaan olii ti; maqaa domain mataa keetii (fakkeenya: baraka.com) bitachuu barbaada. Fuulli to'annoo kun hordoffiif si gargaara, garuu cufaa miti — namni linkii Baraka qabu banuu danda'a. Kanaaf koodii call fi LIVE nama hin beekneef hin ergin, linkii haaraa yeroo yerootti uumi. Notification yoo ati Baraka bantee call/LIVE keessa jirtu qofa dhufa; bilbilli cufamee yoo jiraate hin dhufu. Reels maxxanfame server Baraka irratti kuufamee addunyaa guutuuf mul'ata; follower fi like ammaaf fuula kana irratti qofa jira.",
+  refreshed:"✓ Fuulli to'annoo website keetii haaromeera",codeCopied:"✓ Koodiin copy ta'eera",webOn:"🌐 Website: banameera",
+  webTitle:"🌐 Website Kee — Baraka",
+  webSub:"Kun website dhunfaa keetii ti, akka TikTok, Facebook, WhatsApp, imo fi YouTube website mataa isaanii qaban. Linkii kana namootaaf ergi — namni banuun Baraka seena, app bilbila isaa irratti buufata. Ati fuula kana keessaa Baraka to'atta.",
+  webOpen:"🌐 Website Bani",webCopy:"📋 Linkii Copy Godhi",
+  webCopied:"✓ Linkiin website keetii copy ta'eera — namootaaf ergi",
+  serverTitle:"🗄 Server Baraka — Namoota fi Video",
+  serverSub:"Lakkoofsi kun server Baraka irraa kallattiin dhufa.",
+  srvUsers:"Namoota galmaa'an",srvVideos:"Video maxxanfaman",
+  srvPeople:"👥 Namoota galmaa'an",srvRecentVideos:"🎬 Video haaraa maxxanfaman",
+  srvLoading:"⏳ Server irraa fe'amaa jira…",srvNone:"Amma homaa hin jiru.",
+  srvError:"⚠️ Server irraa dubbisuu hin dandeenye — account keetiin seeniitii “Haaromsi” tuqi.",
+  aWallet:"Wallet",aWalletSub:"Coins, Diamonds fi kennaa hordofi",
+  aInbox:"Inbox",aInboxSub:"Ergaa fi notification ilaali",
+  g0:"Website kee: linkii website keetii namootaaf ergi; namni banuun account uumee Baraka seena. Ati fuula to'annoo kana keessaa namoota, video, LIVE, call, beeksisa fi Wallet hordoftee to'atta."},
+ en:{back:"← Back",refresh:"🔄 Refresh",title:"🌐 My Website — Baraka Control",
   role:"Mohamedawel · Owner and leader of Baraka",
-  sub:"On this page you follow and control calls, Guest LIVE, ads, followers and videos in one place.",
+  sub:"This is your website control page: follow and control registered people, videos, calls, Guest LIVE, ads, Wallet and followers in one place.",
   callOn:"🟢 Call is open",callOff:"⚪ Call is not open",
   liveOn:"🔴 LIVE is open",liveOff:"⚪ LIVE is not open",adsPill:"📣 Ads: businesses send requests to you on WhatsApp",
   statFeed:"Videos in the feed",statMine:"Reels you uploaded",statLikes:"Likes given (this page)",
   statFollowers:"@Baraka followers",statCallPeople:"People in the call",statLiveViewers:"LIVE viewers",
   statsNote:"These numbers show only what is on this page right now — they reset when you close it. Seeing everyone in the world in one place needs a server.",
-  controlTitle:"🎛 Baraka Owner Controls",controlSub:"Start and control everything from here:",
+  controlTitle:"🎛 My Website Controls",controlSub:"Start and control everything from here:",
   aCall:"Start a Call",aCallSub:"Create the link and code, enter first",
   aVideo:"Video Call",aVideoSub:"See each other face to face",
   aAudio:"Audio Call",aAudioSub:"Voice only",
@@ -5516,17 +5558,30 @@ var OT={
   g4:"Advertising: a business fills the Ads form and sends it to you on WhatsApp. You agree on the price, receive payment directly, then the ad is published.",
   g5:"Changing Baraka: ask Muse for anything new; approving the refresh of the public link is in your hands.",
   noteTitle:"🔒 What you should know:",
-  note:"This page helps you follow Baraka, but it is not a lock — anyone with the Baraka link can open it. So do not send call and LIVE codes to people you do not know, and create a new link from time to time. Notifications arrive only while Baraka is open in a call/LIVE; a closed phone gets none. Published Reels are saved on the Baraka server for the whole world; followers and likes still live on this page only for now.",
-  refreshed:"✓ Baraka Owner page refreshed",codeCopied:"✓ Code copied"},
- ar:{back:"← رجوع",refresh:"🔄 تحديث",title:"👑 مالك Baraka",
+  note:"Your website is currently the GitHub link above; your own domain name (for example baraka.com) must be bought. This control page helps you follow Baraka, but it is not a lock — anyone with the Baraka link can open it. So do not send call and LIVE codes to people you do not know, and create a new link from time to time. Notifications arrive only while Baraka is open in a call/LIVE; a closed phone gets none. Published Reels are saved on the Baraka server for the whole world; followers and likes still live on this page only for now.",
+  refreshed:"✓ Your website control page refreshed",codeCopied:"✓ Code copied",webOn:"🌐 Website: online",
+  webTitle:"🌐 Your Website — Baraka",
+  webSub:"This is your own website, like TikTok, Facebook, WhatsApp, imo and YouTube have their own websites. Send this link to people — whoever opens it enters Baraka and can install the app on their phone. You control Baraka from this page.",
+  webOpen:"🌐 Open Website",webCopy:"📋 Copy Link",
+  webCopied:"✓ Your website link is copied — send it to people",
+  serverTitle:"🗄 Baraka Server — People and Videos",
+  serverSub:"These numbers come directly from the Baraka server.",
+  srvUsers:"Registered people",srvVideos:"Published videos",
+  srvPeople:"👥 Registered people",srvRecentVideos:"🎬 Recently published videos",
+  srvLoading:"⏳ Loading from the server…",srvNone:"Nothing yet.",
+  srvError:"⚠️ Could not read from the server — sign in with your account and tap “Refresh”.",
+  aWallet:"Wallet",aWalletSub:"Follow Coins, Diamonds and gifts",
+  aInbox:"Inbox",aInboxSub:"See messages and notifications",
+  g0:"Your website: send your website link to people; whoever opens it creates an account and enters Baraka. From this control page you follow and control people, videos, LIVE, calls, ads and Wallet."},
+ ar:{back:"← رجوع",refresh:"🔄 تحديث",title:"🌐 موقعي — تحكم Baraka",
   role:"محمد أول · مالك وقائد Baraka",
-  sub:"في هذه الصفحة تتابع وتتحكم في المكالمات والبث المباشر والإعلانات والمتابعين والفيديوهات في مكان واحد.",
+  sub:"هذه صفحة التحكم في موقعك: تابع وتحكّم في الأشخاص المسجلين والفيديوهات والمكالمات والبث والإعلانات والمحفظة والمتابعين في مكان واحد.",
   callOn:"🟢 المكالمة مفتوحة",callOff:"⚪ المكالمة غير مفتوحة",
   liveOn:"🔴 البث مفتوح",liveOff:"⚪ البث غير مفتوح",adsPill:"📣 الإعلانات: ترسل لك الشركات طلباتها عبر واتساب",
   statFeed:"فيديوهات في الخلاصة",statMine:"Reels رفعتها",statLikes:"الإعجاب (هذه الصفحة)",
   statFollowers:"متابعو @Baraka",statCallPeople:"الأشخاص في المكالمة",statLiveViewers:"مشاهدو البث",
   statsNote:"تُظهر هذه الأرقام ما على هذه الصفحة الآن فقط — وتُصفَّر عند إغلاقها. رؤية الجميع في العالم في مكان واحد تحتاج خادماً.",
-  controlTitle:"🎛 تحكم مالك Baraka",controlSub:"ابدأ وتحكّم في كل شيء من هنا:",
+  controlTitle:"🎛 تحكم موقعي",controlSub:"ابدأ وتحكّم في كل شيء من هنا:",
   aCall:"بدء مكالمة",aCallSub:"أنشئ الرابط والرمز وادخل أولاً",
   aVideo:"مكالمة فيديو",aVideoSub:"رؤية بعضكم وجهاً لوجه",
   aAudio:"مكالمة صوتية",aAudioSub:"الصوت فقط",
@@ -5554,8 +5609,21 @@ var OT={
   g4:"الإعلانات: تملأ الشركة نموذج الإعلانات وترسله إليك عبر واتساب. تتفقان على السعر، تستلم الدفع مباشرة، ثم يُنشر الإعلان.",
   g5:"تغيير Baraka: اطلب من Muse أي جديد؛ والموافقة على تحديث الرابط العام بيدك.",
   noteTitle:"🔒 ما يجب أن تعرفه:",
-  note:"تساعدك هذه الصفحة على متابعة Baraka لكنها ليست قفلاً — يمكن لأي شخص معه رابط Baraka فتحها. فلا ترسل رموز المكالمات والبث لمن لا تعرفهم، وأنشئ رابطاً جديداً من وقت لآخر. تصل الإشعارات فقط أثناء فتح Baraka في مكالمة/بث؛ والهاتف المغلق لا يصله شيء. تُحفظ الـReels المنشورة على خادم Baraka للعالم كله؛ والمتابعون والإعجاب على هذه الصفحة فقط حالياً.",
-  refreshed:"✓ حُدّثت صفحة مالك Baraka",codeCopied:"✓ نُسخ الرمز"}};
+  note:"موقعك حالياً هو رابط GitHub أعلاه؛ واسم نطاقك الخاص (مثل baraka.com) يجب شراؤه. تساعدك صفحة التحكم هذه على متابعة Baraka لكنها ليست قفلاً — يمكن لأي شخص معه رابط Baraka فتحها. فلا ترسل رموز المكالمات والبث لمن لا تعرفهم، وأنشئ رابطاً جديداً من وقت لآخر. تصل الإشعارات فقط أثناء فتح Baraka في مكالمة/بث؛ والهاتف المغلق لا يصله شيء. تُحفظ الـReels المنشورة على خادم Baraka للعالم كله؛ والمتابعون والإعجاب على هذه الصفحة فقط حالياً.",
+  refreshed:"✓ حُدّثت صفحة التحكم في موقعك",codeCopied:"✓ نُسخ الرمز",webOn:"🌐 الموقع: يعمل",
+  webTitle:"🌐 موقعك — Baraka",
+  webSub:"هذا موقعك الخاص، كما أن لدى TikTok وFacebook وWhatsApp وimo وYouTube مواقعها الخاصة. أرسل هذا الرابط إلى الناس — من يفتحه يدخل Baraka ويمكنه تثبيت التطبيق على هاتفه. وأنت تتحكم في Baraka من هذه الصفحة.",
+  webOpen:"🌐 افتح الموقع",webCopy:"📋 انسخ الرابط",
+  webCopied:"✓ نُسخ رابط موقعك — أرسله إلى الناس",
+  serverTitle:"🗄 خادم Baraka — الأشخاص والفيديوهات",
+  serverSub:"تأتي هذه الأرقام مباشرة من خادم Baraka.",
+  srvUsers:"الأشخاص المسجلون",srvVideos:"الفيديوهات المنشورة",
+  srvPeople:"👥 الأشخاص المسجلون",srvRecentVideos:"🎬 أحدث الفيديوهات المنشورة",
+  srvLoading:"⏳ جارٍ التحميل من الخادم…",srvNone:"لا شيء بعد.",
+  srvError:"⚠️ تعذّرت القراءة من الخادم — سجّل الدخول بحسابك واضغط «تحديث».",
+  aWallet:"المحفظة",aWalletSub:"تابع العملات والألماس والهدايا",
+  aInbox:"الوارد",aInboxSub:"شاهد الرسائل والإشعارات",
+  g0:"موقعك: أرسل رابط موقعك إلى الناس؛ من يفتحه ينشئ حساباً ويدخل Baraka. ومن صفحة التحكم هذه تتابع وتتحكم في الأشخاص والفيديوهات والبث والمكالمات والإعلانات والمحفظة."}};
 function ot(k){return (OT[lang]&&OT[lang][k])||OT.om[k]||k}
 function ownerAct(act,cls,icon,title,sub){
   return '<button class="owner-act '+cls+'" type="button" data-owner-act="'+act+'">'+
@@ -5563,6 +5631,85 @@ function ownerAct(act,cls,icon,title,sub){
 }
 function ownerRow(title,sub,btn){
   return '<div class="owner-row"><span class="grow"><b>'+esc(title)+'</b><span>'+sub+'</span></span>'+(btn||"")+'</div>';
+}
+
+function ownerWebHtml(){
+  return '<section class="owner-web"><h3>'+esc(ot("webTitle"))+'</h3>'+
+    '<p>'+esc(ot("webSub"))+'</p>'+
+    '<div class="web-url">'+esc(BARAKA_WEBSITE)+'</div>'+
+    '<div class="web-actions">'+
+      '<a class="btn open" href="'+esc(BARAKA_WEBSITE)+
+        '" target="_blank" rel="noopener">'+esc(ot("webOpen"))+'</a>'+
+      '<button class="btn copy" type="button" data-owner-act="web-copy">'+
+        esc(ot("webCopy"))+'</button>'+
+    '</div></section>';
+}
+function ownerServerHtml(){
+  var s=ownerServer;
+  var sub=s.state==="loading"?ot("srvLoading")
+    :(s.state==="error"?ot("srvError"):ot("serverSub"));
+  var people=s.people.length?s.people.map(function(p){
+      var name=String(p.name||"Baraka").slice(0,40);
+      var handle=p.handle?"@"+String(p.handle).replace(/^@/,"").slice(0,30):"";
+      return '<li><span class="srv-ava" aria-hidden="true">'+
+        esc(name.slice(0,1).toUpperCase())+'</span>'+
+        '<span class="grow"><b>'+esc(name)+'</b>'+
+        (handle?'<span class="sub">'+esc(handle)+'</span>':"")+
+        '</span></li>'}).join("")
+    :'<li><span class="grow">'+esc(ot("srvNone"))+'</span></li>';
+  var reels=s.reels.length?s.reels.map(function(r){
+      return '<li><span class="srv-ava" aria-hidden="true">🎬</span>'+
+        '<span class="grow"><b>'+esc(String(r.title||"Reels Baraka").slice(0,60))+'</b>'+
+        '<span class="sub">👁 '+Number(r.views||0)+' · ❤️ '+Number(r.likes||0)+
+        '</span></span></li>'}).join("")
+    :'<li><span class="grow">'+esc(ot("srvNone"))+'</span></li>';
+  return '<section class="card join-card owner-server"><h3>'+
+    esc(ot("serverTitle"))+'</h3><p>'+esc(sub)+'</p>'+
+    '<div class="owner-stats">'+
+      '<div class="owner-stat"><b>'+(s.users==null?"—":s.users)+'</b><span>'+
+        esc(ot("srvUsers"))+'</span></div>'+
+      '<div class="owner-stat"><b>'+(s.videos==null?"—":s.videos)+'</b><span>'+
+        esc(ot("srvVideos"))+'</span></div>'+
+    '</div>'+
+    '<h4 class="srv-h">'+esc(ot("srvPeople"))+'</h4>'+
+    '<ul class="srv-list">'+people+'</ul>'+
+    '<h4 class="srv-h">'+esc(ot("srvRecentVideos"))+'</h4>'+
+    '<ul class="srv-list">'+reels+'</ul></section>';
+}
+/* Lakkoofsa namoota galmaa'anii fi video maxxanfamanii server
+   Baraka (Supabase) irraa kallattiin fidi. Dubbisuun yoo hin
+   danda'amne (RLS ykn network), ergaa ifaa agarsiisi — lakkoofsa
+   sobaa hin uumin. */
+async function ownerLoadServer(){
+  if(ownerServerLoading)return;
+  if(typeof sb==="undefined"||!sb){
+    ownerServer.state="error";
+    if($("viewOwner").classList.contains("on"))renderOwner();
+    return;
+  }
+  ownerServerLoading=true;ownerServer.state="loading";
+  if($("viewOwner").classList.contains("on"))renderOwner();
+  try{
+    var results=await Promise.all([
+      sb.from("profiles").select("id",{count:"exact",head:true}),
+      sb.from("reels").select("id",{count:"exact",head:true}),
+      sb.from("profiles").select("id,name,handle").limit(8),
+      sb.from("reels").select("id,title,likes,views,created_at")
+        .order("created_at",{ascending:false}).limit(8)
+    ]);
+    var ok=false;
+    if(results[0]&&!results[0].error&&typeof results[0].count==="number"){
+      ownerServer.users=results[0].count;ok=true}
+    if(results[1]&&!results[1].error&&typeof results[1].count==="number"){
+      ownerServer.videos=results[1].count;ok=true}
+    if(results[2]&&!results[2].error&&Array.isArray(results[2].data)){
+      ownerServer.people=results[2].data;ok=true}
+    if(results[3]&&!results[3].error&&Array.isArray(results[3].data)){
+      ownerServer.reels=results[3].data;ok=true}
+    ownerServer.state=ok?"done":"error";
+  }catch(e){ownerServer.state="error"}
+  ownerServerLoading=false;
+  if($("viewOwner").classList.contains("on"))renderOwner();
 }
 function renderOwner(){
   var callPeople=inRoom?Object.keys(liveParticipants).length:0;
@@ -5583,9 +5730,12 @@ function renderOwner(){
     '<div class="owner-pills">'+
       '<span class="owner-pill'+(inRoom?" on":"")+'">'+esc(inRoom?ot("callOn"):ot("callOff"))+'</span>'+
       '<span class="owner-pill'+(liveApi?" on":"")+'">'+esc(liveApi?ot("liveOn"):ot("liveOff"))+'</span>'+
+      '<span class="owner-pill on">'+esc(ot("webOn"))+'</span>'+
       '<span class="owner-pill">'+esc(ot("adsPill"))+'</span></div>'+
   '</header>'+
   '<div class="calls-body">'+
+    ownerWebHtml()+
+    ownerServerHtml()+
     '<div><div class="owner-stats">'+stats.map(function(s){
         return '<div class="owner-stat"><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'}).join("")+
       '</div><p class="hint" style="margin:11px 2px 0">'+esc(ot("statsNote"))+'</p></div>'+
@@ -5602,6 +5752,8 @@ function renderOwner(){
         ownerAct("notify","blue","🔔",ot("aNotify"),ot("aNotifySub"))+
         ownerAct("install","dark","📲",ot("aInstall"),ot("aInstallSub"))+
         ownerAct("share","audio","🔗",ot("aShare"),ot("aShareSub"))+
+        ownerAct("wallet","gold","👛",ot("aWallet"),ot("aWalletSub"))+
+        ownerAct("inbox","blue","📥",ot("aInbox"),ot("aInboxSub"))+
         ownerAct("discover","green","🔎","Discover","Hashtag, sagalee fi namoota")+
         ownerAct("settings","dark","⚙️","Settings","Privacy, afaan, dark mode")+
       '</div></section>'+
@@ -5624,7 +5776,7 @@ function renderOwner(){
         '<button class="btn ghost" type="button" data-owner-act="photo">'+esc(ot("photoBtn"))+'</button>')+
     '</div></section>'+
     '<section class="card join-card"><h3>'+esc(ot("guideTitle"))+'</h3>'+
-      '<ol class="owner-guide"><li>'+esc(ot("g1"))+'</li><li>'+esc(ot("g2"))+'</li>'+
+      '<ol class="owner-guide"><li>'+esc(ot("g0"))+'</li><li>'+esc(ot("g1"))+'</li><li>'+esc(ot("g2"))+'</li>'+
       '<li>'+esc(ot("g3"))+'</li><li>'+esc(ot("g4"))+'</li><li>'+esc(ot("g5"))+'</li></ol></section>'+
     '<div class="owner-note"><b>'+esc(ot("noteTitle"))+'</b> '+esc(ot("note"))+'</div>'+
   '</div>';
@@ -5634,6 +5786,7 @@ function openOwner(from){
   renderOwner();
   showView("owner");
   $("viewOwner").scrollTop=0;
+  ownerLoadServer();
 }
 $("ownerStripBtn").addEventListener("click",function(){openOwner("calls")});
 $("ownerBody").addEventListener("click",async function(e){
@@ -5644,7 +5797,7 @@ $("ownerBody").addEventListener("click",async function(e){
     else openProfile("me");
     return;
   }
-  if(act==="refresh"){renderOwner();toast(ot("refreshed"));return}
+  if(act==="refresh"){ownerLoadServer();toast(ot("refreshed"));return}
   if(act==="call-start"){
     showView("calls");setSeg("teacher");selectNav("");
     (roomCodeStr?$("codeBox"):$("teacherCard")).scrollIntoView({behavior:"smooth",block:"start"});
@@ -5659,6 +5812,12 @@ $("ownerBody").addEventListener("click",async function(e){
   if(act==="notify"){requestNotify(true);return}
   if(act==="install"){$("installBtn").click();return}
   if(act==="share"){$("shareInstallBtn").click();return}
+  if(act==="web-copy"){
+    if(await copyText(BARAKA_WEBSITE))toast(ot("webCopied"));
+    return;
+  }
+  if(act==="wallet"){openWallet();return}
+  if(act==="inbox"){openInbox();return}
   if(act==="discover"){openDiscover();return}
   if(act==="settings"){openSettings();return}
   if(act==="return-call"){enterFull();return}
@@ -7199,7 +7358,7 @@ function renderSettings(){
     setRow("edit","✏️","Profile sirreessi",myDisplayName+" · "+myHandle())+
     setRow("photo","📷","Suuraa profile",myPhotoUrl?"Dabalameera ✓":"Hin dabalamne")+
     setRow("qr","▦","QR code profile","Scan godhanii si hordofu")+
-    setRow("owner","👑","Abbaa Baraka","Analytics, call, LIVE, beeksisa")+
+    setRow("owner","🌐","Website Koo — To'annoo Baraka","Website, namoota, video, LIVE, call, beeksisa")+
     ((typeof sbUser!=="undefined"&&sbUser)
       ?setRow("account","✅","Seenteetta — Supabase",
           sbAccountLabel(sbUser)+" · yeroo itti aanu Home kallattiin banama")+
@@ -7733,7 +7892,7 @@ function analyticsHtml(){
   var top=cards.slice().sort(function(a,b){
     return Number(b.dataset.views||0)-Number(a.dataset.views||0)}).slice(0,6);
   var maxViews=top.length?Math.max(1,Number(top[0].dataset.views||0)):1;
-  return '<section class="card join-card"><h3>📊 Analytics — Abbaa Baraka</h3>'+
+  return '<section class="card join-card"><h3>📊 Analytics — To\'annoo Baraka</h3>'+
     '<p>Video ilaaluu, like, yaada, qooduu fi kennaa LIVE — session kana qofa.</p>'+
     '<div class="owner-stats">'+
       '<div class="owner-stat"><b>'+views+'</b><span>👁 Ilaale</span></div>'+
