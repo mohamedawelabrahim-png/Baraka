@@ -2023,15 +2023,13 @@ body.nav-light .nav-badge{border-color:#fff}
       <button class="le-close" id="liveEntryClose" type="button" aria-label="Cufi">
         <svg class="ic"><use href="#i-x"/></svg></button>
       <h2>🔴 Guest LIVE</h2>
-      <div class="live-cap"><b id="liveCapNum">15</b><span id="liveCapText">👥 Guest 15 seenuu danda'a — TikTok 9, Baraka caala! 🎉</span></div>
       <div class="live-seats" role="img" aria-label="Guest room Baraka: teessoo guest 15">
         <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
         <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
         <span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
       </div>
       <section class="live-card">
-        <h3 data-i18n="liveHostTitle">🎥 Ati LIVE jalqabi (Host)</h3>
-        <button class="btn big" id="liveStartBtn" type="button" style="background:#fe2c55;margin-top:14px"
+        <button class="btn big" id="liveStartBtn" type="button" style="background:#fe2c55"
           data-i18n="liveStart">🔴 LIVE Jalqabi</button>
       </section>
       <section class="live-card">
@@ -4149,15 +4147,10 @@ function openLiveEntry(){
   if(liveApi){$("liveOverlay").classList.add("show");
     pauseFeedForOverlay();return}
   $("liveEntry").style.display="block";
-  $("liveCapNum").textContent=liveGuestMax();
-  $("liveCapText").textContent="👥 Guest "+liveGuestMax()+
-    " seenuu danda'a — TikTok 9, Baraka caala! 🎉";
   $("liveStage").classList.remove("on");
   $("liveOverlay").classList.add("show");
   pauseFeedForOverlay();
   document.body.style.overflow="hidden";
-  if(!$("liveGuestName").value.trim()&&myDisplayName!=="Keessummaa Baraka")
-    $("liveGuestName").value=myDisplayName.replace(/\s*\(.*\)$/,"");
 }
 function closeLiveEntry(){
   $("liveOverlay").classList.remove("show");
