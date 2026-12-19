@@ -4903,7 +4903,7 @@ function renderContacts(){
     "Koodii fi lakkofsa bilbilaa hin barbaachisu. "+
     "Namni Baraka banee yoo jiraate qofa bilbilli isa ga'a."+
     (typeof privateUnavailable!=="undefined"&&privateUnavailable
-      ?" ⚠️ Bilbilli amma hin ergamu — Supabase keessatti SQL private channel hojjechuu barbaachisa (abbaa Baraka)."
+      ?" ⚠️ Bilbilli amma hin ergamu — Supabase keessatti SQL call_signals hojjechuu barbaachisa (abbaa Baraka)."
       :"");
 }
 $("contactList").addEventListener("click",function(e){
@@ -4928,34 +4928,116 @@ async function callContactByName(name,kind){
   toast("👥 "+name+" contact keessatti hin argamne — contact biraa filadhu");
 }
 
-/* ---------- bilbila erguu/simachuu (Supabase Realtime) ---------- */
-var privateUnavailable=false;
+/* ---------- bilbila erguu/simachuu (Supabase call_signals) ----------
+   Ergaan bilbilaa gabatee public.call_signals keessa darba:
+   from_id = auth.uid() policy server irratti mirkanaa'a, kanaaf
+   namni eenyummaa nama biraa fakkeessuu hin danda'u. Simataan
+   ergaa isaa qofa arga (to_id = auth.uid()). */
+var privateUnavailable=false,seenSignalIds={},signalPollTimer=null;
 function startCallSignaling(){
   var id=myCallId();
   if(!id||typeof sb==="undefined"||!sb||!sb.channel)return;
   if(signalForId===id&&callSignalChannel)return;
   stopCallSignaling();
   signalForId=id;
-  subscribeCallChannel(id);
-  subscribePresenceChannel(id);
+  var begun=false;
+  function begin(){
+    if(begun||signalForId!==id)return;begun=true;
+    subscribeCallChannel(id);
+    subscribePresenceChannel(id);
+  }
+  /* Private channel JWT barbaada — dura setAuth, sana booda subscribe. */
+  if(sb.realtime&&sb.realtime.setAuth)
+    Promise.resolve(sb.realtime.setAuth()).then(begin).catch(begin);
+  else begin();
 }
-/* Channel dhuunfaa (private) qofa: abbaan qofa subscribe godha.
-   Supabase keessatti policy realtime.messages barbaachisa —
-   policy hin jiru yoo ta'e bilbilli hin ergamu, public dhaan
-   hin deebi'u (iccitii room eeguuf). */
+/* SQL sirrii (Supabase SQL Editor keessatti yeroo tokko Run godhi):
+   create table if not exists public.call_signals (
+     id uuid primary key default gen_random_uuid(),
+     from_id uuid not null references auth.users(id) on delete cascade,
+     to_id uuid not null references auth.users(id) on delete cascade,
+     type text not null check (type in
+       ('invite','accept','decline','busy','cancel','end')),
+     call_id text not null, room text,
+     video boolean not null default false,
+     created_at timestamptz not null default now());
+   create index if not exists call_signals_to_idx
+     on public.call_signals (to_id, created_at);
+   alter table public.call_signals enable row level security;
+   drop policy if exists "baraka call signals read" on public.call_signals;
+   create policy "baraka call signals read" on public.call_signals
+     for select to authenticated using (to_id = auth.uid());
+   drop policy if exists "baraka call signals send" on public.call_signals;
+   create policy "baraka call signals send" on public.call_signals
+     for insert to authenticated with check (from_id = auth.uid());
+   drop policy if exists "baraka call signals delete" on public.call_signals;
+   create policy "baraka call signals delete" on public.call_signals
+     for delete to authenticated
+     using (to_id = auth.uid() or from_id = auth.uid());
+   drop policy if exists "baraka presence read" on realtime.messages;
+   create policy "baraka presence read" on realtime.messages
+     for select to authenticated
+     using (realtime.topic() = 'baraka-presence-v1');
+   drop policy if exists "baraka presence send" on realtime.messages;
+   create policy "baraka presence send" on realtime.messages
+     for insert to authenticated
+     with check (realtime.topic() = 'baraka-presence-v1');
+   do $$ begin
+     if not exists (select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime' and schemaname = 'public'
+         and tablename = 'call_signals') then
+       alter publication supabase_realtime add table public.call_signals;
+     end if;
+   end $$;
+   Hubachiisa: "alter table realtime.messages enable row level
+   security" hin dabalin — RLS duraan banameera, sararri sun
+   "42501: must be owner of table messages" jedhee SQL guutuu
+   dhaaba. */
+function onSignalRow(row){
+  if(!row||!row.id||seenSignalIds[row.id])return;
+  seenSignalIds[row.id]=true;
+  try{sb.from("call_signals").delete().eq("id",row.id)
+    .then(function(){},function(){})}catch(e){}
+  handleCallSignal({from:row.from_id,type:row.type,
+    callId:row.call_id,room:row.room,video:!!row.video});
+}
+async function fetchRecentSignals(id){
+  if(!id||typeof sb==="undefined"||!sb||signalForId!==id)return;
+  try{
+    var since=new Date(Date.now()-90000).toISOString();
+    var res=await sb.from("call_signals").select("*")
+      .eq("to_id",id).gte("created_at",since)
+      .order("created_at",{ascending:true}).limit(20);
+    if(res.error)throw res.error;
+    if(privateUnavailable){privateUnavailable=false;renderContacts()}
+    (res.data||[]).forEach(onSignalRow);
+    var stale=new Date(Date.now()-180000).toISOString();
+    sb.from("call_signals").delete().eq("to_id",id)
+      .lt("created_at",stale).then(function(){},function(){});
+  }catch(e){
+    if(!privateUnavailable){privateUnavailable=true;renderContacts()}
+  }
+}
 function subscribeCallChannel(id){
   try{
-    var ch=sb.channel("baraka-call-"+id,
-      {config:{private:true,broadcast:{self:false}}});
+    var ch=sb.channel("baraka-signals-"+id);
     callSignalChannel=ch;
-    ch.on("broadcast",{event:"call"},function(msg){
-      handleCallSignal((msg&&msg.payload)||{});
-    }).subscribe(function(status){
-      if(status==="SUBSCRIBED"){privateUnavailable=false;renderContacts()}
+    ch.on("postgres_changes",
+      {event:"INSERT",schema:"public",table:"call_signals",
+       filter:"to_id=eq."+id},
+      function(msg){onSignalRow(msg&&msg.new)}
+    ).subscribe(function(status){
+      if(status==="SUBSCRIBED")fetchRecentSignals(id);
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
         privateUnavailable=true;renderContacts();
       }
     });
+    /* Realtime yoo suuta ta'e / publication hin jirre, sekondii
+       6tti ergaa haaraa ilaali — bilbilli hin badu. */
+    clearInterval(signalPollTimer);
+    signalPollTimer=setInterval(function(){
+      if(!document.hidden)fetchRecentSignals(id);
+    },6000);
   }catch(e){privateUnavailable=true}
 }
 function subscribePresenceChannel(id){
@@ -4978,6 +5060,7 @@ function subscribePresenceChannel(id){
   }catch(e){}
 }
 function stopCallSignaling(){
+  clearInterval(signalPollTimer);signalPollTimer=null;
   [callSignalChannel,presenceChannel].forEach(function(ch){
     if(ch&&typeof sb!=="undefined"&&sb){
       try{sb.removeChannel(ch)}catch(e){}}});
@@ -4985,42 +5068,25 @@ function stopCallSignaling(){
   signalForId="";onlineContacts={};
 }
 function sendCallSignal(toId,payload){
-  if(!toId||typeof sb==="undefined"||!sb||!sb.channel)
+  if(!toId||!myCallId()||typeof sb==="undefined"||!sb||!sb.from)
     return Promise.resolve(false);
-  payload.from=myCallId();
-  payload.fromName=myDisplayName;
-  payload.fromHandle=(typeof sbHandle!=="undefined"&&sbHandle)
-    ?"@"+sbHandle:myHandle();
-  return new Promise(function(resolve){
-    var done=false,ch=null;
-    function finish(ok){
-      if(done)return;done=true;
-      if(!ok)privateUnavailable=true;
-      if(ch)setTimeout(function(){
-        try{sb.removeChannel(ch)}catch(e){}},600);
-      resolve(ok);
-    }
-    try{
-      ch=sb.channel("baraka-call-"+toId,
-        {config:{private:true,broadcast:{self:false}}});
-      var timer=setTimeout(function(){finish(false)},6000);
-      ch.subscribe(function(status){
-        if(status==="SUBSCRIBED"){
-          ch.send({type:"broadcast",event:"call",payload:payload})
-            .then(function(r){clearTimeout(timer);finish(r==="ok")})
-            .catch(function(){clearTimeout(timer);finish(false)});
-        }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
-          clearTimeout(timer);finish(false);
-        }
-      });
-    }catch(e){finish(false)}
+  /* from_id eenyummaa account seene ti; policy server
+     from_id = auth.uid() mirkaneessa — fakkeessuun hin danda'amu. */
+  return sb.from("call_signals").insert({
+    from_id:myCallId(),to_id:toId,type:payload.type,
+    call_id:String(payload.callId||""),room:payload.room||null,
+    video:!!payload.video
+  }).then(function(res){
+    if(res&&res.error)throw res.error;
+    if(privateUnavailable){privateUnavailable=false;renderContacts()}
+    return true;
+  }).catch(function(){
+    privateUnavailable=true;renderContacts();
+    return false;
   });
 }
-/* Eenyummaan bilbilaa server irratti mirkanaa'a: Supabase SQL
-   policy realtime.messages keessatti payload->>'from' =
-   auth.uid()::text yoo hin taane ergaan hin darbu (spoof hin
-   danda'amu). Maqaan mul'atu profiles server irraa dhufa,
-   payload irraa miti. SQL guutuun abbaa Barakaaf ergama. */
+/* Maqaan bilbilaa mul'atu profiles server irraa dhufa.
+   Ergaan call_signals keessaa simataa qofaaf mul'ata. */
 async function resolveIncomingCall(p){
   var c=null;
   barakaContacts.forEach(function(x){if(x.id===p.from)c=x});
@@ -5146,7 +5212,7 @@ function startContactCall(contact,kind){
   sendCallSignal(contact.id,{type:"invite",callId:outgoingCall.callId,
     room:callRoomName,video:callVideo}).then(function(ok){
     if(!ok&&outgoingCall)
-      toast("⚠️ Bilbilli hin ergamne — Supabase SQL private channel amma hin hojjetamne");
+      toast("⚠️ Bilbilli hin ergamne — interneetii kee ilaali; Supabase SQL call_signals hojjetamuu isaa mirkaneessi");
   });
   clearOutgoingTimer();
   outgoingTimer=setTimeout(function(){
