@@ -1165,6 +1165,33 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .srv-list b{display:block;overflow-wrap:anywhere;line-height:1.35}
 .srv-list span.sub{display:block;color:var(--muted);font-size:.86rem;margin-top:2px;
   overflow-wrap:anywhere;line-height:1.4}
+img.srv-ava{object-fit:cover;background:var(--panel2)}
+/* ===== PLATFORM HORDOFFII akka TikTok Studio (Website Koo keessa) ===== */
+.pf-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.pf-tab{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:999px;padding:9px 14px;min-height:44px;font-weight:900;font-size:.9rem}
+.pf-tab.on{background:linear-gradient(145deg,#0d7a5c,#073f34);color:#fff;border-color:#073f34}
+.pf-ranges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+.pf-ranges .pf-range-lab{font-weight:900;color:var(--muted);font-size:.85rem}
+.pf-range{border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:999px;padding:7px 13px;min-height:40px;font-weight:850;font-size:.87rem}
+.pf-range.on{background:#f2b04a;border-color:#e39a2d;color:#2b1a00}
+.pf-body{margin-top:14px}
+.owner-stat span.sub2{color:#0d7a5c;font-size:.76rem;margin-top:2px}
+.pf-note{background:#fff7e6;border:1.5px solid #ecd9b8;border-radius:14px;
+  padding:13px 15px;color:#5c4210;font-weight:650;line-height:1.6;font-size:.92rem}
+.pf-note b{color:#8a5a00}
+.pf-note .btn{margin-top:10px;min-height:48px;width:100%}
+.pf-search{width:100%;border:1.5px solid var(--line);background:var(--panel2);
+  border-radius:13px;padding:13px 15px;font-weight:700;margin-top:4px}
+.pf-days{display:flex;align-items:flex-end;gap:6px;height:92px;margin-top:12px}
+.pf-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.pf-day i{display:block;width:100%;max-width:34px;border-radius:7px 7px 3px 3px;
+  background:linear-gradient(180deg,#25d366,#0d7a5c)}
+.pf-day b{font-size:.8rem;color:#073f34}
+.pf-day span{font-size:.72rem;font-weight:800;color:var(--muted)}
+.pf-rank{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:#f2b04a;color:#2b1a00;font-weight:900;font-size:.9rem}
 @media(max-width:420px){.web-actions{grid-template-columns:1fr}}
 @media(max-width:380px){
   .owner-stats{grid-template-columns:repeat(2,1fr)}
@@ -2884,7 +2911,99 @@ function cycleLang(){
 var installPrompt=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installPrompt=e});
 window.addEventListener("appinstalled",function(){
-  installPrompt=null;toast("✅ Baraka buufameera! Icon isaa home screen irratti argi")});
+  installPrompt=null;toast("✅ Baraka buufameera! Icon isaa home screen irratti argi");
+  barakaMarkInstallPending();barakaLogEvent("install")});
+
+/* ---------- HORDOFFII BUUFANNAA FI BANAMAA (platform abbaa) ----------
+   Namni app buufate ykn bane, lakkoofsi isaa Website Koo >
+   Platform Hordoffii keessatti akka TikTok Studio mul'ata.
+   Eenyummaan bilbilaa iccitii random bilbila kana qofa irratti
+   kuufamu dha — maqaa, bilbila, email hin ergu, hin kuusu.
+   SQL sirrii (Supabase SQL Editor keessatti yeroo tokko Run godhi):
+   create table if not exists public.app_events (
+     id uuid primary key default gen_random_uuid(),
+     device_id text not null check (char_length(device_id) between 8 and 64),
+     event text not null check (event in ('install','open')),
+     platform text not null default '' check (char_length(platform) <= 40),
+     created_at timestamptz not null default now());
+   create index if not exists app_events_created_idx
+     on public.app_events (created_at desc);
+   create index if not exists app_events_device_idx
+     on public.app_events (device_id, event);
+   alter table public.app_events enable row level security;
+   drop policy if exists "baraka events log" on public.app_events;
+   create policy "baraka events log" on public.app_events
+     for insert to anon, authenticated with check (true);
+   drop policy if exists "baraka events read" on public.app_events;
+   create policy "baraka events read" on public.app_events
+     for select to authenticated using (true);
+   SQL hin run taane yoo ta'e, galmeen callisee kufee, fuulli
+   hordoffii ergaa ifaa agarsiisa — lakkoofsa sobaa hin uumu.
+   Buufannaan SQL dura ta'e, app deebi'ee yeroo banamu galmaa'a. */
+function barakaDeviceId(){
+  var key="baraka-device-id-v1",id="";
+  try{id=localStorage.getItem(key)||""}catch(e){}
+  if(!/^[a-f0-9]{16,64}$/.test(id)){
+    var bytes=new Uint8Array(16);
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+    else for(var i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256);
+    id=Array.prototype.map.call(bytes,function(b){
+      return ("0"+b.toString(16)).slice(-2)}).join("");
+    try{localStorage.setItem(key,id)}catch(e){}
+  }
+  return id;
+}
+function barakaIsStandalone(){
+  try{
+    return (window.matchMedia&&
+      window.matchMedia("(display-mode: standalone)").matches)||
+      window.navigator.standalone===true;
+  }catch(e){return false}
+}
+function barakaPlatformName(){
+  if(barakaIsStandalone())return "installed";
+  var ua=String(navigator.userAgent||"");
+  if(/Android/i.test(ua))return "android";
+  if(/iPhone|iPad|iPod/i.test(ua))return "iphone";
+  return "web";
+}
+function barakaMarkInstallPending(){
+  try{
+    if(localStorage.getItem("baraka-install-logged-v1")!=="1")
+      localStorage.setItem("baraka-install-pending-v1","1");
+  }catch(e){}
+}
+var barakaOpenLogged=false;
+function barakaLogEvent(event){
+  if(event==="open"){
+    if(barakaOpenLogged)return;
+    barakaOpenLogged=true;
+  }
+  if(typeof sb==="undefined"||!sb)return;
+  try{
+    sb.from("app_events").insert({device_id:barakaDeviceId(),
+      event:event,platform:barakaPlatformName()})
+    .then(function(res){
+      if(res&&!res.error&&event==="install"){
+        try{
+          localStorage.setItem("baraka-install-logged-v1","1");
+          localStorage.removeItem("baraka-install-pending-v1");
+        }catch(e){}
+      }
+    },function(){});
+  }catch(e){}
+}
+/* Baraka yeroo banamu: banamaa galmeessi; app buufamee (standalone)
+   yoo baname, buufannaa isaa yeroo tokko galmeessi (iPhone irratti
+   appinstalled hin dhufu, kanaaf asitti qabna). */
+function barakaLogOpen(){
+  if(barakaIsStandalone())barakaMarkInstallPending();
+  var pending=false;
+  try{pending=localStorage.getItem("baraka-install-pending-v1")==="1"}
+  catch(e){}
+  if(pending)barakaLogEvent("install");
+  barakaLogEvent("open");
+}
 function tryInstall(){
   if(installPrompt){
     installPrompt['prompt'](); /* PWA install */
@@ -6674,8 +6793,10 @@ var ownerReturn="profile";
 /* Website dhunfaa Mohamedawel — linkiin namoonni banan, akka
    TikTok/Facebook website mataa isaanii qaban. */
 var BARAKA_WEBSITE="https://mohamedawelabrahim-png.github.io/Baraka/";
-var ownerServer={state:"idle",users:null,videos:null,people:[],reels:[]};
+var ownerServer={state:"idle",users:null,videos:null,people:[],reels:[],
+  events:[],eventsState:"idle"};
 var ownerServerLoading=false;
+var ownerTab="overview",ownerRange=28,ownerPeopleQuery="";
 var OT={
  om:{back:"← Deebi'i",refresh:"🔄 Haaromsi",title:"🌐 Website Koo — To'annoo Baraka",
   role:"Mohamedawel · Abbaa fi hogganaa Baraka",
@@ -6726,7 +6847,8 @@ var OT={
   srvError:"⚠️ Server irraa dubbisuu hin dandeenye — account keetiin seeniitii “Haaromsi” tuqi.",
   aWallet:"Wallet",aWalletSub:"Coins, Diamonds fi kennaa hordofi",
   aInbox:"Inbox",aInboxSub:"Ergaa fi notification ilaali",
-  g0:"Website kee: linkii website keetii namootaaf ergi; namni banuun account uumee Baraka seena. Ati fuula to'annoo kana keessaa namoota, video, LIVE, call, beeksisa fi Wallet hordoftee to'atta."},
+  g0:"Website kee: linkii website keetii namootaaf ergi; namni banuun account uumee Baraka seena. Ati fuula to'annoo kana keessaa namoota, video, LIVE, call, beeksisa fi Wallet hordoftee to'atta.",
+  g6:"Platform Hordoffii (akka TikTok Studio): Overview, Namoota, Video, Ilaaltoota, Follower fi LIVE — namoota app buufatan, banan, galmaa'an fi video maxxansan asitti hordoofta. Guyyaa 7/28/60/365 filachuu dandeessa."},
  en:{back:"← Back",refresh:"🔄 Refresh",title:"🌐 My Website — Baraka Control",
   role:"Mohamedawel · Owner and leader of Baraka",
   sub:"This is your website control page: follow and control registered people, videos, calls, Guest LIVE, ads, Wallet and followers in one place.",
@@ -6776,7 +6898,8 @@ var OT={
   srvError:"⚠️ Could not read from the server — sign in with your account and tap “Refresh”.",
   aWallet:"Wallet",aWalletSub:"Follow Coins, Diamonds and gifts",
   aInbox:"Inbox",aInboxSub:"See messages and notifications",
-  g0:"Your website: send your website link to people; whoever opens it creates an account and enters Baraka. From this control page you follow and control people, videos, LIVE, calls, ads and Wallet."},
+  g0:"Your website: send your website link to people; whoever opens it creates an account and enters Baraka. From this control page you follow and control people, videos, LIVE, calls, ads and Wallet.",
+  g6:"Tracking Platform (like TikTok Studio): Overview, People, Videos, Viewers, Followers and LIVE — follow people who install the app, open it, register and publish videos here. You can choose 7/28/60/365 days."},
  ar:{back:"← رجوع",refresh:"🔄 تحديث",title:"🌐 موقعي — تحكم Baraka",
   role:"محمد أول · مالك وقائد Baraka",
   sub:"هذه صفحة التحكم في موقعك: تابع وتحكّم في الأشخاص المسجلين والفيديوهات والمكالمات والبث والإعلانات والمحفظة والمتابعين في مكان واحد.",
@@ -6826,7 +6949,8 @@ var OT={
   srvError:"⚠️ تعذّرت القراءة من الخادم — سجّل الدخول بحسابك واضغط «تحديث».",
   aWallet:"المحفظة",aWalletSub:"تابع العملات والألماس والهدايا",
   aInbox:"الوارد",aInboxSub:"شاهد الرسائل والإشعارات",
-  g0:"موقعك: أرسل رابط موقعك إلى الناس؛ من يفتحه ينشئ حساباً ويدخل Baraka. ومن صفحة التحكم هذه تتابع وتتحكم في الأشخاص والفيديوهات والبث والمكالمات والإعلانات والمحفظة."}};
+  g0:"موقعك: أرسل رابط موقعك إلى الناس؛ من يفتحه ينشئ حساباً ويدخل Baraka. ومن صفحة التحكم هذه تتابع وتتحكم في الأشخاص والفيديوهات والبث والمكالمات والإعلانات والمحفظة.",
+  g6:"منصة التتبع (مثل TikTok Studio): نظرة عامة، الأشخاص، الفيديوهات، المشاهدون، المتابعون والبث — تابع من يثبّتون التطبيق ويفتحونه ويسجلون وينشرون الفيديوهات هنا. يمكنك اختيار 7/28/60/365 يوماً."}};
 function ot(k){return (OT[lang]&&OT[lang][k])||OT.om[k]||k}
 function ownerAct(act,cls,icon,title,sub){
   return '<button class="owner-act '+cls+'" type="button" data-owner-act="'+act+'">'+
@@ -6847,42 +6971,388 @@ function ownerWebHtml(){
         esc(ot("webCopy"))+'</button>'+
     '</div></section>';
 }
+/* ===== PLATFORM HORDOFFII akka TikTok Studio =====
+   Website Koo keessatti: Overview, Namoota, Video, Ilaaltoota,
+   Follower, LIVE. Lakkoofsi hundi server Baraka (Supabase) irraa
+   kallattiin dhufa: profiles (namoota galmaa'an), reels (video,
+   views, likes), app_events (buufannaa fi banamaa app). Waan
+   server irratti hin kuufamne (follower, LIVE darbe, umrii/saala/
+   bakka) lakkoofsa sobaan hin guutamu — ergaa ifaan himama.
+   Bilbila fi email namaa asitti hin mul'atu, hin gaafatamus. */
+var PF_SQL=[
+"-- Filannoo cufaa: 'using (true)' bakka",
+"-- using (auth.uid() = 'UID-KEE') galchuu dandeessa",
+"-- (Supabase > Authentication > Users keessaa UID kee copy godhi).",
+"create table if not exists public.app_events (",
+"  id uuid primary key default gen_random_uuid(),",
+"  device_id text not null check (char_length(device_id) between 8 and 64),",
+"  event text not null check (event in ('install','open')),",
+"  platform text not null default '' check (char_length(platform) <= 40),",
+"  created_at timestamptz not null default now());",
+"create index if not exists app_events_created_idx",
+"  on public.app_events (created_at desc);",
+"create index if not exists app_events_device_idx",
+"  on public.app_events (device_id, event);",
+"alter table public.app_events enable row level security;",
+"drop policy if exists \"baraka events log\" on public.app_events;",
+"create policy \"baraka events log\" on public.app_events",
+"  for insert to anon, authenticated with check (true);",
+"drop policy if exists \"baraka events read\" on public.app_events;",
+"create policy \"baraka events read\" on public.app_events",
+"  for select to authenticated using (true);"].join("\n");
+function pfRangeLabel(){
+  return ownerRange?"guyyaa "+ownerRange:"yeroo hunda";
+}
+function pfCutoff(){
+  return ownerRange?Date.now()-ownerRange*86400000:0;
+}
+function pfTime(iso){
+  var t=iso?new Date(iso).getTime():0;
+  return isFinite(t)?t:0;
+}
+function pfDate(iso){
+  var t=pfTime(iso);if(!t)return "";
+  var d=new Date(t);
+  return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+}
+function pfStats(){
+  var s=ownerServer,cut=pfCutoff(),now=new Date();
+  var todayStart=new Date(now.getFullYear(),now.getMonth(),
+    now.getDate()).getTime();
+  var st={eventsOk:s.eventsState==="ok",
+    installs:0,installsRange:0,opensRange:0,viewersRange:0,
+    returning:0,activeToday:0,opensToday:0,
+    peopleNew:0,hasJoinedDates:false,videosRange:0,
+    viewsTotal:0,likesTotal:0,platforms:{},buckets:[0,0,0,0],
+    last7:[],videoCountByOwner:{}};
+  var installDevices={},installRangeDevices={},openDevices={},
+      activeDevices={},deviceDays={},deviceBefore={};
+  s.events.forEach(function(ev){
+    if(!ev||!ev.device_id)return;
+    var t=pfTime(ev.created_at);
+    if(ev.event==="install"){
+      installDevices[ev.device_id]=true;
+      if(t>=cut)installRangeDevices[ev.device_id]=true;
+    }else if(ev.event==="open"){
+      if(t>=todayStart){
+        activeDevices[ev.device_id]=true;st.opensToday++;
+      }
+      if(t>=cut){
+        st.opensRange++;openDevices[ev.device_id]=true;
+        var plat=ev.platform||"web";
+        st.platforms[plat]=(st.platforms[plat]||0)+1;
+        var h=new Date(t).getHours();
+        st.buckets[h>=5&&h<12?0:(h>=12&&h<17?1:(h>=17&&h<22?2:3))]++;
+        var day=new Date(t);
+        var dayKey=day.getFullYear()+"-"+day.getMonth()+"-"+day.getDate();
+        if(!deviceDays[ev.device_id])deviceDays[ev.device_id]={};
+        deviceDays[ev.device_id][dayKey]=true;
+      }else if(cut>0){
+        deviceBefore[ev.device_id]=true;
+      }
+    }
+  });
+  st.installs=Object.keys(installDevices).length;
+  st.installsRange=Object.keys(installRangeDevices).length;
+  st.viewersRange=Object.keys(openDevices).length;
+  st.activeToday=Object.keys(activeDevices).length;
+  Object.keys(openDevices).forEach(function(id){
+    var days=deviceDays[id]?Object.keys(deviceDays[id]).length:0;
+    if(deviceBefore[id]||days>=2)st.returning++;
+  });
+  for(var i=6;i>=0;i--){
+    var d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
+    var from=d0.getTime(),to=from+86400000,count=0;
+    s.events.forEach(function(ev){
+      if(ev&&ev.event==="open"){
+        var t=pfTime(ev.created_at);
+        if(t>=from&&t<to)count++;
+      }
+    });
+    st.last7.push({label:["Dil","Wix","Qib","Rob","Kam","Jim","San"][d0.getDay()],
+      count:count});
+  }
+  s.people.forEach(function(p){
+    if(p&&p.created_at){
+      st.hasJoinedDates=true;
+      if(pfTime(p.created_at)>=cut)st.peopleNew++;
+    }
+  });
+  s.reels.forEach(function(r){
+    if(!r)return;
+    st.viewsTotal+=Number(r.views||0);
+    st.likesTotal+=Number(r.likes||0);
+    if(pfTime(r.created_at)>=cut)st.videosRange++;
+    if(r.owner)st.videoCountByOwner[r.owner]=
+      (st.videoCountByOwner[r.owner]||0)+1;
+  });
+  return st;
+}
+function pfCard(value,label,sub){
+  return '<div class="owner-stat"><b>'+value+'</b><span>'+esc(label)+'</span>'+
+    (sub?'<span class="sub2">'+esc(sub)+'</span>':"")+'</div>';
+}
+function pfSetupNoteHtml(){
+  return '<div class="pf-note" style="margin-top:12px"><b>📲 Lakkoofsi '+
+    'buufannaa fi banamaa amma hin mul\'atu.</b> SQL tokko Supabase '+
+    'SQL Editor keessatti yeroo tokko Run gochuu barbaada — sana booda '+
+    'namni app buufate fi bane hundi asitti mul\'ata. SQL duraan yoo '+
+    'goote, account keetiin seeniitii “🔄 Haaromsi” tuqi.'+
+    '<button class="btn" type="button" data-owner-act="pf-sql">'+
+    '📋 SQL Copy Godhi</button></div>';
+}
+function pfBarRow(title,value,max){
+  return '<div class="an-row"><span class="an-title">'+esc(title)+
+    '</span><span>'+value+'</span><span class="an-bar"><i style="width:'+
+    (max>0?Math.max(4,Math.round(value/max*100)):0)+'%"></i></span></div>';
+}
+function pfOverviewHtml(st){
+  var s=ownerServer;
+  var liveViewers=(typeof liveApi!=="undefined"&&liveApi&&
+    typeof liveParticipants!=="undefined")
+    ?Object.keys(liveParticipants).length:null;
+  var html='<div class="owner-stats">'+
+    pfCard(s.users==null?"—":s.users,"👥 Namoota galmaa'an",
+      st.hasJoinedDates?"+"+st.peopleNew+" haaraa ("+pfRangeLabel()+")":"")+
+    pfCard(st.eventsOk?st.installs:"—","📲 App buufatan",
+      st.eventsOk?"+"+st.installsRange+" ("+pfRangeLabel()+")":"")+
+    pfCard(st.eventsOk?st.activeToday:"—","🟢 Har'a fayyadaman",
+      st.eventsOk?"banamaa har'aa: "+st.opensToday:"")+
+    pfCard(s.videos==null?"—":s.videos,"🎬 Video maxxanfaman",
+      "+"+st.videosRange+" ("+pfRangeLabel()+")")+
+    pfCard(st.viewsTotal,"👁 Ilaale walii gala",
+      "video "+s.reels.length+" irraa")+
+    pfCard(st.likesTotal,"❤️ Like walii gala","")+
+    pfCard(liveViewers==null?"—":liveViewers,"🔴 LIVE amma ilaaltoota",
+      liveViewers==null?"LIVE hin banamne":"LIVE banameera")+
+    pfCard(typeof giftsReceived!=="undefined"?giftsReceived:0,
+      "🎁 Kennaa siif ergeme","bilbila kana qofa")+
+    '</div>';
+  if(!st.eventsOk){
+    html+=pfSetupNoteHtml();
+  }else{
+    var maxDay=Math.max.apply(null,st.last7.map(function(d){
+      return d.count}).concat([1]));
+    html+='<h4 class="srv-h">📲 Banamaa app — guyyaa 7 darban</h4>'+
+      '<div class="pf-days">'+st.last7.map(function(d){
+        return '<div class="pf-day"><b>'+d.count+'</b><i style="height:'+
+          Math.max(4,Math.round(d.count/maxDay*52))+'px"></i><span>'+
+          esc(d.label)+'</span></div>'}).join("")+'</div>'+
+      (st.opensRange===0&&st.installs===0
+        ?'<p class="hint" style="margin:10px 0 0">Amma banamaan hin '+
+          'galmoofne — namni app banee ykn buufatee booda asitti '+
+          'mul\'ata.</p>':"");
+  }
+  return html;
+}
+function pfPeopleListHtml(st){
+  var s=ownerServer,q=ownerPeopleQuery.trim().toLowerCase();
+  var list=s.people.filter(function(p){
+    if(!q)return true;
+    return String(p.name||"").toLowerCase().indexOf(q)>=0||
+      String(p.handle||"").toLowerCase().indexOf(q)>=0;
+  });
+  if(!list.length)
+    return '<p class="hint" style="margin:12px 0 0">'+
+      (q?"Namni maqaa sanaan hin argamne.":
+        "Amma namni galmaa'e hin jiru — namni account uumee booda asitti mul'ata.")+
+      '</p>';
+  var shown=list.slice(0,100);
+  var html='<ul class="srv-list">'+shown.map(function(p){
+    var name=String(p.name||"Baraka").slice(0,40);
+    var handle=p.handle?"@"+String(p.handle).replace(/^@/,"").slice(0,30):"";
+    var photo=(p.avatar_url&&typeof SB_URL!=="undefined"&&
+      String(p.avatar_url).indexOf(
+        SB_URL+"/storage/v1/object/public/")===0)?String(p.avatar_url):"";
+    var ava=photo
+      ?'<img class="srv-ava" src="'+esc(photo)+'" alt="">'
+      :'<span class="srv-ava" aria-hidden="true">'+
+        esc(name.slice(0,1).toUpperCase())+'</span>';
+    var sub=[];
+    if(handle)sub.push(handle);
+    if(p.created_at)sub.push("Galmaa'e: "+pfDate(p.created_at));
+    sub.push("🎬 "+(st.videoCountByOwner[p.id]||0)+" video");
+    return '<li>'+ava+'<span class="grow"><b>'+esc(name)+'</b>'+
+      '<span class="sub">'+esc(sub.join(" · "))+'</span></span></li>';
+  }).join("")+'</ul>';
+  if(list.length>shown.length)
+    html+='<p class="hint" style="margin:10px 0 0">Namoota '+shown.length+
+      ' isa haaraa qofa mul\'ata (walii gala '+list.length+'). '+
+      'Maqaa barreessitee barbaadi.</p>';
+  return html;
+}
+function pfPeopleHtml(st){
+  var s=ownerServer;
+  return '<div class="owner-stats">'+
+    pfCard(s.users==null?"—":s.users,"👥 Namoota galmaa'an hunda","")+
+    pfCard(st.hasJoinedDates?st.peopleNew:"—",
+      "🆕 Haaraa galmaa'an ("+pfRangeLabel()+")","")+
+    '</div>'+
+    '<input class="pf-search" id="pfPeopleSearch" type="search" '+
+      'placeholder="🔎 Maqaa ykn @handle barbaadi…" value="'+
+      esc(ownerPeopleQuery)+'" aria-label="Namoota barbaadi">'+
+    '<div id="pfPeopleList">'+pfPeopleListHtml(st)+'</div>'+
+    '<p class="hint" style="margin:12px 0 0">Lakkofsa bilbilaa fi '+
+    'email namaa asitti hin mul\'atu — maqaa, suuraa fi video qofa.</p>';
+}
+function pfContentHtml(st){
+  var s=ownerServer,cut=pfCutoff();
+  var names={};
+  s.people.forEach(function(p){
+    if(p&&p.id)names[p.id]=String(p.name||"Baraka").slice(0,40)});
+  var inRange=s.reels.filter(function(r){
+    return r&&pfTime(r.created_at)>=cut});
+  var top=inRange.slice().sort(function(a,b){
+    return Number(b.views||0)-Number(a.views||0)}).slice(0,10);
+  var maxViews=top.length?Math.max(1,Number(top[0].views||0)):1;
+  var html='<div class="owner-stats">'+
+    pfCard(inRange.length,"🎬 Video ("+pfRangeLabel()+")","")+
+    pfCard(st.viewsTotal,"👁 Ilaale walii gala","")+
+    pfCard(st.likesTotal,"❤️ Like walii gala","")+
+    pfCard(s.videos==null?"—":s.videos,"🎬 Video hunda","")+
+    '</div>'+
+    '<h4 class="srv-h">🏆 Video caalaa ilaalaman ('+pfRangeLabel()+')</h4>';
+  if(!top.length){
+    html+='<p class="hint" style="margin:10px 0 0">Yeroo kana keessa '+
+      'video maxxanfame hin jiru — namni Reels maxxansee booda asitti '+
+      'mul\'ata.</p>';
+  }else{
+    html+='<ul class="srv-list">'+top.map(function(r,i){
+      var author=r.owner&&names[r.owner]?names[r.owner]:"Baraka";
+      return '<li><span class="pf-rank" aria-hidden="true">'+(i+1)+
+        '</span><span class="grow"><b>'+
+        esc(String(r.title||"Reels Baraka").slice(0,60))+'</b>'+
+        '<span class="sub">'+esc(author)+' · 👁 '+Number(r.views||0)+
+        ' · ❤️ '+Number(r.likes||0)+
+        (r.created_at?" · "+pfDate(r.created_at):"")+
+        '</span><span class="an-bar" style="display:block;margin-top:7px">'+
+        '<i style="width:'+Math.max(4,Math.round(
+          Number(r.views||0)/maxViews*100))+'%"></i></span>'+
+        '</span></li>';
+    }).join("")+'</ul>';
+  }
+  html+='<p class="hint" style="margin:12px 0 0">Video namaa hanga '+
+    'dhumaatti ilaaluu (retention) amma hin safaramu — lakkoofsi '+
+    'sobaan hin guutamu.</p>';
+  return html;
+}
+function pfViewersHtml(st){
+  if(!st.eventsOk)
+    return pfSetupNoteHtml()+
+      '<p class="hint" style="margin:12px 0 0">SQL booda ilaaltoota, '+
+      'deebi\'anii dhufan, yeroo itti fayyadaman fi gosa bilbilaa '+
+      'asitti argita — akka TikTok Viewers.</p>';
+  var platNames={installed:"📲 App buufame",android:"🤖 Android",
+    iphone:"🍎 iPhone",web:"🌐 Web"};
+  var platKeys=Object.keys(st.platforms).sort(function(a,b){
+    return st.platforms[b]-st.platforms[a]});
+  var maxPlat=platKeys.length?st.platforms[platKeys[0]]:1;
+  var bucketNames=["🌅 Ganama (5–12)","☀️ Guyyaa (12–17)",
+    "🌇 Galgala (17–22)","🌙 Halkan (22–5)"];
+  var maxBucket=Math.max.apply(null,st.buckets.concat([1]));
+  return '<div class="owner-stats">'+
+    pfCard(st.viewersRange,"👀 Ilaaltoota ("+pfRangeLabel()+")",
+      "bilbila adda addaa")+
+    pfCard(st.returning,"🔁 Deebi'anii dhufan","")+
+    pfCard(st.opensRange,"📲 Banamaa walii gala ("+pfRangeLabel()+")","")+
+    pfCard(st.activeToday,"🟢 Har'a fayyadaman","")+
+    '</div>'+
+    '<h4 class="srv-h">📱 Gosa bilbilaa (banamaa)</h4>'+
+    '<div class="analytics-chart">'+
+      (platKeys.length?platKeys.map(function(k){
+        return pfBarRow(platNames[k]||k,st.platforms[k],maxPlat)
+      }).join(""):'<p class="hint" style="margin:0">Amma banamaan '+
+        'hin galmoofne.</p>')+
+    '</div>'+
+    '<h4 class="srv-h">🕐 Yeroo itti fayyadaman</h4>'+
+    '<div class="analytics-chart">'+st.buckets.map(function(n,i){
+      return pfBarRow(bucketNames[i],n,maxBucket)}).join("")+'</div>'+
+    '<p class="hint" style="margin:12px 0 0">Umrii, saala fi bakka '+
+    '(location) Baraka hin gaafatu — kanaaf asitti hin mul\'atu. '+
+    'TikTok tilmaama; nuti lakkoofsa sobaa hin uumnu.</p>';
+}
+function pfFollowersHtml(st){
+  var s=ownerServer;
+  var followers=0;
+  try{followers=profileStats("baraka").followers}catch(e){}
+  return '<div class="owner-stats">'+
+    pfCard(followers,"❤️ Follower @Baraka","bilbila kana qofa")+
+    pfCard(st.hasJoinedDates?st.peopleNew:"—",
+      "🆕 Namoota haaraa galmaa'an ("+pfRangeLabel()+")","")+
+    pfCard(s.users==null?"—":s.users,"👥 Namoota galmaa'an hunda","")+
+    pfCard(st.eventsOk?st.installs:"—","📲 App buufatan hunda","")+
+    '</div>'+
+    '<div class="pf-note" style="margin-top:12px"><b>Follower server '+
+    'irratti amma hin kuufamu.</b> Lakkoofsi follower armaan olii '+
+    'bilbila kana irratti qofa jiraata. Namoota haaraa galmaa\'an '+
+    'fi app buufatan garuu server irraa dhugaan dhufa — guddina '+
+    'Baraka isaan hordoofta. Umrii, saala fi bakka hin gaafannu, '+
+    'kanaaf hin mul\'atu.</div>';
+}
+function pfLiveHtml(st){
+  var liveNow=(typeof liveApi!=="undefined"&&liveApi);
+  var viewers=liveNow&&typeof liveParticipants!=="undefined"
+    ?Object.keys(liveParticipants).length:null;
+  return '<div class="owner-stats">'+
+    pfCard(viewers==null?"—":viewers,"🔴 LIVE amma ilaaltoota",
+      liveNow?"LIVE banameera":"LIVE hin banamne")+
+    pfCard(liveNow&&typeof liveHearts!=="undefined"?liveHearts:"—",
+      "❤️ Like LIVE ammaa","")+
+    pfCard(typeof giftsReceived!=="undefined"?giftsReceived:0,
+      "🎁 Kennaa siif ergeme","bilbila kana qofa")+
+    pfCard(typeof giftsSent!=="undefined"?giftsSent:0,
+      "🎁 Kennaa ergite","bilbila kana qofa")+
+    pfCard(typeof coins!=="undefined"?fmtNum(coins):0,
+      "🪙 Coins","bilbila kana qofa")+
+    pfCard(typeof diamonds!=="undefined"?fmtNum(diamonds):0,
+      "💎 Diamonds","bilbila kana qofa")+
+    '</div>'+
+    '<div class="pf-note" style="margin-top:12px"><b>LIVE darbe '+
+    'server irratti amma hin kuufamu</b> — lakkoofsa LIVE, '+
+    'ilaaltoota darban fi Diamonds server irraa hin dhufu, '+
+    'sobaanis hin guutamu. Kaffaltiin dhugaa amma hin banamne; '+
+    'coins/diamonds yaalii (test) dha.</div>'+
+    '<button class="btn" type="button" data-owner-act="live" '+
+      'style="width:100%;min-height:54px;margin-top:12px">'+
+      '🔴 LIVE Jalqabi</button>';
+}
 function ownerServerHtml(){
   var s=ownerServer;
   var sub=s.state==="loading"?ot("srvLoading")
-    :(s.state==="error"?ot("srvError"):ot("serverSub"));
-  var people=s.people.length?s.people.map(function(p){
-      var name=String(p.name||"Baraka").slice(0,40);
-      var handle=p.handle?"@"+String(p.handle).replace(/^@/,"").slice(0,30):"";
-      return '<li><span class="srv-ava" aria-hidden="true">'+
-        esc(name.slice(0,1).toUpperCase())+'</span>'+
-        '<span class="grow"><b>'+esc(name)+'</b>'+
-        (handle?'<span class="sub">'+esc(handle)+'</span>':"")+
-        '</span></li>'}).join("")
-    :'<li><span class="grow">'+esc(ot("srvNone"))+'</span></li>';
-  var reels=s.reels.length?s.reels.map(function(r){
-      return '<li><span class="srv-ava" aria-hidden="true">🎬</span>'+
-        '<span class="grow"><b>'+esc(String(r.title||"Reels Baraka").slice(0,60))+'</b>'+
-        '<span class="sub">👁 '+Number(r.views||0)+' · ❤️ '+Number(r.likes||0)+
-        '</span></span></li>'}).join("")
-    :'<li><span class="grow">'+esc(ot("srvNone"))+'</span></li>';
-  return '<section class="card join-card owner-server"><h3>'+
-    esc(ot("serverTitle"))+'</h3><p>'+esc(sub)+'</p>'+
-    '<div class="owner-stats">'+
-      '<div class="owner-stat"><b>'+(s.users==null?"—":s.users)+'</b><span>'+
-        esc(ot("srvUsers"))+'</span></div>'+
-      '<div class="owner-stat"><b>'+(s.videos==null?"—":s.videos)+'</b><span>'+
-        esc(ot("srvVideos"))+'</span></div>'+
-    '</div>'+
-    '<h4 class="srv-h">'+esc(ot("srvPeople"))+'</h4>'+
-    '<ul class="srv-list">'+people+'</ul>'+
-    '<h4 class="srv-h">'+esc(ot("srvRecentVideos"))+'</h4>'+
-    '<ul class="srv-list">'+reels+'</ul></section>';
+    :(s.state==="error"?ot("srvError")
+      :"Namoota app buufatan, banan, galmaa'an fi video maxxansan — "+
+       "server Baraka irraa kallattiin dhufa, akka TikTok Studio.");
+  var tabs=[["overview","📊 Overview"],["people","👥 Namoota"],
+    ["content","🎬 Video"],["viewers","👀 Ilaaltoota"],
+    ["followers","❤️ Follower"],["live","🔴 LIVE"]];
+  var ranges=[[7,"Guyyaa 7"],[28,"Guyyaa 28"],[60,"Guyyaa 60"],
+    [365,"Guyyaa 365"],[0,"Hunda"]];
+  var st=pfStats();
+  var body=ownerTab==="people"?pfPeopleHtml(st)
+    :ownerTab==="content"?pfContentHtml(st)
+    :ownerTab==="viewers"?pfViewersHtml(st)
+    :ownerTab==="followers"?pfFollowersHtml(st)
+    :ownerTab==="live"?pfLiveHtml(st)
+    :pfOverviewHtml(st);
+  return '<section class="card join-card owner-server">'+
+    '<h3>📈 Platform Hordoffii — akka TikTok Studio</h3>'+
+    '<p>'+esc(sub)+'</p>'+
+    '<div class="pf-tabs" role="tablist">'+tabs.map(function(t){
+      return '<button class="pf-tab'+(ownerTab===t[0]?" on":"")+
+        '" type="button" role="tab" aria-selected="'+
+        (ownerTab===t[0])+'" data-pf-tab="'+t[0]+'">'+
+        esc(t[1])+'</button>'}).join("")+'</div>'+
+    '<div class="pf-ranges"><span class="pf-range-lab">Yeroo:</span>'+
+      ranges.map(function(r){
+        return '<button class="pf-range'+(ownerRange===r[0]?" on":"")+
+          '" type="button" data-pf-range="'+r[0]+'">'+
+          esc(r[1])+'</button>'}).join("")+'</div>'+
+    '<div class="pf-body">'+body+'</div></section>';
 }
-/* Lakkoofsa namoota galmaa'anii fi video maxxanfamanii server
-   Baraka (Supabase) irraa kallattiin fidi. Dubbisuun yoo hin
-   danda'amne (RLS ykn network), ergaa ifaa agarsiisi — lakkoofsa
-   sobaa hin uumin. */
+/* Lakkoofsa platform hordoffii server Baraka (Supabase) irraa
+   kallattiin fidi. Dubbisuun yoo hin danda'amne (RLS, network,
+   ykn app_events amma hin uumamne), ergaa ifaa agarsiisi —
+   lakkoofsa sobaa hin uumin. */
 async function ownerLoadServer(){
   if(ownerServerLoading)return;
   if(typeof sb==="undefined"||!sb){
@@ -6892,13 +7362,20 @@ async function ownerLoadServer(){
   }
   ownerServerLoading=true;ownerServer.state="loading";
   if($("viewOwner").classList.contains("on"))renderOwner();
+  async function q(p){try{return await p}catch(e){return{error:e}}}
   try{
     var results=await Promise.all([
-      sb.from("profiles").select("id",{count:"exact",head:true}),
-      sb.from("reels").select("id",{count:"exact",head:true}),
-      sb.from("profiles").select("id,name,handle").limit(8),
-      sb.from("reels").select("id,title,likes,views,created_at")
-        .order("created_at",{ascending:false}).limit(8)
+      q(sb.from("profiles").select("id",{count:"exact",head:true})),
+      q(sb.from("reels").select("id",{count:"exact",head:true})),
+      q(sb.from("profiles")
+        .select("id,name,handle,avatar_url,created_at")
+        .order("created_at",{ascending:false}).limit(300)),
+      q(sb.from("reels")
+        .select("id,owner,title,likes,views,created_at")
+        .order("created_at",{ascending:false}).limit(300)),
+      q(sb.from("app_events")
+        .select("device_id,event,platform,created_at")
+        .order("created_at",{ascending:false}).limit(2000))
     ]);
     var ok=false;
     if(results[0]&&!results[0].error&&typeof results[0].count==="number"){
@@ -6906,9 +7383,22 @@ async function ownerLoadServer(){
     if(results[1]&&!results[1].error&&typeof results[1].count==="number"){
       ownerServer.videos=results[1].count;ok=true}
     if(results[2]&&!results[2].error&&Array.isArray(results[2].data)){
-      ownerServer.people=results[2].data;ok=true}
+      ownerServer.people=results[2].data;ok=true;
+    }else{
+      /* profiles.created_at yoo hin jirre, guyyaa galmeessaa malee fidi */
+      var retry=await q(sb.from("profiles")
+        .select("id,name,handle,avatar_url").limit(300));
+      if(retry&&!retry.error&&Array.isArray(retry.data)){
+        ownerServer.people=retry.data;ok=true}
+    }
     if(results[3]&&!results[3].error&&Array.isArray(results[3].data)){
       ownerServer.reels=results[3].data;ok=true}
+    if(results[4]&&!results[4].error&&Array.isArray(results[4].data)){
+      ownerServer.events=results[4].data;
+      ownerServer.eventsState="ok";ok=true;
+    }else{
+      ownerServer.eventsState="missing";
+    }
     ownerServer.state=ok?"done":"error";
   }catch(e){ownerServer.state="error"}
   ownerServerLoading=false;
@@ -6918,9 +7408,6 @@ function renderOwner(){
   var callPeople=inRoom?Object.keys(liveParticipants).length:0;
   var liveViewers=liveApi?Object.keys(liveParticipants).length:0;
   var calcTxt=$("calcResultVal").textContent.trim();
-  var stats=[[LESSONS.length+myVideos.length,ot("statFeed")],[myVideos.length,ot("statMine")],
-    [likedCards().length,ot("statLikes")],[profileStats("baraka").followers,ot("statFollowers")],
-    [callPeople,ot("statCallPeople")],[liveViewers,ot("statLiveViewers")]];
   $("ownerBody").innerHTML=
   '<header class="owner-head">'+
     '<div class="owner-head-top">'+
@@ -6939,10 +7426,6 @@ function renderOwner(){
   '<div class="calls-body">'+
     ownerWebHtml()+
     ownerServerHtml()+
-    '<div><div class="owner-stats">'+stats.map(function(s){
-        return '<div class="owner-stat"><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>'}).join("")+
-      '</div><p class="hint" style="margin:11px 2px 0">'+esc(ot("statsNote"))+'</p></div>'+
-    analyticsHtml()+
     '<section class="card join-card"><h3>'+esc(ot("controlTitle"))+'</h3><p>'+esc(ot("controlSub"))+'</p>'+
       '<div class="owner-actions">'+
         ownerAct("call-start","green","▶",ot("aCall"),ot("aCallSub"))+
@@ -6976,7 +7459,7 @@ function renderOwner(){
         '<button class="btn ghost" type="button" data-owner-act="photo">'+esc(ot("photoBtn"))+'</button>')+
     '</div></section>'+
     '<section class="card join-card"><h3>'+esc(ot("guideTitle"))+'</h3>'+
-      '<ol class="owner-guide"><li>'+esc(ot("g0"))+'</li><li>'+esc(ot("g1"))+'</li><li>'+esc(ot("g2"))+'</li>'+
+      '<ol class="owner-guide"><li>'+esc(ot("g0"))+'</li><li>'+esc(ot("g6"))+'</li><li>'+esc(ot("g1"))+'</li><li>'+esc(ot("g2"))+'</li>'+
       '<li>'+esc(ot("g3"))+'</li><li>'+esc(ot("g4"))+'</li><li>'+esc(ot("g5"))+'</li></ol></section>'+
     '<div class="owner-note"><b>'+esc(ot("noteTitle"))+'</b> '+esc(ot("note"))+'</div>'+
   '</div>';
@@ -6989,6 +7472,10 @@ function openOwner(from){
   ownerLoadServer();
 }
 $("ownerBody").addEventListener("click",async function(e){
+  var tab=e.target.closest("[data-pf-tab]");
+  if(tab){ownerTab=tab.dataset.pfTab;renderOwner();return}
+  var range=e.target.closest("[data-pf-range]");
+  if(range){ownerRange=Number(range.dataset.pfRange)||0;renderOwner();return}
   var b=e.target.closest("[data-owner-act]");if(!b)return;
   var act=b.dataset.ownerAct;
   if(act==="back"){
@@ -6997,6 +7484,11 @@ $("ownerBody").addEventListener("click",async function(e){
     return;
   }
   if(act==="refresh"){ownerLoadServer();toast(ot("refreshed"));return}
+  if(act==="pf-sql"){
+    if(await copyText(PF_SQL))
+      toast("✓ SQL copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    return;
+  }
   if(act==="call-start"){goCalls("video");return}
   if(act==="video"){goCalls("video");return}
   if(act==="audio"){goCalls("audio");return}
@@ -7017,6 +7509,14 @@ $("ownerBody").addEventListener("click",async function(e){
   if(act==="settings"){openSettings();return}
   if(act==="return-call"){enterFull();return}
   if(act==="photo"){openPhotoSheet();return}
+});
+/* Barbaacha namootaa: tarree qofa haaromsi, fuula guutuu hin
+   deebisin — barreessuun hin addaan citu. */
+$("ownerBody").addEventListener("input",function(e){
+  if(e.target.id!=="pfPeopleSearch")return;
+  ownerPeopleQuery=e.target.value;
+  var list=$("pfPeopleList");
+  if(list)list.innerHTML=pfPeopleListHtml(pfStats());
 });
 
 /* Linkii koodii durii haqameera — call amma contact friend Baraka qofaan bilbilama. */
@@ -9963,6 +10463,7 @@ $("loginForm").addEventListener("submit",async function(e){
   }catch(e){
     sbGuest=true;sbLoadReels();return;
   }
+  barakaLogOpen();
   sbLoadReels();
   sb.auth.onAuthStateChange(function(event,session){
     if(session&&session.user&&!sbGuest&&event!=="INITIAL_SESSION")
