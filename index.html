@@ -1287,6 +1287,10 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
   padding:10px 15px;font-weight:900;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .p-quick button svg{width:19px;height:19px}
 .p-quick button:active{transform:scale(.96)}
+/* Chat kophaa isaa Profile jala: message, sagalee, location qofa —
+   Audio/Video Call button kophaa isaanii, Chat keessa hin jiran. */
+.p-quick button.p-chat-btn{background:#0b6b4f;border-color:#0b6b4f;color:#fff;
+  box-shadow:0 3px 10px rgba(11,107,79,.28)}
 @media(max-width:480px){
   .person-row .call-icons{margin-inline-start:64px}
 }
@@ -1594,6 +1598,7 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .app.app-dark .seg-tabs{background:#262626}
 .app.app-dark .seg-tabs button.sel{background:#fff;color:#111}
 .app.app-dark .p-quick button{background:#1e1e1e;border-color:#333;color:#eee}
+.app.app-dark .p-quick button.p-chat-btn{background:#0b6b4f;border-color:#0b6b4f;color:#fff}
 @media(max-width:380px){.gift-grid{gap:6px}.gift-opt .g-ic{font-size:1.55rem}.gift-opt{font-size:.72rem;min-height:84px}.pkg-grid{gap:7px}
   .short-tools{top:calc(134px + env(safe-area-inset-top,0px))}
   .short-tools button{width:38px;height:38px}}
@@ -1825,11 +1830,6 @@ body.nav-light .nav-badge{border-color:#fff}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thread-who span{display:block;color:#65676b;font-size:.83rem;font-weight:600;line-height:1.3;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thread-call{border:0;background:transparent;color:#0b6b4f;width:46px;height:46px;
-  border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
-.thread-call svg{width:27px;height:27px;stroke-width:2.3}
-.thread-call.sel{background:#e7f6ee;box-shadow:inset 0 0 0 2px #0b6b4f}
-.thread-call:active{transform:scale(.92);background:#e7f6ee}
 .thread-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
   padding:10px 14px 18px;display:flex;flex-direction:column}
 .thread-intro{text-align:center;padding:18px 10px 8px}
@@ -1840,13 +1840,6 @@ body.nav-light .nav-badge{border-color:#fff}
 .thread-intro .ti-ava img{width:100%;height:100%;object-fit:cover}
 .thread-intro b{display:block;font-size:1.28rem;margin-top:11px;overflow-wrap:anywhere}
 .thread-intro span{display:block;color:#65676b;font-weight:600;margin-top:2px}
-.thread-intro .ti-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.thread-intro .ti-btns button{border:0;border-radius:999px;min-height:48px;padding:11px 20px;
-  font-weight:850;display:inline-flex;align-items:center;gap:8px}
-.thread-intro .ti-btns svg{width:21px;height:21px}
-.thread-intro .ti-audio{background:#0b6b4f;color:#fff}
-.thread-intro .ti-video{background:#e7f6ee;color:#0b6b4f}
-.thread-intro .ti-btns button:active{transform:scale(.96)}
 .t-time{text-align:center;color:#65676b;font-size:.76rem;font-weight:700;
   letter-spacing:.04em;text-transform:uppercase;margin:18px 0 8px}
 .t-row{display:flex;align-items:flex-end;gap:7px;margin-top:3px}
@@ -1860,19 +1853,6 @@ body.nav-light .nav-badge{border-color:#fff}
 .t-row.theirs .t-bubble{background:#f0f2f5;color:#050505;border-bottom-left-radius:6px}
 .t-row.mine .t-bubble{background:linear-gradient(145deg,#17a374,#0b6b4f);color:#fff;
   border-bottom-right-radius:6px}
-.call-bubble{width:min(330px,80%);background:#f0f2f5;border-radius:20px;padding:12px}
-.t-row.mine .call-bubble{border-bottom-right-radius:6px}
-.t-row.theirs .call-bubble{border-bottom-left-radius:6px}
-.cb-top{display:flex;align-items:center;gap:11px;padding:2px 4px 10px}
-.cb-ic{width:40px;height:40px;border-radius:50%;background:#bcc0c4;color:#fff;flex:none;
-  display:grid;place-items:center}
-.cb-ic.missed{background:#e41e3f}
-.cb-ic svg{width:20px;height:20px;stroke-width:2.3}
-.cb-top b{display:block;font-size:.98rem;line-height:1.3}
-.cb-top span.cb-sub{display:block;color:#65676b;font-size:.86rem;font-weight:600;margin-top:1px}
-.cb-back{width:100%;border:0;background:#fff;border-radius:11px;min-height:44px;
-  font-weight:800;color:#050505}
-.cb-back:active{background:#e4e6eb}
 .thread-note{text-align:center;color:#65676b;font-weight:650;font-size:.88rem;
   line-height:1.55;margin:16px 8px 0}
 .thread-composer{display:flex;align-items:center;gap:8px;flex:none;
@@ -1902,26 +1882,23 @@ body.nav-light .nav-badge{border-color:#fff}
 .app.app-dark .msg-row:active{background:#262626}
 .app.app-dark .msg-row .mr-sub,.app.app-dark .msg-row .mr-time,
 .app.app-dark .thread-who span,.app.app-dark .thread-intro span,
-.app.app-dark .t-time,.app.app-dark .cb-top span.cb-sub{color:#a8adb5}
+.app.app-dark .t-time{color:#a8adb5}
 .app.app-dark .msg-row.unread .mr-sub{color:#f2f2f2}
 .app.app-dark .thread-head{background:#121212;border-color:#2a2a2a}
-.app.app-dark .thread-back,.app.app-dark .thread-call{color:#3ddc97}
-.app.app-dark .thread-call.sel{background:#17352a;box-shadow:inset 0 0 0 2px #3ddc97}
-.app.app-dark .t-row.theirs .t-bubble,.app.app-dark .call-bubble{background:#262626;color:#f2f2f2}
-.app.app-dark .cb-back{background:#3a3a3a;color:#f2f2f2}
+.app.app-dark .thread-back{color:#3ddc97}
+.app.app-dark .t-row.theirs .t-bubble{background:#262626;color:#f2f2f2}
 .app.app-dark .thread-composer{background:#121212;border-color:#2a2a2a}
 .app.app-dark .thread-composer input{background:#262626;color:#f2f2f2}
-.app.app-dark .thread-intro .ti-video{background:#17352a;color:#3ddc97}
 @media(max-width:380px){
   .msg-head h2{font-size:1.5rem}
   .msg-row .mr-ava{width:52px;height:52px}
-  .thread-call{width:42px;height:42px}
   .t-bubble{max-width:82%}
 }
 
-/* ===== Chat akka WhatsApp: barreeffama, sagalee, location =====
+/* ===== Chat akka WhatsApp: barreeffama, sagalee, location qofa =====
    Kaameraan composer keessa hin jiru (mallatteeffameera);
-   Audio/Video Call durii gubbaa thread irratti jiraata. */
+   Audio/Video Call Chat keessa hin jiru — Profile irratti
+   button kophaa isaanii qabu. */
 #msgThread{background:#e9f2ec}
 .thread-head{background:#f0f2f5}
 .t-bubble{box-shadow:0 1px 1px rgba(11,20,26,.14)}
@@ -2167,11 +2144,13 @@ body.nav-light .nav-badge{border-color:#fff}
   </section>
 
   <!-- ===== CALL: contact friend Baraka qofaan — koodii fi lakkofsa bilbilaa hin jiru ===== -->
-  <section class="view" id="viewCalls" aria-label="Chat Baraka — ergaa, sagalee, location, Video Call fi Audio Call">
-    <!-- Tarree contact akka Messenger: barbaadi, active, namoota -->
+  <section class="view" id="viewCalls" aria-label="Chat Baraka — ergaa, sagalee, location qofa; Audio Call fi Video Call kophaa">
+    <!-- Tarree namootaa: Chat yoo ta'e thread banama (ergaa, sagalee,
+         location qofa); Audio/Video Call yoo ta'e nama tuqnaan
+         kallattiin bilbilama — Chat keessa hin seenamu. -->
     <div id="msgListWrap">
       <header class="msg-head">
-        <h2>Chat</h2>
+        <h2 id="msgListTitle">Chat</h2>
         <button class="msg-act" id="contactRefresh" type="button" aria-label="Contact haaromsi">
           <svg class="ic"><use href="#i-refresh"/></svg></button>
         <button class="msg-act" id="notifyBtn" type="button" aria-label="Notification bani">
@@ -2186,17 +2165,14 @@ body.nav-light .nav-badge{border-color:#fff}
       <div class="msg-list" id="contactList"></div>
     </div>
 
-    <!-- Thread namaa akka Messenger: gubbaa irratti Audio/Video Call -->
+    <!-- Thread Chat: ergaa, sagalee, location qofa.
+         Audio/Video Call as keessa hin jiru. -->
     <div id="msgThread" hidden>
       <header class="thread-head">
         <button class="thread-back" id="threadBack" type="button" aria-label="Duubatti deebi'i">
           <svg class="ic"><use href="#i-back"/></svg></button>
         <span class="thread-ava-wrap"><span class="thread-ava" id="threadAva"></span><i class="thread-dot" id="threadDot" hidden></i></span>
         <div class="thread-who"><b id="threadName">Baraka</b><span id="threadStatus"></span></div>
-        <button class="thread-call" id="threadAudio" type="button" aria-label="Audio Call">
-          <svg class="ic"><use href="#i-phone"/></svg></button>
-        <button class="thread-call" id="threadVideo" type="button" aria-label="Video Call">
-          <svg class="ic"><use href="#i-video"/></svg></button>
       </header>
       <div class="thread-body" id="threadBody"></div>
       <div class="attach-sheet" id="attachSheet" hidden>
@@ -3344,17 +3320,36 @@ function selectNav(nav){
   document.querySelectorAll(".app-nav button").forEach(function(b){
     b.classList.toggle("sel",b.dataset.nav===nav)});
 }
-function goCalls(kind){
-  if(typeof pendingCallKind!=="undefined")pendingCallKind=kind||"";
+/* Tarree namootaa tokko, hojii lama kophaa kophaa:
+   💬 Chat (Profile jala) = ergaa, sagalee, location qofa;
+   📞 Audio Call / 🎥 Video Call (Profile irratti kophaa) =
+   nama tuqnaan kallattiin bilbilama, Chat hin banamu. */
+function syncMsgListTitle(){
+  var t=document.getElementById("msgListTitle");if(!t)return;
+  var kind=(typeof pendingCallKind!=="undefined")?pendingCallKind:"";
+  t.textContent=kind==="video"?"🎥 Video Call"
+    :kind==="audio"?"📞 Audio Call":"Chat";
+}
+function openContactList(){
   if(typeof closeThread==="function")closeThread();
+  syncMsgListTitle();
   showView("calls");selectNav("");
   if(typeof startCallSignaling==="function")startCallSignaling();
   if(typeof loadContacts==="function")loadContacts(false);
   if(typeof loadMessages==="function")loadMessages();
   if(typeof renderContacts==="function")renderContacts();
+}
+function openChat(){
+  if(typeof pendingCallKind!=="undefined")pendingCallKind="";
+  openContactList();
+  toast("💬 Chat — ergaa, sagalee, location");
+}
+function goCalls(kind){
+  if(typeof pendingCallKind!=="undefined")pendingCallKind=kind||"";
+  openContactList();
   toast(kind==="video"
-    ?"🎥 Video Call — contact friend Baraka filadhu"
-    :"📞 Audio Call — contact friend Baraka filadhu");
+    ?"🎥 Video Call — nama tuqi, kallattiin bilbilama"
+    :"📞 Audio Call — nama tuqi, kallattiin bilbilama");
 }
 document.querySelectorAll(".app-nav button").forEach(function(b){
   b.addEventListener("click",function(){
@@ -4302,6 +4297,8 @@ function renderProfile(){
       '<button class="btn ghost" type="button" data-p-share>'+esc(pt("shareProfile"))+'</button>'+
     '</div>'+
     '<div class="p-quick">'+
+      '<button class="p-chat-btn" type="button" data-p-chat '+
+        'aria-label="Chat — ergaa, sagalee, location">💬 Chat</button>'+
       '<button type="button" data-p-call="video"><svg class="ic"><use href="#i-video"/></svg>Video Call</button>'+
       '<button type="button" data-p-call="audio"><svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
@@ -4350,6 +4347,7 @@ $("profileBody").addEventListener("click",function(e){
   if(e.target.closest("[data-p-drafts]")){openReelsUpload();return}
   if(e.target.closest("[data-p-qr]")){openProfileQR();return}
   if(e.target.closest("[data-p-wallet]")){openWallet();return}
+  if(e.target.closest("[data-p-chat]")){openChat();return}
   var pc=e.target.closest("[data-p-call]");
   if(pc){
     if(profileWhich==="baraka")callContactByName("Mohamedawel",pc.dataset.pCall);
@@ -4759,7 +4757,7 @@ $("inboxBody").addEventListener("click",function(e){
   inboxItems.forEach(function(i){if(String(i.id)===row.dataset.inboxItem)item=i});
   if(!item)return;
   item.read=true;updateInboxBadge();
-  if(item.action==="messages"){goCalls("audio")}
+  if(item.action==="messages"){openChat()}
   else if(item.action==="calls-video")goCalls("video");
   else if(item.action==="calls-audio")goCalls("audio");
   else if(item.action==="live")openLiveEntry();
@@ -6018,13 +6016,15 @@ async function loadContacts(force){
   if(typeof renderFriends==="function"&&
      $("viewFriends").classList.contains("on"))renderFriends();
 }
-/* ---------- akka Messenger: tarree, thread, ergaa, seenaa bilbilaa ----------
-   Tarree contact akka Messenger: active row + tarree namootaa,
-   nama tuqnaan thread banama — gubbaa irratti 📞 Audio fi
-   🎥 Video Call jira, gadiitti seenaa bilbilaa (missed / yeroo
-   bilbilaa / Deebisii bilbili) fi ergaa dhugaa (Supabase
-   public.messages) mul'ata. Koodii fi lakkofsa bilbilaa hin jiru:
-   contact friend Baraka qofaan bilbilama. */
+/* ---------- Chat kophaa + Audio/Video Call kophaa ----------
+   Tarree namootaa: active row + tarree contact.
+   💬 Chat (Profile jala kophaa): nama tuqnaan thread banama —
+   ergaa barreeffamaa, sagalee, location qofa (Supabase
+   public.messages); Audio/Video Call thread keessa hin jiru.
+   📞 Audio Call / 🎥 Video Call (Profile irratti kophaa):
+   nama tuqnaan kallattiin bilbilama, Chat hin banamu.
+   Koodii fi lakkofsa bilbilaa hin jiru: contact friend Baraka
+   qofaan bilbilama. */
 var threadContact=null,pendingCallKind="",callHistory=[],currentCallLog=null,
     msgCache=[],msgLoading=false,msgUnavailable=false,msgReadIds={},
     msgChannel=null,msgPollTimer=null,msgForId="";
@@ -6082,8 +6082,11 @@ function contactRow(c){
   }else if(act&&act.call){
     sub=callPreview(act.call);time=fmtListTime(act.t);
   }else sub=on?"Amma online jira":contactHandle(c);
+  var modeLabel=pendingCallKind==="video"?" — Video Call"
+    :pendingCallKind==="audio"?" — Audio Call":" — Chat";
   return '<button class="msg-row'+(unread?" unread":"")+'" type="button" '+
-      'data-contact-open="'+esc(c.id)+'" aria-label="'+esc(name)+'">'+
+      'data-contact-open="'+esc(c.id)+'" aria-label="'+
+      esc(name+modeLabel)+'">'+
     '<span class="mr-ava-wrap">'+contactAvaHtml(c,"mr-ava")+
       (on?'<i class="mr-dot" aria-hidden="true"></i>':"")+'</span>'+
     '<span class="mr-grow"><span class="mr-name">'+esc(name)+'</span>'+
@@ -6144,17 +6147,19 @@ function findContact(id){
   barakaContacts.forEach(function(p){if(p.id===id)found=p});
   return found;
 }
+function contactListTap(e){
+  var b=e.target.closest("[data-contact-open]");if(!b)return;
+  var c=findContact(b.dataset.contactOpen);if(!c)return;
+  /* Audio/Video Call kophaa: nama tuqnaan kallattiin bilbilama.
+     Chat kophaa: thread ergaa/sagalee/location banama. */
+  if(pendingCallKind)startContactCall(c,pendingCallKind);
+  else openThread(c);
+}
 $("contactList").addEventListener("click",function(e){
   if(e.target.closest("[data-contact-login]")){showLogin();return}
-  var b=e.target.closest("[data-contact-open]");if(!b)return;
-  var c=findContact(b.dataset.contactOpen);
-  if(c)openThread(c);
+  contactListTap(e);
 });
-$("activeRow").addEventListener("click",function(e){
-  var b=e.target.closest("[data-contact-open]");if(!b)return;
-  var c=findContact(b.dataset.contactOpen);
-  if(c)openThread(c);
-});
+$("activeRow").addEventListener("click",contactListTap);
 $("contactSearch").addEventListener("input",renderContacts);
 $("contactRefresh").addEventListener("click",function(){
   startCallSignaling();loadContacts(true);loadMessages();
@@ -6193,16 +6198,11 @@ function closeThread(){
   var th=$("msgThread"),lw=$("msgListWrap");
   if(th)th.hidden=true;
   if(lw)lw.hidden=false;
+  if(typeof syncMsgListTitle==="function")syncMsgListTitle();
 }
 $("threadBack").addEventListener("click",function(){
   closeThread();renderContacts();
 });
-function threadCall(kind){
-  if(!threadContact)return;
-  startContactCall(threadContact,kind);
-}
-$("threadAudio").addEventListener("click",function(){threadCall("audio")});
-$("threadVideo").addEventListener("click",function(){threadCall("video")});
 function renderThread(scrollBottom){
   var c=threadContact;if(!c)return;
   var name=contactName(c),on=!!onlineContacts[c.id];
@@ -6213,26 +6213,18 @@ function renderThread(scrollBottom){
   $("threadDot").hidden=!on;
   $("threadAva").innerHTML=(c.avatar_url&&/^https:\/\//.test(String(c.avatar_url)))
     ?'<img src="'+esc(String(c.avatar_url))+'" alt="">':esc(initials(name));
-  $("threadAudio").classList.toggle("sel",pendingCallKind==="audio");
-  $("threadVideo").classList.toggle("sel",pendingCallKind==="video");
-  $("threadAudio").setAttribute("aria-label","Audio Call "+name);
-  $("threadVideo").setAttribute("aria-label","Video Call "+name);
 
+  /* Chat keessa ergaa qofa: barreeffama, sagalee, location.
+     Seenaan bilbilaa (Audio/Video) asitti hin mul'atu. */
   var items=[];
   peerMessages(c.id).forEach(function(m){
     items.push({t:new Date(m.created_at).getTime()||0,msg:m})});
-  peerCalls(c.id).forEach(function(h){items.push({t:h.startedAt,call:h})});
   items.sort(function(a,b){return a.t-b.t});
 
   var html='<div class="thread-intro">'+contactAvaHtml(c,"ti-ava")+
     '<b>'+esc(name)+'</b><span>'+esc(on?"Amma online jira":contactHandle(c))+'</span>'+
     '<span class="ti-hint">💬 Ergaa barreessi · 🎙 Mic qabiitii dubbadhu, ol harkisi lock · 📍 Location ergi</span>'+
-    '<div class="ti-btns">'+
-      '<button class="ti-audio" type="button" data-thread-call="audio">'+
-        '<svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
-      '<button class="ti-video" type="button" data-thread-call="video">'+
-        '<svg class="ic"><use href="#i-video"/></svg>Video Call</button>'+
-    '</div></div>';
+    '</div>';
   var lastT=0;
   items.forEach(function(it){
     if(!lastT||it.t-lastT>3600000)
@@ -6247,29 +6239,11 @@ function renderThread(scrollBottom){
           msgMetaHtml(it.msg,mine)+'</div>';
       html+='<div class="t-row '+(mine?"mine":"theirs")+'">'+
         (mine?"":contactAvaHtml(c,"t-mini"))+bubble+'</div>';
-    }else{
-      var h=it.call,mine2=h.dir==="out";
-      var title=(h.state==="missed"?"Missed ":"")+
-        (h.video?"video call":"audio call");
-      title=title.charAt(0).toUpperCase()+title.slice(1);
-      var sub=h.state==="ended"?fmtDur(h.duration)
-        :(h.state==="noanswer"?"Hin deebisne"
-          :new Date(h.startedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));
-      html+='<div class="t-row '+(mine2?"mine":"theirs")+'">'+
-        (mine2?"":contactAvaHtml(c,"t-mini"))+
-        '<div class="call-bubble"><div class="cb-top">'+
-          '<span class="cb-ic'+(h.state==="missed"?" missed":"")+'">'+
-            '<svg class="ic"><use href="#i-'+(h.video?"video":"phone")+'"/></svg></span>'+
-          '<span><b>'+esc(title)+'</b><span class="cb-sub">'+esc(sub)+'</span></span>'+
-        '</div>'+
-        '<button class="cb-back" type="button" data-thread-call="'+
-          (h.video?"video":"audio")+'">Deebisii bilbili</button>'+
-        '</div></div>';
     }
   });
   if(msgUnavailable)
-    html+='<p class="thread-note">Ergaan barreeffamaa amma hin ergamu — '+
-      'Audio / Video Call ni hojjeta.</p>';
+    html+='<p class="thread-note">Ergaan amma hin ergamu — '+
+      'interneetii kee ilaaliitii deebi\'ii yaali.</p>';
   if(msgSetupNeeded)
     html+='<p class="thread-note">🎙📍 Sagalee fi location amma '+
       'hin ergamu — qindaa\'inni server hin xumuramne. '+
@@ -6287,8 +6261,6 @@ $("threadBody").addEventListener("click",function(e){
     if(m)toggleVoice(m);
     return;
   }
-  var b=e.target.closest("[data-thread-call]");if(!b)return;
-  threadCall(b.dataset.threadCall);
 });
 
 /* ---------- ergaa dhugaa (Supabase public.messages) ----------
@@ -6438,7 +6410,8 @@ $("threadForm").addEventListener("submit",async function(e){
    jalqabaa = ergaa, lammaffaa = simataa). 📍 location ati yoo
    tuqtee mirkaneessite qofa ergama — hordoffiin hin jiru.
    Kaameraan composer keessa hin jiru (mallatteeffameera);
-   Audio/Video Call durii gubbaa thread irratti jiraata.
+   Audio/Video Call Chat keessa hin jiru — Profile irratti
+   button kophaa isaanii qabu.
    SQL haaraa yeroo tokko Supabase keessatti Run godhi (MSG_SQL,
    Website Koo → Eegumsa Baraka keessaa copy godhama). Hanga
    sanaatti barreeffamni ni hojjeta; sagalee/location dogoggora
