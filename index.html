@@ -7075,7 +7075,11 @@ var PF_SQL=[
 "  for select to authenticated using (",
 "    exists (select 1 from public.profiles",
 "      where id = auth.uid()",
-"        and handle = 'mohamedawelabrahim_49ca'));"].join("\n");
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"-- Hayyama (grant): table haaraan grant malee hin dubbifamu,",
+"-- policy qofaan hin gahu. RLS eenyu akka dubbisu to'ata.",
+"grant insert on public.app_events to anon, authenticated;",
+"grant select on public.app_events to authenticated;"].join("\n");
 function pfRangeLabel(){
   return ownerRange?"guyyaa "+ownerRange:"yeroo hunda";
 }
@@ -7169,6 +7173,16 @@ function pfCard(value,label,sub){
     (sub?'<span class="sub2">'+esc(sub)+'</span>':"")+'</div>';
 }
 function pfSetupNoteHtml(){
+  /* "protected" = table jira (SQL run ta'eera), garuu grant
+     (hayyamni dubbisuu) hafeera — "SQL hin run taane" miti. */
+  if(ownerServer.eventsState==="protected")
+    return '<div class="pf-note" style="margin-top:12px"><b>📲 Table '+
+      'app_events jira — SQL kee run ta\'eera ✓.</b> Wanti hafe '+
+      'hayyama (grant) qofa dha. SQL haaraa kana copy godhiitii '+
+      'Supabase SQL Editor keessatti run godhi — sana booda '+
+      'lakkoofsi buufannaa fi banamaa asitti mul\'ata.'+
+      '<button class="btn" type="button" data-owner-act="pf-sql">'+
+      '📋 SQL Copy Godhi</button></div>';
   return '<div class="pf-note" style="margin-top:12px"><b>📲 Lakkoofsi '+
     'buufannaa fi banamaa amma hin mul\'atu.</b> SQL tokko Supabase '+
     'SQL Editor keessatti yeroo tokko Run gochuu barbaada — sana booda '+
@@ -7482,7 +7496,12 @@ async function ownerLoadServer(){
       ownerServer.events=results[4].data;
       ownerServer.eventsState="ok";ok=true;
     }else{
-      ownerServer.eventsState="missing";
+      /* Dogoggora adda baasi: table hin jiru ("missing") moo
+         table jira garuu grant hafe ("protected") moo network. */
+      ownerServer.eventsState=secErrState(
+        results[4]&&results[4].error);
+      if(ownerServer.eventsState==="ok")
+        ownerServer.eventsState="error";
     }
     ownerServer.state=ok?"done":"error";
   }catch(e){ownerServer.state="error"}
@@ -7536,6 +7555,9 @@ var SEC_SQL=[
 "    exists (select 1 from public.profiles",
 "      where id = auth.uid()",
 "        and handle = 'mohamedawelabrahim_49ca'));",
+"-- Hayyama (grant): table haaraan grant malee hin dubbifamu,",
+"-- policy qofaan hin gahu. RLS eenyu akka dubbisu to'ata.",
+"grant select, insert, update on public.reports to authenticated;",
 "create table if not exists public.blocks (",
 "  blocker_id text not null check (char_length(blocker_id) <= 64),",
 "  blocked_id text not null check (char_length(blocked_id) <= 64),",
@@ -7548,6 +7570,8 @@ var SEC_SQL=[
 "  for all to authenticated",
 "  using (blocker_id = auth.uid()::text)",
 "  with check (blocker_id = auth.uid()::text);",
+"grant select, insert, update, delete on public.blocks",
+"  to authenticated;",
 "create table if not exists public.security_events (",
 "  id uuid primary key default gen_random_uuid(),",
 "  user_id text check (user_id is null or char_length(user_id) <= 64),",
@@ -7568,6 +7592,8 @@ var SEC_SQL=[
 "    exists (select 1 from public.profiles",
 "      where id = auth.uid()",
 "        and handle = 'mohamedawelabrahim_49ca'));",
+"grant insert on public.security_events to anon, authenticated;",
+"grant select on public.security_events to authenticated;",
 "alter table public.profiles",
 "  add column if not exists banned boolean not null default false;",
 "drop policy if exists \"baraka owner moderate profiles\" on public.profiles;",
@@ -7592,9 +7618,56 @@ var SEC_SQL=[
 "    bucket_id = 'reels' and",
 "    exists (select 1 from public.profiles",
 "      where id = auth.uid()",
-"        and handle = 'mohamedawelabrahim_49ca'));"].join("\n");
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"grant select, update on public.profiles to authenticated;",
+"grant select, delete on public.reels to authenticated;",
+"-- Galmee buufannaa/banamaa (app_events) — grant isaa waliin,",
+"-- SQL tokkoon hundi akka sirraa'u:",
+"create table if not exists public.app_events (",
+"  id uuid primary key default gen_random_uuid(),",
+"  device_id text not null check (char_length(device_id) between 8 and 64),",
+"  event text not null check (event in ('install','open')),",
+"  platform text not null default '' check (char_length(platform) <= 40),",
+"  created_at timestamptz not null default now());",
+"create index if not exists app_events_created_idx",
+"  on public.app_events (created_at desc);",
+"create index if not exists app_events_device_idx",
+"  on public.app_events (device_id, event);",
+"alter table public.app_events enable row level security;",
+"drop policy if exists \"baraka events log\" on public.app_events;",
+"create policy \"baraka events log\" on public.app_events",
+"  for insert to anon, authenticated with check (true);",
+"drop policy if exists \"baraka events read\" on public.app_events;",
+"create policy \"baraka events read\" on public.app_events",
+"  for select to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"grant insert on public.app_events to anon, authenticated;",
+"grant select on public.app_events to authenticated;"].join("\n");
 var secState={check:null,checking:false,reports:null,
   reportsState:"idle",events:null,eventsState:"idle",busy:false};
+/* Dogoggora Supabase adda baasi — hundi "SQL hin run taane" miti:
+   "ok"        dubbifameera.
+   "protected" table jira (SQL run ta'eera), garuu grant (hayyamni
+               dubbisuu) hafeera: 42501 permission denied. RLS
+               qofaan dubbisuu hin dhorku — tarree duwwaa deebisa;
+               dogoggorri kun grant dhabuu dha, SQL haaraa (grant
+               qabu) run gochuun sirraa'a.
+   "missing"   table/column hin jiru — SQL amma hin run taane.
+   "error"     network ykn dogoggora biraa — deebi'ii yaali. */
+function secErrState(error){
+  if(!error)return "ok";
+  var code=String(error.code||"");
+  var msg=String(error.message||error.details||"").toLowerCase();
+  if(code==="42501"||msg.indexOf("permission denied")>=0||
+     msg.indexOf("row-level security")>=0)return "protected";
+  if(code==="42P01"||code==="PGRST205"||code==="42703"||
+     code==="PGRST204"||msg.indexOf("does not exist")>=0||
+     msg.indexOf("could not find the table")>=0||
+     msg.indexOf("could not find the")>=0)return "missing";
+  return "error";
+}
 function secSb(){return (typeof sb!=="undefined"&&sb)?sb:null}
 function secUser(){return (typeof sbUser!=="undefined"&&sbUser)?sbUser:null}
 function secMask(identifier){
@@ -7720,16 +7793,24 @@ async function secLoadOwnerData(){
       .order("created_at",{ascending:false}).limit(100);
     if(!rr.error&&Array.isArray(rr.data)){
       secState.reports=rr.data;secState.reportsState="ok";
-    }else{secState.reports=null;secState.reportsState="missing"}
-  }catch(e){secState.reportsState="missing"}
+    }else{
+      secState.reports=null;
+      secState.reportsState=secErrState(rr.error);
+      if(secState.reportsState==="ok")secState.reportsState="error";
+    }
+  }catch(e){secState.reportsState="error"}
   try{
     var er=await client.from("security_events")
       .select("event,identifier_masked,platform,created_at")
       .order("created_at",{ascending:false}).limit(100);
     if(!er.error&&Array.isArray(er.data)){
       secState.events=er.data;secState.eventsState="ok";
-    }else{secState.events=null;secState.eventsState="missing"}
-  }catch(e){secState.eventsState="missing"}
+    }else{
+      secState.events=null;
+      secState.eventsState=secErrState(er.error);
+      if(secState.eventsState==="ok")secState.eventsState="error";
+    }
+  }catch(e){secState.eventsState="error"}
   if($("viewOwner").classList.contains("on"))renderOwner();
 }
 /* ---------- 1) Security Check ---------- */
@@ -7747,42 +7828,55 @@ async function secRunCheck(){
       :"HTTPS miti — linkii GitHub Pages fayyadami.");
   row(!!secUser()&&isBarakaOwner(),"👑 Account abbaa qofa",
     "Website Koo fi eegumsi kun account kee qofaaf banama.");
+  /* Probe: "ok" / "protected" (table jira, grant hafe) /
+     "missing" (table hin jiru) / "error" (network). */
   async function probe(table,cols){
-    if(!client)return false;
+    if(!client)return "error";
     try{
       var r=await client.from(table).select(cols).limit(1);
-      return !r.error;
-    }catch(e){return false}
+      return secErrState(r.error);
+    }catch(e){return "error"}
   }
-  var profilesOk=await probe("profiles","id,name,handle");
-  row(profilesOk,"👥 Namoota (profiles) server",
-    profilesOk?"Server Baraka argameera, namoonni kuufamaniiru."
-      :"Server hin argamne ykn policy dubbisuu hin jiru.");
-  var reelsOk=await probe("reels","id,owner,title");
-  row(reelsOk,"🎬 Video (reels) server",
-    reelsOk?"Video maxxanfaman server irratti kuufamaniiru."
-      :"Server hin argamne ykn policy dubbisuu hin jiru.");
-  var eventsOk=ownerServer.eventsState==="ok"||
-    await probe("app_events","device_id,event");
-  row(eventsOk,"📲 Galmee buufannaa/banamaa",
-    eventsOk?"App buufatan fi banan galmaa'u, ati qofa dubbista."
-      :"SQL app_events amma hin run taane.");
-  var reportsOk=await probe("reports","id,status");
-  row(reportsOk,"🚩 Report (moderation)",
-    reportsOk?"Gabaasni namootaa server irratti siif dhufa."
-      :"SQL eegumsaa run godhi — amma report bilbila qofa irratti jira.");
-  var blocksOk=await probe("blocks","blocker_id,blocked_id");
-  row(blocksOk,"🚫 Block server irratti",
-    blocksOk?"Block namootaa account isaanii waliin kuufama."
-      :"SQL eegumsaa run godhi — amma block bilbila qofa irratti jira.");
-  var secOk=await probe("security_events","event,created_at");
-  row(secOk,"🛡 Galmee seensaa (account eeguu)",
-    secOk?"Seensi milkaa'e fi kufe galmaa'a, ati qofa argita."
-      :"SQL eegumsaa run godhi — seensi amma hin galmoofne.");
-  var bannedOk=await probe("profiles","id,banned");
-  row(bannedOk,"⛔ Account dhorkuu (ban)",
-    bannedOk?"Account hamaa dhorkuu dandeessa, video isaa ni dhokata."
-      :"SQL eegumsaa run godhi — ban amma hin jiru.");
+  var GRANT_SUB="Table jira — SQL kee run ta'eera ✓. Hayyama "+
+    "(grant) qofa hafeera: SQL haaraa copy godhiitii Supabase "+
+    "keessatti run godhi, sana booda ✅ ta'a.";
+  var NET_SUB="Server hin argamne — internet ilaaliitii "+
+    "deebi'ii Security Check godhi.";
+  function stateRow(state,title,okSub,missingSub){
+    row(state==="ok",title,
+      state==="ok"?okSub
+      :state==="protected"?GRANT_SUB
+      :state==="missing"?missingSub:NET_SUB);
+  }
+  stateRow(await probe("profiles","id,name,handle"),
+    "👥 Namoota (profiles) server",
+    "Server Baraka argameera, namoonni kuufamaniiru.",
+    "Server hin argamne ykn policy dubbisuu hin jiru.");
+  stateRow(await probe("reels","id,owner,title"),
+    "🎬 Video (reels) server",
+    "Video maxxanfaman server irratti kuufamaniiru.",
+    "Server hin argamne ykn policy dubbisuu hin jiru.");
+  var eventsState=ownerServer.eventsState==="ok"?"ok"
+    :await probe("app_events","device_id,event");
+  stateRow(eventsState,"📲 Galmee buufannaa/banamaa",
+    "App buufatan fi banan galmaa'u, ati qofa dubbista.",
+    "SQL app_events amma hin run taane.");
+  stateRow(await probe("reports","id,status"),
+    "🚩 Report (moderation)",
+    "Gabaasni namootaa server irratti siif dhufa.",
+    "SQL eegumsaa run godhi — amma report bilbila qofa irratti jira.");
+  stateRow(await probe("blocks","blocker_id,blocked_id"),
+    "🚫 Block server irratti",
+    "Block namootaa account isaanii waliin kuufama.",
+    "SQL eegumsaa run godhi — amma block bilbila qofa irratti jira.");
+  stateRow(await probe("security_events","event,created_at"),
+    "🛡 Galmee seensaa (account eeguu)",
+    "Seensi milkaa'e fi kufe galmaa'a, ati qofa argita.",
+    "SQL eegumsaa run godhi — seensi amma hin galmoofne.");
+  stateRow(await probe("profiles","id,banned"),
+    "⛔ Account dhorkuu (ban)",
+    "Account hamaa dhorkuu dandeessa, video isaa ni dhokata.",
+    "SQL eegumsaa run godhi — ban amma hin jiru.");
   secState.check={rows:rows,at:new Date()};
   secState.checking=false;
   secLoadOwnerData();
@@ -7929,7 +8023,17 @@ async function secSetBanned(userId,banned){
   if(typeof ownerLoadServer==="function")ownerLoadServer();
 }
 /* ---------- Fuula abbaa: kutaa eegumsaa ---------- */
-function secSetupNoteHtml(){
+function secSetupNoteHtml(state){
+  /* "protected": table jira, SQL run ta'eera — grant qofa hafe.
+     Table dubbifamuu eegalee ("ok") sanduuqni kun hin mul'atu. */
+  if(state==="protected")
+    return '<div class="pf-note" style="margin-top:12px"><b>🛡 Table '+
+      'jira — SQL kee run ta\'eera ✓.</b> Wanti hafe hayyama '+
+      '(grant) qofa dha. SQL haaraa kana copy godhiitii Supabase '+
+      'SQL Editor keessatti run godhi — sana booda report, block, '+
+      'galmee seensaa fi lakkoofsi buufannaa hundi ni mul\'ata.'+
+      '<button class="btn" type="button" data-sec-act="sql">'+
+      '📋 SQL Eegumsaa Copy Godhi</button></div>';
   return '<div class="pf-note" style="margin-top:12px"><b>🛡 SQL '+
     'eegumsaa yeroo tokko run godhi.</b> Sana booda report, block, '+
     'galmee seensaa fi account dhorkuun server irratti hojjeta. '+
@@ -7950,15 +8054,22 @@ function secCheckHtml(){
     }).join("")+'</div>';
 }
 function secReportsHtml(){
-  if(secState.reportsState==="missing")return secSetupNoteHtml();
+  if(secState.reportsState==="missing")
+    return secSetupNoteHtml("missing");
   if(secState.reportsState==="loading"||secState.reportsState==="idle")
     return '<p class="hint" style="margin:12px 0 0">⏳ Gabaasa fe\'aa jira…</p>';
+  /* Table jira garuu grant hafe yoo ta'e, sanduuqni grant qofa
+     agarsiisa; dubbifamuu eegalee ("ok") guutummaatti bada. */
+  var note=(secState.reportsState==="protected"||
+    secState.eventsState==="protected")
+    ?secSetupNoteHtml("protected"):"";
+  if(secState.reportsState!=="ok")return note;
   var list=(secState.reports||[]).filter(function(r){
     return r.status==="pending"});
   if(!list.length)
-    return '<p class="hint" style="margin:12px 0 0">✅ Gabaasni '+
+    return note+'<p class="hint" style="margin:12px 0 0">✅ Gabaasni '+
       'haaraan hin jiru. Namni video report yoo godhe asitti mul\'ata.</p>';
-  return '<h4 class="srv-h">🚩 Gabaasa haaraa ('+list.length+')</h4>'+
+  return note+'<h4 class="srv-h">🚩 Gabaasa haaraa ('+list.length+')</h4>'+
     list.slice(0,30).map(function(r){
       return '<div class="sec-row"><span style="font-size:1.25rem">🚩</span>'+
         '<span class="grow"><b>'+esc(r.reason||"Report")+'</b>'+
@@ -8007,9 +8118,9 @@ function secEventsHtml(){
 function secSectionHtml(){
   return '<section class="card join-card"><h3>🛡 Eegumsa Baraka</h3>'+
     '<p>Backup + Security Check, Moderation (report/block/ban) fi '+
-    'Account eeguu — sadeenituu bakka tokkootti. SQL eegumsaa '+
-    'yeroo tokko Supabase keessatti run godhi, sana booda hundi '+
-    'server irratti hojjeta.</p>'+
+    'Account eeguu — sadeenituu bakka tokkootti. Security Check '+
+    '⚠️ yoo agarsiise, SQL copy godhiitii Supabase keessatti run '+
+    'godhi — sana booda hundi server irratti hojjeta.</p>'+
     '<div class="sec-actions">'+
       '<button class="btn" type="button" data-sec-act="check">'+
         '🔍 Security Check Godhi</button>'+
@@ -8143,7 +8254,8 @@ $("ownerBody").addEventListener("click",async function(e){
     else openProfile("me");
     return;
   }
-  if(act==="refresh"){ownerLoadServer();toast(ot("refreshed"));return}
+  if(act==="refresh"){ownerLoadServer();secLoadOwnerData();
+    toast(ot("refreshed"));return}
   if(act==="pf-sql"){
     if(await copyText(PF_SQL))
       toast("✓ SQL copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
