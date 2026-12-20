@@ -2204,7 +2204,7 @@ body.nav-light .nav-badge{border-color:#fff}
   </section>
 
   <!-- ===== ABBAA BARAKA: fuula abbaa — call / LIVE / beeksisa / hordoffii ===== -->
-  <section class="view" id="viewOwner" aria-label="Website Koo — To'annoo Baraka">
+  <section class="view" id="viewOwner" aria-label="Baraka">
     <div id="ownerBody"></div>
   </section>
 
@@ -2778,8 +2778,6 @@ errCodeWrong:"That code is not correct. Check it and try again.",
 errCodeNew:"Too many wrong tries. A new code is shown above — enter that one.",
 loggedOut:"You have logged out of Baraka",
 navAds:"Ads",adStrip:"📣 Have a business? Advertise on Baraka — everyone will see you",
-ownerStrip:"🌐 My Website — Baraka Control",
-ownerStripSub:"Control your website, people, videos, LIVE, calls and ads in one place",
 adsTitle:"📣 Advertising — Earn Income",
 adsSub:"Businesses pay you to advertise on Baraka. Their ads appear in the Short Video feed and inside the app for everyone.",
 adsHowTitle:"💰 How does the income come?",
@@ -2851,8 +2849,6 @@ errCodeWrong:"هذا الرمز غير صحيح. تحقق منه وحاول مر
 errCodeNew:"محاولات خاطئة كثيرة. يظهر رمز جديد بالأعلى — أدخله.",
 loggedOut:"لقد سجّلت الخروج من Baraka",
 navAds:"إعلانات",adStrip:"📣 لديك عمل تجاري؟ أعلن على Baraka — سيراك الجميع",
-ownerStrip:"🌐 موقعي — تحكم Baraka",
-ownerStripSub:"تحكّم في موقعك والأشخاص والفيديوهات والبث والمكالمات والإعلانات في مكان واحد",
 adsTitle:"📣 الإعلانات — اكسب دخلاً",
 adsSub:"تدفع لك الشركات للإعلان على Baraka. تظهر إعلاناتها في خلاصة الفيديو القصير وداخل التطبيق للجميع.",
 adsHowTitle:"💰 كيف يأتي الدخل؟",
@@ -3065,9 +3061,8 @@ $("installWrap").addEventListener("click",function(e){
    Fuulli to'annoo fi Platform Hordoffii Mohamedawel qofaaf dha —
    namni app buufate isa hin argu, hin banus. Eenyummaan account
    seename (Supabase) irratti hundaa'a: handle isaa sirrii
-   (mohamedawelabrahim_49ca) yookiin account id isaa kan handle
-   suffix _49ca irraa dhufu + maqaa/handle isaa. Maqaa wal fakkaataa
-   galmeessuun qofti hin bana — account isaa sirrii barbaachisa.
+   (mohamedawelabrahim_49ca) qofa. Maqaa wal fakkaataa galmeessuun
+   hin bana — account isaa sirrii barbaachisa.
    Keessummaan fi account biraan: button Profile/Settings keessatti
    hin mul'atu, banuuf yaaluunis ergaa ifaan dhorkama. */
 var BARAKA_OWNER_HANDLE="mohamedawelabrahim_49ca";
@@ -3076,34 +3071,35 @@ function isBarakaOwner(){
   if(!user||!user.id)return false;
   var handle=String((typeof sbHandle!=="undefined"&&sbHandle)||"")
     .replace(/^@/,"").trim().toLowerCase();
-  if(handle===BARAKA_OWNER_HANDLE)return true;
-  var name=String((typeof myDisplayName!=="undefined"&&myDisplayName)||"")
-    .trim().toLowerCase().replace(/\s+/g," ");
-  var idPrefix=String(user.id).replace(/-/g,"").slice(0,4).toLowerCase();
-  return idPrefix==="49ca"&&
-    (name==="mohamedawel abraham"||name==="mohamedawel abrahim"||
-     handle.indexOf("mohamedawelabra")===0);
-}
-function ownerOnlyToast(){
-  toast("🔒 Fuulli kun abbaa Baraka qofaaf dha.");
+  return handle===BARAKA_OWNER_HANDLE;
 }
 function syncOwnerAccess(){
-  /* Account jijjiiramee ykn ba'amee fuulli abbaa banamee yoo jiraate,
-     cufiitii waan keessa jiru haqi — nama biraatti hin mul'atin. */
+  /* Owner hin taaneef mallattoo Website Koo hunda haqi: fuula
+     abbaa cufi, keessa isaa qulqulleessi, button Profile fi row
+     Settings duraan render ta'anii hafan balleessi, aria-label
+     waliigalaa deebisi. Ergaan kamiyyuu hin mul'atu — namni
+     Baraka buufate fuulli sun jiraachuus hin argu. */
   if(isBarakaOwner())return;
   var v=$("viewOwner");
+  if(v)v.setAttribute("aria-label","Baraka");
+  var body=$("ownerBody");if(body)body.innerHTML="";
+  document.querySelectorAll("[data-p-owner],[data-set='owner']")
+    .forEach(function(el){el.remove()});
+  var sheet=$("ttWrap");
+  if(sheet&&sheet.classList.contains("on")){
+    sheet.classList.remove("on");$("ttBody").innerHTML="";
+    $("ttTitle").textContent="Baraka";
+  }
   if(v&&v.classList.contains("on")){
-    $("ownerBody").innerHTML="";
     showView("shorts");selectNav("home");
-    ownerOnlyToast();
   }
 }
 
 /* ---------- views + bottom nav: Home / Friends / Reels (+) / Inbox / Profile ---------- */
 function showView(name){
   if(name==="owner"&&!isBarakaOwner()){
-    $("ownerBody").innerHTML="";
-    name="shorts";ownerOnlyToast();
+    syncOwnerAccess();
+    name="shorts";
   }
   $("viewShorts").classList.toggle("on",name==="shorts");
   $("viewFriends").classList.toggle("on",name==="friends");
@@ -8141,13 +8137,11 @@ function secSectionHtml(){
 }
 function renderOwner(){
   if(!isBarakaOwner()){
-    $("ownerBody").innerHTML=
-    '<div class="calls-body"><section class="card join-card">'+
-      '<h3>🔒 Fuulli kun abbaa Baraka qofaaf dha.</h3>'+
-      '<button class="btn big" type="button" data-owner-act="back">← Deebi\'i</button>'+
-    '</section></div>';
+    /* Callisaan cufi — barreeffamni kamiyyuu hin mul'atu */
+    syncOwnerAccess();
     return;
   }
+  $("viewOwner").setAttribute("aria-label",ot("title"));
   var callPeople=inRoom?Object.keys(liveParticipants).length:0;
   var liveViewers=liveApi?Object.keys(liveParticipants).length:0;
   var calcTxt=$("calcResultVal").textContent.trim();
@@ -8210,8 +8204,7 @@ function renderOwner(){
 }
 function openOwner(from){
   if(!isBarakaOwner()){
-    $("ownerBody").innerHTML="";
-    ownerOnlyToast();
+    syncOwnerAccess();
     return;
   }
   ownerReturn=from||"profile";
@@ -10927,7 +10920,9 @@ $("loginTabPhone").addEventListener("click",function(){setLoginTab("phone")});
 $("loginSwitch").addEventListener("click",function(){
   setLoginMode(sbMode==="signup"?"signin":"signup")});
 $("loginGuest").addEventListener("click",function(){
-  sbGuest=true;hideLogin();showView("shorts");selectNav("home");
+  sbGuest=true;sbUser=null;sbHandle="";sbEnteringId="";
+  if(typeof syncOwnerAccess==="function")syncOwnerAccess();
+  hideLogin();showView("shorts");selectNav("home");
   if(typeof sbLoadReels==="function")sbLoadReels();
   toast("👤 Keessummaadhaan seenteetta — internet yoo deebi'e Settings keessatti seenuu dandeessa");
 });
@@ -10992,6 +10987,7 @@ async function sbLoadProfile(user){
       /* Account dhorkame seenuu hin danda'u */
       try{await sb.auth.signOut()}catch(e){}
       sbUser=null;sbHandle="";sbEnteringId="";
+      if(typeof syncOwnerAccess==="function")syncOwnerAccess();
       showLogin("⛔ Account kun abbaa Barakaatiin dhorkameera. "+
         "Dogoggora yoo ta'e abbaa Baraka qunnami.");
       return false;
@@ -11191,6 +11187,11 @@ async function sbEnter(user,announce){
   if(sbEnteringId===user.id&&sbUser&&sbUser.id===user.id){
     hideLogin();sbLoadReels();return}
   sbEnteringId=user.id;sbUser=user;sbGuest=false;
+  /* Handle account durii haqi: profile haaraan hanga dhufutti
+     Website Koo nama haaraatti hin mul'atin; kan Mohamedawel
+     profile isaa dhufnaan deebi'ee mul'ata. */
+  sbHandle="";
+  if(typeof syncOwnerAccess==="function")syncOwnerAccess();
   var profileOk=await sbLoadProfile(user);
   if(profileOk===false)return;
   if(typeof secLoadBlocks==="function")secLoadBlocks();
