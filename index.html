@@ -429,10 +429,13 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
 .reels-empty small{color:#9fc4b2;font-weight:700;line-height:1.5;max-width:370px}
 /* kaameraa self — fuula waraabuu akka TikTok */
 .reels-cam{position:absolute;inset:0;z-index:7;background:#000}
-.reels-frame .reels-cam video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-/* Preview dhaabbataa (9:16) — waraabamuun isa kana, zoom hin qabu */
+.reels-frame .reels-cam video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+/* Preview dhaabbataa (9:16) — waraabamuun isa kana. contain:
+   cover dhaan guutuun suuraa namaa muree zoom godha ture;
+   amma 9:16 guutuun muramuu malee normal mul'ata, akkuma
+   waraabamutti. */
 .reels-frame .reels-cam canvas{position:absolute;inset:0;z-index:1;display:block;
-  width:100%;height:100%;object-fit:cover;background:#000}
+  width:100%;height:100%;object-fit:contain;background:#000}
 .reels-frame .reels-cam video.mirror,.reels-frame .reels-cam canvas.mirror{transform:scaleX(-1)}
 .reels-cam-top{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;
   justify-content:space-between;gap:10px;padding:14px 14px 30px;
@@ -785,14 +788,18 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-loadveil{position:absolute;inset:0;z-index:6;display:none;
   background:#0d1620;border-radius:9px}
 .live-gridwrap.loading .live-loadveil{display:block}
-/* Video Host kallattiin bakka Host: camera mataa isaa asitti guutee
+/* Video Host kallattiin bakka Host: camera mataa isaa asitti
    mul'ata, iframe server jala jira (guest video achiin dhufa).
    Server tile xiqqaa keessatti video ofii dhoksuu danda'a ture —
    kanaaf Host yeroo kophaa jiru fuulli isaa asitti direct mul'ata.
-   Guest yoo seene (data-n>=2) kun dhokatee tile server mul'ata. */
+   Guest yoo seene (data-n>=2) kun dhokatee tile server mul'ata.
+   object-fit:contain — cover dhaan tile guutuun suuraa namaa
+   cinaa/gubbaa-jala muree zoom guddaa godha ture; contain
+   suuraa kaameraa guutuu muramuu malee normal agarsiisa. */
 .live-selfvideo{position:absolute;z-index:7;left:0;top:0;
   width:calc(50% - 2.5px);height:calc((100% - 10px)*.4937);
-  object-fit:cover;border-radius:9px;background:#000;display:none;
+  object-fit:contain;object-position:center;border-radius:9px;
+  background:#1d1d1f;display:none;
   transform:scaleX(-1);pointer-events:none}
 .live-selfvideo.on{display:block}
 .live-gridwrap:not([data-n="0"]):not([data-n="1"]) .live-selfvideo{
@@ -5075,8 +5082,15 @@ function startLiveSelfPreview(token,attempt){
   if(liveSelfStarting&&Date.now()-liveSelfStartAt<7000)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
   liveSelfStarting=true;liveSelfStartAt=Date.now();
-  var attempts=[{video:{facingMode:{ideal:"user"}},audio:false},
-                {video:true,audio:false}];
+  /* Kaameraa bal'ina uumamaa (1280x720) gaafadhu: dhaabbataa
+     dirqisiisuun bilbila tokko tokko irratti suuraa namaa zoom
+     godha (akka kaameraa Reels). Suuraan guutuun tile keessatti
+     muramuu malee (object-fit:contain) normal mul'ata. */
+  var attempts=[
+    {video:{facingMode:{ideal:"user"},width:{ideal:1280},
+      height:{ideal:720}},audio:false},
+    {video:{facingMode:{ideal:"user"}},audio:false},
+    {video:true,audio:false}];
   var tryNext=function(i){
     if(i>=attempts.length){
       liveSelfStarting=false;
@@ -5092,6 +5106,18 @@ function startLiveSelfPreview(token,attempt){
         stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
         return}
       liveSelfStream=stream;
+      /* Zoom kaameraa gara isa xiqqaatti deebisi — namni zoom
+         malee, normal akka mul'atu (akka kaameraa Reels) */
+      try{
+        var vtrack=stream.getVideoTracks()[0];
+        var vcaps=vtrack&&vtrack.getCapabilities?
+          vtrack.getCapabilities():null;
+        if(vcaps&&vcaps.zoom&&typeof vcaps.zoom.min==="number"){
+          var zp=vtrack.applyConstraints(
+            {advanced:[{zoom:vcaps.zoom.min}]});
+          if(zp&&zp.catch)zp.catch(function(){});
+        }
+      }catch(eZoom){}
       stream.getVideoTracks().forEach(function(t){
         t.onended=function(){
           if(liveSelfStream!==stream)return;
@@ -5293,6 +5319,8 @@ function joinLive(code,name,mode){
       DISABLE_FOCUS_INDICATOR:true,
       DISABLE_DOMINANT_SPEAKER_INDICATOR:true,
       TILE_VIEW_MAX_COLUMNS:4,
+      /* Video guutuun akka fit ta'u — muramee zoom akka hin taane */
+      VIDEO_LAYOUT_FIT:"both",
       DEFAULT_BACKGROUND:"#1d1d1f"
     }
   });
@@ -6534,6 +6562,8 @@ function joinRoomEmbedded(room,name,video){
       APP_NAME:"Baraka",PROVIDER_NAME:"Baraka",HIDE_DEEP_LINKING_LOGO:true,
       SHOW_PROMOTIONAL_CLOSE_PAGE:false,HIDE_INVITE_MORE_HEADER:true,
       DISABLE_JOIN_LEAVE_NOTIFICATIONS:true,
+      /* Video guutuun akka fit ta'u — muramee zoom akka hin taane */
+      VIDEO_LAYOUT_FIT:"both",
       DEFAULT_BACKGROUND:"#073d5e"
     }
   });
