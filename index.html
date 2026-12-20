@@ -1973,11 +1973,45 @@ body.nav-light .nav-badge{border-color:#fff}
   height:42px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
 .attach-btn svg{width:23px;height:23px}
 .attach-btn:active{background:#f0f2f5}
+.thread-composer{position:relative}
 .thread-mic{border:0;background:#0b6b4f;color:#fff;width:46px;height:46px;
   border-radius:50%;display:grid;place-items:center;flex:none;padding:0;
-  box-shadow:0 1px 3px rgba(11,20,26,.25)}
-.thread-mic svg{width:23px;height:23px}
+  box-shadow:0 1px 3px rgba(11,20,26,.25);position:relative;z-index:6;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;
+  transition:transform .18s ease,background .15s ease}
+.thread-mic svg{width:23px;height:23px;pointer-events:none}
 .thread-mic:active{transform:scale(.93)}
+/* Sagalee akka WhatsApp: mic qabi = waraabi, ol harkisi = lock
+   (harka malee itti fufa), bitaatti harkisi = dhiisi,
+   gadhiisi = ergi. */
+.thread-mic.holding{transition:background .15s ease;
+  box-shadow:0 6px 18px rgba(11,20,26,.35)}
+.thread-mic.cancel-armed{background:#e41e3f}
+.voice-hold-strip{flex:1;min-width:0;display:flex;align-items:center;
+  gap:8px;padding:11px 6px 11px 12px}
+.vh-hint{color:#667781;font-weight:650;font-size:.9rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.vh-hint.armed{color:#e41e3f;font-weight:800}
+.voice-lock-hint{position:absolute;right:8px;bottom:calc(100% + 8px);
+  width:46px;background:#fff;border-radius:999px;z-index:5;
+  box-shadow:0 3px 12px rgba(11,20,26,.25);color:#54656f;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:9px 0 7px;pointer-events:none}
+.voice-lock-hint svg{width:20px;height:20px}
+.voice-lock-hint .vl-chev{width:17px;height:17px;transform:rotate(180deg);
+  animation:vlBob 1s ease-in-out infinite}
+.voice-lock-hint.near{background:#e7f6ee;color:#0b6b4f}
+@keyframes vlBob{50%{transform:rotate(180deg) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){
+  .voice-lock-hint .vl-chev{animation:none}
+  .thread-mic{transition:none}}
+.attach-btn[hidden],#threadInput[hidden],.voice-hold-strip[hidden],
+.voice-lock-hint[hidden]{display:none!important}
+.app.app-dark .voice-lock-hint{background:#1f2c34;color:#aebac1}
+.app.app-dark .voice-lock-hint.near{background:#17352a;color:#3ddc97}
+.app.app-dark .vh-hint{color:#aebac1}
+.app.app-dark .vh-hint.armed{color:#ff7a8a}
 .thread-send{box-shadow:0 1px 3px rgba(11,20,26,.25)}
 .attach-sheet,.loc-confirm{flex:none;margin:0 10px 6px;background:#fff;
   border-radius:18px;box-shadow:0 4px 18px rgba(11,20,26,.18);padding:10px;
@@ -2186,10 +2220,13 @@ body.nav-light .nav-badge{border-color:#fff}
           <svg class="ic"><use href="#i-trash"/></svg></button>
         <span class="rec-dot" aria-hidden="true"></span>
         <span class="vb-time" id="voiceRecTime">0:00</span>
-        <span class="vb-grow">Sagalee waraabaa jira…</span>
+        <span class="vb-grow">🔒 Lock ta'eera</span>
         <button class="vb-btn vb-stop" id="voiceRecStop" type="button"
-                aria-label="Dhaabiitii erguu dura ilaali">
+                aria-label="Dhaabiitii dhaggeeffadhu">
           <svg class="ic"><use href="#i-pause"/></svg></button>
+        <button class="vb-btn vb-send" id="voiceRecSend" type="button"
+                aria-label="Sagalee ergi">
+          <svg class="ic"><use href="#i-send"/></svg></button>
       </div>
       <div class="voice-bar" id="voicePreviewBar" hidden>
         <button class="vb-btn vb-del" id="voicePreviewDel" type="button"
@@ -2209,12 +2246,21 @@ body.nav-light .nav-badge{border-color:#fff}
         <div class="composer-pill">
           <input id="threadInput" placeholder="Ergaa…" autocomplete="off"
                  maxlength="1000" aria-label="Ergaa barreessi">
+          <div class="voice-hold-strip" id="voiceHoldStrip" hidden>
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="vb-time" id="voiceHoldTime">0:00</span>
+            <span class="vh-hint" id="voiceHoldHint">‹‹‹ Dhiisuuf bitaatti harkisi</span>
+          </div>
           <button class="attach-btn" id="threadAttach" type="button"
                   aria-label="Location dabalii ergi">
             <svg class="ic"><use href="#i-clip"/></svg></button>
         </div>
+        <div class="voice-lock-hint" id="voiceLockHint" hidden aria-hidden="true">
+          <svg class="ic"><use href="#i-lock"/></svg>
+          <svg class="ic vl-chev"><use href="#i-min"/></svg>
+        </div>
         <button class="thread-mic" id="threadMic" type="button"
-                aria-label="Sagalee waraabi">
+                aria-label="Sagalee waraabi — qabiitii dubbadhu, lock gochuuf ol harkisi, dhiisuuf bitaatti harkisi, erguuf gadhiisi">
           <svg class="ic"><use href="#i-mic"/></svg></button>
         <button class="thread-send" id="threadSend" type="submit"
                 aria-label="Ergi" hidden>
@@ -6180,7 +6226,7 @@ function renderThread(scrollBottom){
 
   var html='<div class="thread-intro">'+contactAvaHtml(c,"ti-ava")+
     '<b>'+esc(name)+'</b><span>'+esc(on?"Amma online jira":contactHandle(c))+'</span>'+
-    '<span class="ti-hint">💬 Ergaa barreessi · 🎙 Sagalee ergi · 📍 Location ergi</span>'+
+    '<span class="ti-hint">💬 Ergaa barreessi · 🎙 Mic qabiitii dubbadhu, ol harkisi lock · 📍 Location ergi</span>'+
     '<div class="ti-btns">'+
       '<button class="ti-audio" type="button" data-thread-call="audio">'+
         '<svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
@@ -6383,7 +6429,10 @@ $("threadForm").addEventListener("submit",async function(e){
 
 /* ---------- Chat akka WhatsApp: sagalee + location ----------
    Maqaan kutaa kanaa "Chat" dha. Barreeffamni durii ni jiraata;
-   🎙 mic tuqnaan sagalee waraabamee, erguu dura dhaggeeffatamee,
+   🎙 mic qabiitii dubbachuun sagalee waraabama (ol harkisnaan
+   lock ta'ee harka malee itti fufa, bitaatti harkisnaan ni
+   dhiifama, gadhiisnaan ni ergama; lock keessatti dhaabnaan
+   erguu dura ni dhaggeeffatama),
    server (Supabase Storage bucket iccitii "voice-messages")
    irratti kuufamee nama lamaan qofaaf mul'ata (RLS: folder
    jalqabaa = ergaa, lammaffaa = simataa). 📍 location ati yoo
@@ -6453,7 +6502,10 @@ var MSG_SQL=[
 var msgSetupNeeded=false,msgReadUnavailable=false;
 var voicePlayer={id:"",audio:null,urlCache:{}};
 var voiceRec={stream:null,rec:null,chunks:[],startedAt:0,timer:null,
-  blob:null,url:"",dur:0,mime:"",keep:false,sending:false};
+  blob:null,url:"",dur:0,mime:"",keep:false,sending:false,
+  locked:false,autoSend:false,starting:false};
+var voiceGesture={active:false,pointerId:null,startX:0,startY:0,
+  dx:0,dy:0,cancelArmed:false,pendingRelease:false};
 var locPending=null,locBusy=false,locSending=false;
 function msgKind(m){
   var k=m&&m.kind;
@@ -6628,18 +6680,37 @@ async function toggleVoice(m){
 }
 /* ---------- composer: mic / send / attach ---------- */
 function syncComposerBtns(){
+  if(voiceGesture.active)return;
   var has=$("threadInput").value.trim().length>0;
   $("threadSend").hidden=!has;
   $("threadMic").hidden=has;
 }
+function resetMicGestureUI(){
+  var mic=$("threadMic");
+  mic.style.transform="";
+  mic.classList.remove("holding","cancel-armed");
+  var hint=$("voiceHoldHint");
+  hint.textContent="‹‹‹ Dhiisuuf bitaatti harkisi";
+  hint.classList.remove("armed");
+  $("voiceLockHint").classList.remove("near");
+}
+/* mode: compose | hold (quba qabatee waraabaa jira) |
+   rec (lock ta'ee harka malee waraabaa jira) | preview */
 function showComposerMode(mode){
-  $("threadForm").hidden=mode!=="compose";
+  $("threadForm").hidden=mode==="rec"||mode==="preview";
   $("voiceRecBar").hidden=mode!=="rec";
   $("voicePreviewBar").hidden=mode!=="preview";
+  var hold=mode==="hold";
+  $("voiceHoldStrip").hidden=!hold;
+  $("voiceLockHint").hidden=!hold;
+  $("threadInput").hidden=hold;
+  $("threadAttach").hidden=hold;
+  if(hold){$("threadMic").hidden=false;$("threadSend").hidden=true}
   if(mode!=="compose"){
     $("attachSheet").hidden=true;
     $("locConfirm").hidden=true;
   }
+  if(mode==="compose")resetMicGestureUI();
 }
 /* ---------- sagalee waraabuu ---------- */
 function voiceBaseMime(mime){
@@ -6678,12 +6749,16 @@ function clearVoicePreview(){
   if(voiceRec.url)URL.revokeObjectURL(voiceRec.url);
   voiceRec.blob=null;voiceRec.url="";voiceRec.dur=0;
   voiceRec.chunks=[];voiceRec.sending=false;
+  voiceRec.locked=false;voiceRec.autoSend=false;
   $("voicePreviewSend").disabled=false;
   showComposerMode("compose");
   syncComposerBtns();
 }
 function cancelVoiceRec(){
   clearInterval(voiceRec.timer);voiceRec.timer=null;
+  voiceGesture.active=false;voiceGesture.pendingRelease=false;
+  voiceGesture.cancelArmed=false;
+  voiceRec.locked=false;voiceRec.autoSend=false;
   if(voiceRec.rec&&voiceRec.rec.state!=="inactive"){
     voiceRec.keep=false;
     try{voiceRec.rec.stop()}catch(e){}
@@ -6692,25 +6767,48 @@ function cancelVoiceRec(){
   if(voiceRec.blob)clearVoicePreview();
   else{showComposerMode("compose");syncComposerBtns()}
 }
+function abortVoiceStart(msg){
+  voiceRec.starting=false;voiceRec.locked=false;voiceRec.autoSend=false;
+  voiceGesture.active=false;voiceGesture.pendingRelease=false;
+  voiceGesture.cancelArmed=false;
+  stopVoiceStream();
+  showComposerMode("compose");syncComposerBtns();
+  if(msg)toast(msg);
+}
 async function startVoiceRec(){
-  if(!threadContact)return;
-  if(!myCallId()){showLogin();return}
+  if(voiceRec.starting)return;
+  if(voiceRec.rec&&voiceRec.rec.state!=="inactive")return;
+  if(!threadContact){abortVoiceStart();return}
+  if(!myCallId()){abortVoiceStart();showLogin();return}
   if(!navigator.mediaDevices||
      !navigator.mediaDevices.getUserMedia||
      typeof MediaRecorder==="undefined"){
-    toast("⚠️ Bilbilli kun sagalee waraabuu hin dandeessisu — "+
+    abortVoiceStart("⚠️ Bilbilli kun sagalee waraabuu hin dandeessisu — "+
       "browser haaraa fayyadami");
     return;
   }
   stopVoice();
+  voiceRec.starting=true;
   try{
     voiceRec.stream=await navigator.mediaDevices
       .getUserMedia({audio:true});
   }catch(e){
-    toast("🎙 Hayyamni mic hin kennamne — browser keessatti "+
+    abortVoiceStart("🎙 Hayyamni mic hin kennamne — browser keessatti "+
       "mic baniitii deebi'ii yaali");
     return;
   }
+  voiceRec.starting=false;
+  /* Qubni mic banamuu dura gadhiifame ykn thread cufame:
+     waraabuu hin jalqabnu, akka qabatanii dubbatan himna. */
+  if(!voiceGesture.active&&!voiceRec.locked){
+    var hint=voiceGesture.pendingRelease;
+    voiceGesture.pendingRelease=false;
+    stopVoiceStream();
+    showComposerMode("compose");syncComposerBtns();
+    if(hint)toast("🎙 Mic qabiitii dubbadhu — lock gochuuf ol harkisi");
+    return;
+  }
+  voiceGesture.pendingRelease=false;
   voiceRec.chunks=[];voiceRec.blob=null;voiceRec.keep=false;
   var mime=pickVoiceMime();
   try{
@@ -6718,8 +6816,7 @@ async function startVoiceRec(){
       ?new MediaRecorder(voiceRec.stream,{mimeType:mime})
       :new MediaRecorder(voiceRec.stream);
   }catch(e){
-    stopVoiceStream();
-    toast("⚠️ Sagalee waraabuu jalqabuu hin dandeenye");
+    abortVoiceStart("⚠️ Sagalee waraabuu jalqabuu hin dandeenye");
     return;
   }
   voiceRec.mime=voiceRec.rec.mimeType||mime||"audio/webm";
@@ -6728,13 +6825,15 @@ async function startVoiceRec(){
   voiceRec.rec.onstop=onVoiceRecStop;
   voiceRec.startedAt=Date.now();
   $("voiceRecTime").textContent="0:00";
-  showComposerMode("rec");
+  $("voiceHoldTime").textContent="0:00";
+  showComposerMode(voiceRec.locked?"rec":"hold");
   voiceRec.rec.start(250);
   clearInterval(voiceRec.timer);
   voiceRec.timer=setInterval(function(){
     var sec=(Date.now()-voiceRec.startedAt)/1000;
     $("voiceRecTime").textContent=fmtVoiceDur(sec);
-    if(sec>=300)stopVoiceRec(true);
+    $("voiceHoldTime").textContent=fmtVoiceDur(sec);
+    if(sec>=300){voiceRec.autoSend=true;stopVoiceRec(true)}
   },250);
 }
 function stopVoiceRec(keep){
@@ -6746,6 +6845,9 @@ function onVoiceRecStop(){
   clearInterval(voiceRec.timer);voiceRec.timer=null;
   stopVoiceStream();
   var dur=(Date.now()-voiceRec.startedAt)/1000;
+  var auto=voiceRec.autoSend;
+  voiceRec.autoSend=false;voiceRec.locked=false;
+  voiceGesture.active=false;voiceGesture.cancelArmed=false;
   if(!voiceRec.keep){
     voiceRec.chunks=[];
     showComposerMode("compose");syncComposerBtns();
@@ -6754,7 +6856,8 @@ function onVoiceRecStop(){
   if(dur<0.6||!voiceRec.chunks.length){
     voiceRec.chunks=[];
     showComposerMode("compose");syncComposerBtns();
-    toast("🎙 Sagaleen baay'ee gabaabaa dha — mic tuqiitii dubbadhu");
+    toast("🎙 Baay'ee gabaabaa dha — mic qabiitii dubbadhu, "+
+      "lock gochuuf ol harkisi");
     return;
   }
   voiceRec.dur=dur;
@@ -6767,6 +6870,9 @@ function onVoiceRecStop(){
   $("voicePreviewPlay").innerHTML=
     '<svg class="ic"><use href="#i-play"/></svg>';
   showComposerMode("preview");
+  /* Gadhiisnaan ykn lock keessatti Ergi tuqnaan ofumaan ergama;
+     yoo kufe preview irratti hafee deebi'ii erguun ni danda'ama. */
+  if(auto)sendVoice();
 }
 async function sendVoice(){
   if(!voiceRec.blob||!threadContact||voiceRec.sending)return;
@@ -6860,11 +6966,118 @@ async function sendLocation(){
   locSending=false;
   $("locSend").disabled=false;
 }
-$("threadMic").addEventListener("click",startVoiceRec);
+/* ---------- mic qabi / ol harkisi lock / bitaatti harkisi dhiisi /
+   gadhiisi ergi (akka WhatsApp) ---------- */
+function voiceVibrate(ms){
+  try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}
+}
+function lockVoiceRec(){
+  voiceRec.locked=true;
+  voiceGesture.active=false;voiceGesture.cancelArmed=false;
+  voiceVibrate(30);
+  resetMicGestureUI();
+  showComposerMode("rec");
+}
+function voiceMicDown(e){
+  if(voiceGesture.active)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  if($("threadInput").value.trim())return;
+  e.preventDefault();
+  voiceGesture.active=true;voiceGesture.pointerId=e.pointerId;
+  voiceGesture.startX=e.clientX;voiceGesture.startY=e.clientY;
+  voiceGesture.dx=0;voiceGesture.dy=0;voiceGesture.cancelArmed=false;
+  voiceGesture.pendingRelease=false;
+  voiceRec.locked=false;voiceRec.autoSend=false;
+  $("voiceHoldTime").textContent="0:00";
+  showComposerMode("hold");
+  var mic=$("threadMic");
+  mic.classList.add("holding");
+  mic.style.transform="scale(1.55)";
+  try{mic.setPointerCapture(e.pointerId)}catch(err){}
+  startVoiceRec();
+}
+function voiceMicMove(e){
+  if(!voiceGesture.active||e.pointerId!==voiceGesture.pointerId)return;
+  e.preventDefault();
+  var dx=e.clientX-voiceGesture.startX;
+  var dy=e.clientY-voiceGesture.startY;
+  voiceGesture.dx=dx;voiceGesture.dy=dy;
+  if(dy<=-64&&Math.abs(dy)>=Math.abs(dx)*0.7){lockVoiceRec();return}
+  var armed=dx<=-80;
+  if(armed&&!voiceGesture.cancelArmed)voiceVibrate(20);
+  voiceGesture.cancelArmed=armed;
+  var mic=$("threadMic");
+  var tx=Math.max(-92,Math.min(0,dx));
+  var ty=Math.max(-92,Math.min(0,dy));
+  mic.style.transform="translate("+tx+"px,"+ty+"px) scale(1.55)";
+  mic.classList.toggle("cancel-armed",armed);
+  var hint=$("voiceHoldHint");
+  hint.textContent=armed?"✕ Dhiisuuf gadhiisi"
+    :"‹‹‹ Dhiisuuf bitaatti harkisi";
+  hint.classList.toggle("armed",armed);
+  $("voiceLockHint").classList.toggle("near",dy<=-28);
+}
+function voiceMicUp(e){
+  if(!voiceGesture.active||e.pointerId!==voiceGesture.pointerId)return;
+  e.preventDefault();
+  var armed=voiceGesture.cancelArmed;
+  voiceGesture.active=false;voiceGesture.cancelArmed=false;
+  if(voiceRec.blob){resetMicGestureUI();return}
+  var recording=voiceRec.rec&&voiceRec.rec.state!=="inactive";
+  if(armed){
+    voiceRec.autoSend=false;
+    resetMicGestureUI();
+    showComposerMode("compose");syncComposerBtns();
+    if(recording)stopVoiceRec(false);
+    toast("🎙 Sagaleen dhiifameera");
+    return;
+  }
+  if(recording){
+    /* Gadhiisnaan ofumaan ergama, akka WhatsApp. */
+    voiceRec.autoSend=true;
+    var mic=$("threadMic");
+    mic.style.transform="";
+    mic.classList.remove("holding","cancel-armed");
+    $("voiceLockHint").hidden=true;
+    $("voiceHoldHint").textContent="Ergamaa jira…";
+    stopVoiceRec(true);
+  }else{
+    /* Mic amma banamaa jira (hayyama eegaa) — gadhiifameera,
+       startVoiceRec yeroo deebi'u waraabuu hin jalqabu. */
+    voiceGesture.pendingRelease=true;
+    resetMicGestureUI();
+    showComposerMode("compose");syncComposerBtns();
+  }
+}
+function voiceMicCancel(e){
+  if(!voiceGesture.active||e.pointerId!==voiceGesture.pointerId)return;
+  voiceGesture.active=false;voiceGesture.cancelArmed=false;
+  voiceRec.autoSend=false;
+  resetMicGestureUI();
+  showComposerMode("compose");syncComposerBtns();
+  if(voiceRec.rec&&voiceRec.rec.state!=="inactive")stopVoiceRec(false);
+}
+$("threadMic").addEventListener("pointerdown",voiceMicDown);
+$("threadMic").addEventListener("pointermove",voiceMicMove);
+$("threadMic").addEventListener("pointerup",voiceMicUp);
+$("threadMic").addEventListener("pointercancel",voiceMicCancel);
+$("threadMic").addEventListener("contextmenu",function(e){
+  e.preventDefault()});
+/* Keyboard (Enter/Space) qofaan: lock ta'ee harka malee waraaba.
+   Tuqaa qubaa/mouse pointer gesture tu to'ata. */
+$("threadMic").addEventListener("click",function(e){
+  if(e.detail!==0)return;
+  voiceRec.locked=true;voiceRec.autoSend=false;
+  startVoiceRec();
+});
+$("voiceRecSend").addEventListener("click",function(){
+  voiceRec.autoSend=true;stopVoiceRec(true)});
 $("voiceRecStop").addEventListener("click",function(){
-  stopVoiceRec(true)});
+  voiceRec.autoSend=false;stopVoiceRec(true)});
 $("voiceRecCancel").addEventListener("click",function(){
-  stopVoiceRec(false)});
+  voiceRec.autoSend=false;voiceRec.locked=false;
+  stopVoiceRec(false);
+  toast("🎙 Sagaleen dhiifameera")});
 $("voicePreviewDel").addEventListener("click",clearVoicePreview);
 $("voicePreviewSend").addEventListener("click",sendVoice);
 $("voicePreviewPlay").addEventListener("click",function(){
