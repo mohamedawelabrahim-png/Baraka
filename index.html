@@ -1192,6 +1192,23 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
 .pf-day span{font-size:.72rem;font-weight:800;color:var(--muted)}
 .pf-rank{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
   background:#f2b04a;color:#2b1a00;font-weight:900;font-size:.9rem}
+/* ===== Eegumsa Baraka: backup / moderation / account ===== */
+.sec-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sec-actions .btn{min-height:52px}
+.sec-actions .btn.wide{grid-column:1/-1}
+.sec-row{display:flex;align-items:center;gap:10px;padding:11px 0;
+  border-bottom:1px solid var(--line)}
+.sec-row:last-child{border-bottom:0}
+.sec-row .grow{flex:1;min-width:0}
+.sec-row b{display:block;line-height:1.35;overflow-wrap:anywhere}
+.sec-row span.sub{display:block;color:var(--muted);font-weight:700;
+  font-size:.87rem;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.sec-row .btn{flex:none;min-height:44px;padding:8px 13px}
+.sec-ok{color:#0d7a5c;font-weight:900}
+.sec-warn{color:#b45309;font-weight:900}
+.sec-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sec-btns .btn{min-height:44px;padding:8px 13px}
+@media(max-width:420px){.sec-actions{grid-template-columns:1fr}}
 @media(max-width:420px){.web-actions{grid-template-columns:1fr}}
 @media(max-width:380px){
   .owner-stats{grid-template-columns:repeat(2,1fr)}
@@ -3397,6 +3414,7 @@ function makeCard(opts){
   card.className="short-card playing";
   card.dataset.id=cardSeq;card.dataset.title=opts.title;
   card.dataset.owner=opts.owner||"baraka";
+  if(opts.ownerId)card.dataset.ownerId=opts.ownerId;
   card.dataset.caption=opts.caption||"";card.dataset.tags=opts.tags||"#Baraka";
   card.dataset.sound=opts.sound||"none";card.dataset.privacy=opts.privacy||"public";
   card.dataset.playlist=opts.playlist||"";
@@ -3585,7 +3603,7 @@ if("IntersectionObserver" in window){
 }
 function addCard(card,top){
   var feed=$("feed");
-  if(typeof isBlockedOwner==="function"&&isBlockedOwner(card.dataset.owner))
+  if(typeof isBlockedCard==="function"&&isBlockedCard(card))
     card.style.display="none";
   if(top&&feed.firstChild)feed.insertBefore(card,feed.firstChild);
   else feed.appendChild(card);
@@ -3725,7 +3743,7 @@ $("searchInput").addEventListener("input",function(){
   var q=this.value.trim().toLowerCase(),found=0;
   document.querySelectorAll(".short-card").forEach(function(c){
     var hit=(!q||c.dataset.title.toLowerCase().indexOf(q)>=0)&&
-      !(typeof isBlockedOwner==="function"&&isBlockedOwner(c.dataset.owner));
+      !(typeof isBlockedCard==="function"&&isBlockedCard(c));
     c.style.display=hit?"":"none";if(hit)found++;
   });
   if(q&&!found)toast("Video “"+this.value.trim()+"” hin argamne");
@@ -3758,9 +3776,20 @@ function renderComments(){
 $("commentClose").addEventListener("click",function(){$("commentWrap").classList.remove("on")});
 $("commentWrap").addEventListener("click",function(e){
   if(e.target===this)this.classList.remove("on")});
+var lastCommentAt=0,lastCommentText="";
 $("commentForm").addEventListener("submit",function(e){
   e.preventDefault();
   var v=$("commentInput").value.trim();if(!v||!currentCommentCard)return;
+  /* Spam dhaabi: yaada wal fakkaataa irra deddeebi'uu, linkii
+     baay'ee, fi ariitii guddaan erguu */
+  var now=Date.now();
+  if(v===lastCommentText){
+    toast("💬 Yaada wal fakkaataa duraan ergiteetta");return}
+  if(now-lastCommentAt<2000){
+    toast("🐢 Suuta — sekondii muraasa eegi");return}
+  if((v.match(/https?:\/\/|www\./gi)||[]).length>1){
+    toast("🔗 Linkii baay'ee yaada keessatti hin hayyamamu");return}
+  lastCommentAt=now;lastCommentText=v;
   comments[currentCommentCard.dataset.id].push({name:myDisplayName,text:v});
   $("commentInput").value="";
   currentCommentCard.querySelector("[data-comment-count]").textContent=
@@ -7219,8 +7248,16 @@ function pfPeopleListHtml(st){
     if(handle)sub.push(handle);
     if(p.created_at)sub.push("Galmaa'e: "+pfDate(p.created_at));
     sub.push("🎬 "+(st.videoCountByOwner[p.id]||0)+" video");
+    if(p.banned)sub.push("⛔ Dhorkameera");
+    var isSelf=(typeof sbUser!=="undefined"&&sbUser&&
+      String(sbUser.id)===String(p.id));
+    var banBtn=isSelf?"":'<button class="btn ghost" type="button" '+
+      'data-sec-ban="'+esc(p.id)+'" data-sec-banned="'+
+      (p.banned?"1":"0")+'" style="flex:none;min-height:44px">'+
+      (p.banned?"✅ Deebisi":"⛔ Dhorki")+'</button>';
     return '<li>'+ava+'<span class="grow"><b>'+esc(name)+'</b>'+
-      '<span class="sub">'+esc(sub.join(" · "))+'</span></span></li>';
+      '<span class="sub">'+esc(sub.join(" · "))+'</span></span>'+
+      banBtn+'</li>';
   }).join("")+'</ul>';
   if(list.length>shown.length)
     html+='<p class="hint" style="margin:10px 0 0">Namoota '+shown.length+
@@ -7416,7 +7453,7 @@ async function ownerLoadServer(){
       q(sb.from("profiles").select("id",{count:"exact",head:true})),
       q(sb.from("reels").select("id",{count:"exact",head:true})),
       q(sb.from("profiles")
-        .select("id,name,handle,avatar_url,created_at")
+        .select("id,name,handle,avatar_url,created_at,banned")
         .order("created_at",{ascending:false}).limit(300)),
       q(sb.from("reels")
         .select("id,owner,title,likes,views,created_at")
@@ -7452,6 +7489,545 @@ async function ownerLoadServer(){
   ownerServerLoading=false;
   if($("viewOwner").classList.contains("on"))renderOwner();
 }
+/* ===== EEGUMSA BARAKA: Backup + Security Check, Moderation,
+   Account eeguu =====
+   Sadeenituu walitti hojjetu:
+   1) Backup + Security Check — abbaa qofa (Website Koo): data
+      server backup file buufata, haala eegumsaa mirkaneessa.
+   2) Moderation — report fi block server irratti kuufama,
+      abbaan gabaasa ilaalee video haqa ykn account dhorka (ban).
+   3) Account eeguu — seensi hundi (milkaa'e / kufe) galmaa'a,
+      maqaa abbaa fakkeessuun dhorkama, yaalii baay'ee dhaabata.
+   Table haaraan (reports/blocks/security_events + profiles.banned)
+   SQL tokkoon uumama — SEC_SQL. SQL hin run taane yoo ta'e,
+   report/block bilbila irratti hojjeta, fuulli abbaa ergaa ifaa
+   agarsiisa — eegumsa sobaa hin labsu. */
+var SEC_SQL=[
+"-- Eegumsa Baraka: report, block, seensa galmeessuu, account dhorkuu.",
+"-- Dubbisuun gabaasaa fi seensaa abbaa Baraka qofaaf dha.",
+"create table if not exists public.reports (",
+"  id uuid primary key default gen_random_uuid(),",
+"  reporter_id text not null check (char_length(reporter_id) <= 64),",
+"  reel_id text not null default '' check (char_length(reel_id) <= 64),",
+"  target_owner text not null default '' check (char_length(target_owner) <= 64),",
+"  target_label text not null default '' check (char_length(target_label) <= 80),",
+"  reason text not null check (char_length(reason) between 1 and 80),",
+"  status text not null default 'pending'",
+"    check (status in ('pending','reviewed','removed')),",
+"  created_at timestamptz not null default now());",
+"alter table public.reports enable row level security;",
+"drop policy if exists \"baraka reports insert\" on public.reports;",
+"create policy \"baraka reports insert\" on public.reports",
+"  for insert to authenticated",
+"  with check (reporter_id = auth.uid()::text);",
+"drop policy if exists \"baraka reports owner read\" on public.reports;",
+"create policy \"baraka reports owner read\" on public.reports",
+"  for select to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"drop policy if exists \"baraka reports owner update\" on public.reports;",
+"create policy \"baraka reports owner update\" on public.reports",
+"  for update to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'))",
+"  with check (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"create table if not exists public.blocks (",
+"  blocker_id text not null check (char_length(blocker_id) <= 64),",
+"  blocked_id text not null check (char_length(blocked_id) <= 64),",
+"  blocked_label text not null default '' check (char_length(blocked_label) <= 80),",
+"  created_at timestamptz not null default now(),",
+"  primary key (blocker_id, blocked_id));",
+"alter table public.blocks enable row level security;",
+"drop policy if exists \"baraka blocks own\" on public.blocks;",
+"create policy \"baraka blocks own\" on public.blocks",
+"  for all to authenticated",
+"  using (blocker_id = auth.uid()::text)",
+"  with check (blocker_id = auth.uid()::text);",
+"create table if not exists public.security_events (",
+"  id uuid primary key default gen_random_uuid(),",
+"  user_id text check (user_id is null or char_length(user_id) <= 64),",
+"  event text not null",
+"    check (event in ('login','signup','login_failed','logout_all')),",
+"  identifier_masked text not null default ''",
+"    check (char_length(identifier_masked) <= 40),",
+"  platform text not null default '' check (char_length(platform) <= 40),",
+"  created_at timestamptz not null default now());",
+"alter table public.security_events enable row level security;",
+"drop policy if exists \"baraka security log\" on public.security_events;",
+"create policy \"baraka security log\" on public.security_events",
+"  for insert to anon, authenticated",
+"  with check (user_id is null or user_id = auth.uid()::text);",
+"drop policy if exists \"baraka security owner read\" on public.security_events;",
+"create policy \"baraka security owner read\" on public.security_events",
+"  for select to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"alter table public.profiles",
+"  add column if not exists banned boolean not null default false;",
+"drop policy if exists \"baraka owner moderate profiles\" on public.profiles;",
+"create policy \"baraka owner moderate profiles\" on public.profiles",
+"  for update to authenticated using (",
+"    exists (select 1 from public.profiles p",
+"      where p.id = auth.uid()",
+"        and p.handle = 'mohamedawelabrahim_49ca'))",
+"  with check (",
+"    exists (select 1 from public.profiles p",
+"      where p.id = auth.uid()",
+"        and p.handle = 'mohamedawelabrahim_49ca'));",
+"drop policy if exists \"baraka owner delete reels\" on public.reels;",
+"create policy \"baraka owner delete reels\" on public.reels",
+"  for delete to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"drop policy if exists \"baraka owner delete reel files\" on storage.objects;",
+"create policy \"baraka owner delete reel files\" on storage.objects",
+"  for delete to authenticated using (",
+"    bucket_id = 'reels' and",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));"].join("\n");
+var secState={check:null,checking:false,reports:null,
+  reportsState:"idle",events:null,eventsState:"idle",busy:false};
+function secSb(){return (typeof sb!=="undefined"&&sb)?sb:null}
+function secUser(){return (typeof sbUser!=="undefined"&&sbUser)?sbUser:null}
+function secMask(identifier){
+  var s=String(identifier||"").trim();
+  if(!s)return "";
+  if(s.indexOf("@")>0){
+    var parts=s.split("@");
+    return parts[0].slice(0,2)+"***@"+parts[1].slice(0,20);
+  }
+  return s.slice(0,3)+"***"+s.slice(-2);
+}
+/* Seensa galmeessi: email/bilbila guutuu hin kuufamu, kan
+   dhokfame (masked) qofa — abbaa qofaatu dubbisa. */
+function secLogEvent(event,identifier){
+  var client=secSb();if(!client)return;
+  try{
+    var user=secUser();
+    client.from("security_events").insert({
+      user_id:user?String(user.id):null,event:event,
+      identifier_masked:secMask(identifier),
+      platform:(typeof barakaPlatformName==="function")
+        ?barakaPlatformName():""})
+    .then(function(){},function(){});
+  }catch(e){}
+}
+/* Yaalii seensaa kufe baay'ee yoo ta'e bilbila kana irratti
+   daqiiqaa tokko dhaabi (account eeguu). */
+var SEC_ATTEMPT_KEY="baraka-login-attempts-v1";
+function secLoginWaitSeconds(){
+  try{
+    var d=JSON.parse(localStorage.getItem(SEC_ATTEMPT_KEY)||"null");
+    if(d&&d.until&&d.until>Date.now())
+      return Math.ceil((d.until-Date.now())/1000);
+  }catch(e){}
+  return 0;
+}
+function secLoginFailed(){
+  try{
+    var d=JSON.parse(localStorage.getItem(SEC_ATTEMPT_KEY)||"null")||{};
+    d.count=(d.count||0)+1;
+    if(d.count>=5){d.until=Date.now()+60000;d.count=0}
+    localStorage.setItem(SEC_ATTEMPT_KEY,JSON.stringify(d));
+  }catch(e){}
+}
+function secLoginOk(){
+  try{localStorage.removeItem(SEC_ATTEMPT_KEY)}catch(e){}
+}
+/* Maqaa abbaa Baraka fakkeessuun dhorkama: account haaraan
+   maqaa kana fayyadamuu hin danda'u. */
+function secReservedName(name){
+  var n=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+  return ["baraka","baraka media","baraka app","admin","administrator",
+    "mohamedawel abraham","mohamedawel abrahim","mohamedawel",
+    "abbaa baraka","owner baraka"].indexOf(n)>=0;
+}
+/* Block server irraa fe'i: bilbila biraa irrattis block kee jiraata. */
+async function secLoadBlocks(){
+  var client=secSb(),user=secUser();
+  if(!client||!user)return;
+  try{
+    var res=await client.from("blocks")
+      .select("blocked_id,blocked_label")
+      .eq("blocker_id",String(user.id));
+    if(res.error||!Array.isArray(res.data))return;
+    res.data.forEach(function(r){
+      if(r&&r.blocked_id)
+        blockedOwners[r.blocked_id]=r.blocked_label||true});
+    if(typeof ttSettingsSave==="function")ttSettingsSave();
+    if(typeof applyBlockedCards==="function")applyBlockedCards();
+    if(typeof syncFeedEmpty==="function")syncFeedEmpty();
+  }catch(e){}
+}
+async function secSaveBlock(blockedId,label){
+  var client=secSb(),user=secUser();
+  if(!client||!user||!blockedId||blockedId==="baraka"||
+     blockedId==="me")return false;
+  try{
+    var res=await client.from("blocks").upsert({
+      blocker_id:String(user.id),blocked_id:String(blockedId),
+      blocked_label:String(label||"").slice(0,80)},
+      {onConflict:"blocker_id,blocked_id"});
+    return !res.error;
+  }catch(e){return false}
+}
+async function secRemoveBlock(blockedId){
+  var client=secSb(),user=secUser();
+  if(!client||!user||!blockedId)return;
+  try{
+    await client.from("blocks").delete()
+      .eq("blocker_id",String(user.id))
+      .eq("blocked_id",String(blockedId));
+  }catch(e){}
+}
+/* Report server irratti ergi. Milkaa'uu isaa deebisa — sobaan
+   "ergameera" hin jedhamu. */
+var secReportedReels={};
+async function secSendReport(card,reason){
+  var client=secSb(),user=secUser();
+  if(!client||!user)return{ok:false,why:"login"};
+  var reelId=card&&card.dataset?String(card.dataset.reelId||""):"";
+  if(reelId&&secReportedReels[reelId])return{ok:false,why:"duplicate"};
+  try{
+    var res=await client.from("reports").insert({
+      reporter_id:String(user.id),reel_id:reelId,
+      target_owner:card&&card.dataset
+        ?String(card.dataset.ownerId||""):"",
+      target_label:card&&card.dataset
+        ?String(card.dataset.authorHandle||"").slice(0,80):"",
+      reason:String(reason||"").slice(0,80)});
+    if(res.error)return{ok:false,why:"server"};
+    if(reelId)secReportedReels[reelId]=true;
+    return{ok:true};
+  }catch(e){return{ok:false,why:"server"}}
+}
+/* ---------- Owner: gabaasa + seensa fe'i ---------- */
+async function secLoadOwnerData(){
+  var client=secSb();
+  if(!client||!isBarakaOwner())return;
+  secState.reportsState="loading";secState.eventsState="loading";
+  try{
+    var rr=await client.from("reports")
+      .select("id,reel_id,target_owner,target_label,reason,status,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    if(!rr.error&&Array.isArray(rr.data)){
+      secState.reports=rr.data;secState.reportsState="ok";
+    }else{secState.reports=null;secState.reportsState="missing"}
+  }catch(e){secState.reportsState="missing"}
+  try{
+    var er=await client.from("security_events")
+      .select("event,identifier_masked,platform,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    if(!er.error&&Array.isArray(er.data)){
+      secState.events=er.data;secState.eventsState="ok";
+    }else{secState.events=null;secState.eventsState="missing"}
+  }catch(e){secState.eventsState="missing"}
+  if($("viewOwner").classList.contains("on"))renderOwner();
+}
+/* ---------- 1) Security Check ---------- */
+async function secRunCheck(){
+  if(secState.checking)return;
+  secState.checking=true;
+  if($("viewOwner").classList.contains("on"))renderOwner();
+  var client=secSb(),rows=[];
+  function row(ok,title,sub){
+    rows.push({ok:!!ok,title:title,sub:sub||""})}
+  row(location.protocol==="https:"||location.hostname==="localhost",
+    "🔐 Linkii eegamaa (HTTPS)",
+    location.protocol==="https:"
+      ?"Baraka HTTPS irratti banameera — odeeffannoon karaa irratti dhokfama."
+      :"HTTPS miti — linkii GitHub Pages fayyadami.");
+  row(!!secUser()&&isBarakaOwner(),"👑 Account abbaa qofa",
+    "Website Koo fi eegumsi kun account kee qofaaf banama.");
+  async function probe(table,cols){
+    if(!client)return false;
+    try{
+      var r=await client.from(table).select(cols).limit(1);
+      return !r.error;
+    }catch(e){return false}
+  }
+  var profilesOk=await probe("profiles","id,name,handle");
+  row(profilesOk,"👥 Namoota (profiles) server",
+    profilesOk?"Server Baraka argameera, namoonni kuufamaniiru."
+      :"Server hin argamne ykn policy dubbisuu hin jiru.");
+  var reelsOk=await probe("reels","id,owner,title");
+  row(reelsOk,"🎬 Video (reels) server",
+    reelsOk?"Video maxxanfaman server irratti kuufamaniiru."
+      :"Server hin argamne ykn policy dubbisuu hin jiru.");
+  var eventsOk=ownerServer.eventsState==="ok"||
+    await probe("app_events","device_id,event");
+  row(eventsOk,"📲 Galmee buufannaa/banamaa",
+    eventsOk?"App buufatan fi banan galmaa'u, ati qofa dubbista."
+      :"SQL app_events amma hin run taane.");
+  var reportsOk=await probe("reports","id,status");
+  row(reportsOk,"🚩 Report (moderation)",
+    reportsOk?"Gabaasni namootaa server irratti siif dhufa."
+      :"SQL eegumsaa run godhi — amma report bilbila qofa irratti jira.");
+  var blocksOk=await probe("blocks","blocker_id,blocked_id");
+  row(blocksOk,"🚫 Block server irratti",
+    blocksOk?"Block namootaa account isaanii waliin kuufama."
+      :"SQL eegumsaa run godhi — amma block bilbila qofa irratti jira.");
+  var secOk=await probe("security_events","event,created_at");
+  row(secOk,"🛡 Galmee seensaa (account eeguu)",
+    secOk?"Seensi milkaa'e fi kufe galmaa'a, ati qofa argita."
+      :"SQL eegumsaa run godhi — seensi amma hin galmoofne.");
+  var bannedOk=await probe("profiles","id,banned");
+  row(bannedOk,"⛔ Account dhorkuu (ban)",
+    bannedOk?"Account hamaa dhorkuu dandeessa, video isaa ni dhokata."
+      :"SQL eegumsaa run godhi — ban amma hin jiru.");
+  secState.check={rows:rows,at:new Date()};
+  secState.checking=false;
+  secLoadOwnerData();
+  if($("viewOwner").classList.contains("on"))renderOwner();
+  var bad=rows.filter(function(r){return !r.ok}).length;
+  toast(bad===0?"🛡 Security Check: hundi sirrii dha ✓"
+    :"🛡 Security Check xumurameera — "+bad+" waan sirreessuu barbaadu jira");
+}
+/* ---------- 1) Backup buufadhu ---------- */
+function secDownloadJson(filename,data){
+  var blob=new Blob([JSON.stringify(data,null,2)],
+    {type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function secDateStamp(){
+  var d=new Date();
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+
+    "-"+("0"+d.getDate()).slice(-2);
+}
+async function secBackupAll(){
+  var client=secSb();
+  if(!client||!isBarakaOwner()||secState.busy)return;
+  secState.busy=true;
+  toast("💾 Backup qophaa'aa jira…");
+  async function grab(table,cols,limit){
+    try{
+      var r=await client.from(table).select(cols)
+        .order("created_at",{ascending:false}).limit(limit||1000);
+      return (!r.error&&Array.isArray(r.data))?r.data:null;
+    }catch(e){return null}
+  }
+  var backup={
+    app:"Baraka",kind:"backup-abbaa",
+    created_at:new Date().toISOString(),
+    note:"Data server Baraka: namoota, video (tarree), galmee, "+
+      "gabaasa. File video mataan isaa Supabase Storage (bucket "+
+      "reels) keessa jira — asitti linkiin isaa qofa jira. "+
+      "Email/bilbila namaa asitti hin jiru.",
+    profiles:await grab("profiles",
+      "id,name,handle,bio,avatar_url,created_at",1000),
+    reels:await grab("reels",
+      "id,owner,title,caption,video_url,likes,views,created_at",1000),
+    app_events:await grab("app_events",
+      "device_id,event,platform,created_at",2000),
+    reports:await grab("reports",
+      "id,reporter_id,reel_id,target_owner,target_label,reason,status,created_at",1000),
+    security_events:await grab("security_events",
+      "user_id,event,identifier_masked,platform,created_at",1000)
+  };
+  secState.busy=false;
+  secDownloadJson("baraka-backup-"+secDateStamp()+".json",backup);
+  toast("💾 Backup buufameera — file kana bakka eegamaa kaa'i");
+}
+/* Backup data mataa keetii (Settings, nama hundaaf).
+   Iccitiin account (secret bilbilaa) gonkumaa hin ba'u. */
+function secBackupMine(){
+  var data={
+    app:"Baraka",kind:"backup-koo",
+    created_at:new Date().toISOString(),
+    profile:{name:myDisplayName,handle:myHandle(),
+      bio:(typeof myBio!=="undefined"?myBio:"")},
+    settings:(typeof ttSettings!=="undefined"?ttSettings:null),
+    blocked:Object.keys(blockedOwners||{}),
+    wallet:{coins:(typeof coins!=="undefined"?coins:0),
+      diamonds:(typeof diamonds!=="undefined"?diamonds:0),
+      note:"Coins/diamonds yaalii (test) dha, kaffaltiin dhugaa hin banamne."},
+    my_videos:(typeof myVideos!=="undefined"?myVideos:[])
+      .map(function(v){return{title:v.title,url:v.url||"",
+        playlist:v.playlist||""}})
+  };
+  secDownloadJson("baraka-data-koo-"+secDateStamp()+".json",data);
+  toast("💾 Data kee buufameera — iccitiin account kee keessa hin jiru");
+}
+/* ---------- 2) Moderation tarkaanfii abbaa ---------- */
+async function secReportAction(reportId,act){
+  var client=secSb();
+  if(!client||!isBarakaOwner()||secState.busy)return;
+  var rep=(secState.reports||[]).filter(function(r){
+    return String(r.id)===String(reportId)})[0];
+  if(!rep)return;
+  secState.busy=true;
+  try{
+    if(act==="remove"&&rep.reel_id){
+      var reelRes=await client.from("reels")
+        .select("id,video_url").eq("id",rep.reel_id).maybeSingle();
+      var del=await client.from("reels").delete()
+        .eq("id",rep.reel_id);
+      if(del.error)throw del.error;
+      if(reelRes.data&&reelRes.data.video_url){
+        var m=String(reelRes.data.video_url)
+          .match(/\/object\/public\/reels\/(.+)$/);
+        if(m)await client.storage.from("reels")
+          .remove([decodeURIComponent(m[1])]);
+      }
+      document.querySelectorAll(
+        '.short-card[data-reel-id="'+rep.reel_id+'"]')
+        .forEach(function(c){stopCardSound(c);c.remove()});
+      if(typeof syncFeedEmpty==="function")syncFeedEmpty();
+      await client.from("reports").update({status:"removed"})
+        .eq("id",rep.id);
+      toast("🗑 Video haqameera — server irraas ba'eera");
+    }else if(act==="reviewed"){
+      await client.from("reports").update({status:"reviewed"})
+        .eq("id",rep.id);
+      toast("✅ Gabaasni ilaalee xumurameera");
+    }else if(act==="ban"&&rep.target_owner){
+      await secSetBanned(rep.target_owner,true);
+      await client.from("reports").update({status:"reviewed"})
+        .eq("id",rep.id);
+    }
+  }catch(e){
+    toast("⚠️ Hin milkoofne — SQL eegumsaa run gootee mirkaneessi");
+  }
+  secState.busy=false;
+  secLoadOwnerData();
+  if(typeof ownerLoadServer==="function")ownerLoadServer();
+}
+async function secSetBanned(userId,banned){
+  var client=secSb();
+  if(!client||!isBarakaOwner()||!userId)return;
+  var user=secUser();
+  if(user&&String(user.id)===String(userId)){
+    toast("🔒 Account mataa kee dhorkuu hin dandeessu");return;
+  }
+  try{
+    var res=await client.from("profiles")
+      .update({banned:!!banned}).eq("id",userId);
+    if(res.error)throw res.error;
+    if(banned){
+      document.querySelectorAll(
+        '.short-card[data-owner-id="'+userId+'"]')
+        .forEach(function(c){c.style.display="none"});
+      if(typeof syncFeedEmpty==="function")syncFeedEmpty();
+    }
+    toast(banned?"⛔ Account dhorkameera — seenuu fi video isaa ni dhaabata"
+      :"✅ Dhorkaan ba'eera — account deebi'ee seenuu danda'a");
+  }catch(e){
+    toast("⚠️ Hin milkoofne — SQL eegumsaa run gootee mirkaneessi");
+  }
+  if(typeof ownerLoadServer==="function")ownerLoadServer();
+}
+/* ---------- Fuula abbaa: kutaa eegumsaa ---------- */
+function secSetupNoteHtml(){
+  return '<div class="pf-note" style="margin-top:12px"><b>🛡 SQL '+
+    'eegumsaa yeroo tokko run godhi.</b> Sana booda report, block, '+
+    'galmee seensaa fi account dhorkuun server irratti hojjeta. '+
+    'Hanga sanaatti report/block bilbila namaa irratti qofa jiraata.'+
+    '<button class="btn" type="button" data-sec-act="sql">'+
+    '📋 SQL Eegumsaa Copy Godhi</button></div>';
+}
+function secCheckHtml(){
+  if(secState.checking)
+    return '<p class="hint" style="margin:12px 0 0">⏳ Mirkaneessaa jira…</p>';
+  if(!secState.check)return "";
+  return '<div style="margin-top:6px">'+secState.check.rows.map(
+    function(r){
+      return '<div class="sec-row"><span style="font-size:1.25rem">'+
+        (r.ok?"✅":"⚠️")+'</span><span class="grow"><b>'+
+        esc(r.title)+'</b><span class="sub">'+esc(r.sub)+
+        '</span></span></div>';
+    }).join("")+'</div>';
+}
+function secReportsHtml(){
+  if(secState.reportsState==="missing")return secSetupNoteHtml();
+  if(secState.reportsState==="loading"||secState.reportsState==="idle")
+    return '<p class="hint" style="margin:12px 0 0">⏳ Gabaasa fe\'aa jira…</p>';
+  var list=(secState.reports||[]).filter(function(r){
+    return r.status==="pending"});
+  if(!list.length)
+    return '<p class="hint" style="margin:12px 0 0">✅ Gabaasni '+
+      'haaraan hin jiru. Namni video report yoo godhe asitti mul\'ata.</p>';
+  return '<h4 class="srv-h">🚩 Gabaasa haaraa ('+list.length+')</h4>'+
+    list.slice(0,30).map(function(r){
+      return '<div class="sec-row"><span style="font-size:1.25rem">🚩</span>'+
+        '<span class="grow"><b>'+esc(r.reason||"Report")+'</b>'+
+        '<span class="sub">'+esc(r.target_label||"@Baraka")+
+        (r.created_at?" · "+pfDate(r.created_at):"")+'</span>'+
+        '<span class="sec-btns">'+
+        (r.reel_id?'<button class="btn end" type="button" '+
+          'data-sec-report="remove" data-sec-id="'+esc(r.id)+
+          '">🗑 Video haqi</button>':"")+
+        (r.target_owner?'<button class="btn ghost" type="button" '+
+          'data-sec-report="ban" data-sec-id="'+esc(r.id)+
+          '">⛔ Account dhorki</button>':"")+
+        '<button class="btn ghost" type="button" '+
+        'data-sec-report="reviewed" data-sec-id="'+esc(r.id)+
+        '">✅ Xumure</button></span></span></div>';
+    }).join("");
+}
+function secEventsHtml(){
+  if(secState.eventsState!=="ok")return "";
+  var evs=secState.events||[];
+  var todayStart=new Date();todayStart.setHours(0,0,0,0);
+  var failedToday=evs.filter(function(e){
+    return e.event==="login_failed"&&
+      pfTime(e.created_at)>=todayStart.getTime()}).length;
+  var names={login:"✅ Seene",signup:"🆕 Account haaraa",
+    login_failed:"❌ Seensa kufe",logout_all:"🚪 Bilbila hunda irraa ba'e"};
+  var html='<h4 class="srv-h">🛡 Seensa dhiyoo</h4>';
+  if(failedToday>=5)
+    html+='<div class="pf-note" style="margin:0 0 10px"><b>⚠️ '+
+      'Har\'a seensi '+failedToday+' kufeera.</b> Namni account '+
+      'namaa seenuu yaalaa jiraachuu danda\'a — galmee armaan '+
+      'gadii ilaali.</div>';
+  if(!evs.length)
+    return html+'<p class="hint" style="margin:0">Amma seensi '+
+      'hin galmoofne — namni seenee booda asitti mul\'ata.</p>';
+  return html+evs.slice(0,15).map(function(e){
+    return '<div class="sec-row"><span class="grow"><b>'+
+      esc(names[e.event]||e.event)+
+      (e.identifier_masked?" · "+esc(e.identifier_masked):"")+
+      '</b><span class="sub">'+
+      (e.created_at?pfDate(e.created_at):"")+
+      (e.platform?" · "+esc(e.platform):"")+
+      '</span></span></div>';
+  }).join("");
+}
+function secSectionHtml(){
+  return '<section class="card join-card"><h3>🛡 Eegumsa Baraka</h3>'+
+    '<p>Backup + Security Check, Moderation (report/block/ban) fi '+
+    'Account eeguu — sadeenituu bakka tokkootti. SQL eegumsaa '+
+    'yeroo tokko Supabase keessatti run godhi, sana booda hundi '+
+    'server irratti hojjeta.</p>'+
+    '<div class="sec-actions">'+
+      '<button class="btn" type="button" data-sec-act="check">'+
+        '🔍 Security Check Godhi</button>'+
+      '<button class="btn" type="button" data-sec-act="backup">'+
+        '💾 Backup Buufadhu</button>'+
+      '<button class="btn ghost wide" type="button" data-sec-act="sql">'+
+        '📋 SQL Eegumsaa Copy Godhi</button>'+
+    '</div>'+
+    secCheckHtml()+
+    secReportsHtml()+
+    secEventsHtml()+
+    '<p class="hint" style="margin:12px 0 0">Backup: tarree '+
+    'namootaa, video fi galmee file tokkoon buufatta — file video '+
+    'mataa isaa Supabase Storage keessa jiraata. Technology '+
+    'tokko waan hunda hin eegu; kun sadeen walitti Baraka '+
+    'jabeessa. Password ykn service_role key kee namaaf hin ergin.</p>'+
+    '</section>';
+}
 function renderOwner(){
   if(!isBarakaOwner()){
     $("ownerBody").innerHTML=
@@ -7482,6 +8058,7 @@ function renderOwner(){
   '<div class="calls-body">'+
     ownerWebHtml()+
     ownerServerHtml()+
+    secSectionHtml()+
     '<section class="card join-card"><h3>'+esc(ot("controlTitle"))+'</h3><p>'+esc(ot("controlSub"))+'</p>'+
       '<div class="owner-actions">'+
         ownerAct("call-start","green","▶",ot("aCall"),ot("aCallSub"))+
@@ -7530,9 +8107,31 @@ function openOwner(from){
   renderOwner();
   showView("owner");
   $("viewOwner").scrollTop=0;
-  ownerLoadServer();
+  ownerLoadServer();secLoadOwnerData();
 }
 $("ownerBody").addEventListener("click",async function(e){
+  var secAct=e.target.closest("[data-sec-act]");
+  if(secAct){
+    var sa=secAct.dataset.secAct;
+    if(sa==="check")secRunCheck();
+    else if(sa==="backup")secBackupAll();
+    else if(sa==="sql"){
+      if(await copyText(SEC_SQL))
+        toast("✓ SQL eegumsaa copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    }
+    return;
+  }
+  var secRep=e.target.closest("[data-sec-report]");
+  if(secRep){
+    secReportAction(secRep.dataset.secId,secRep.dataset.secReport);
+    return;
+  }
+  var secBan=e.target.closest("[data-sec-ban]");
+  if(secBan){
+    secSetBanned(secBan.dataset.secBan,
+      secBan.dataset.secBanned!=="1");
+    return;
+  }
   var tab=e.target.closest("[data-pf-tab]");
   if(tab){ownerTab=tab.dataset.pfTab;renderOwner();return}
   var range=e.target.closest("[data-pf-range]");
@@ -8288,15 +8887,26 @@ function ttSettingsSave(){
   try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
     settings:ttSettings,lang:lang,
     blocked:Object.keys(blockedOwners),
+    blockedLabels:blockedOwners,
     wallet:{coins:coins,diamonds:diamonds,giftsSent:giftsSent,
       giftsReceived:giftsReceived,hist:walletHist.slice(0,30)}}))}catch(e){}
 }
 function isBlockedOwner(owner){
   return !!(owner&&typeof blockedOwners!=="undefined"&&blockedOwners[owner]);
 }
+/* Block account sirrii irratti: ownerId (Supabase id abbaa video)
+   yoo jiraate isa, yoo hin jirre gosa durii (baraka/me). */
+function cardBlockKey(card){
+  return (card&&card.dataset&&(card.dataset.ownerId||card.dataset.owner))||"";
+}
+function isBlockedCard(card){
+  if(!card||!card.dataset||card.dataset.owner==="me")return false;
+  return isBlockedOwner(card.dataset.ownerId)||
+    (!card.dataset.ownerId&&isBlockedOwner(card.dataset.owner));
+}
 function applyBlockedCards(){
   document.querySelectorAll(".short-card").forEach(function(c){
-    if(isBlockedOwner(c.dataset.owner))c.style.display="none";
+    if(isBlockedCard(c))c.style.display="none";
   });
 }
 (function ttSettingsLoad(){
@@ -8321,7 +8931,10 @@ function applyBlockedCards(){
       }
       if(typeof s.liveTitle==="string")ttSettings.liveTitle=s.liveTitle;
       if(Array.isArray(data.blocked))data.blocked.forEach(function(o){
-        if(typeof o==="string"&&o)blockedOwners[o]=true;});
+        if(typeof o==="string"&&o)
+          blockedOwners[o]=(data.blockedLabels&&
+            typeof data.blockedLabels[o]==="string"&&data.blockedLabels[o])
+            ?data.blockedLabels[o]:true;});
       if(data.wallet){
         var w=data.wallet;
         if(typeof w.coins==="number"&&w.coins>=0)coins=w.coins;
@@ -8538,7 +9151,8 @@ function openCardActions(card){
       html+=ttAct("download","⬇️","Video buufadhu","Bilbila keetti olkaa'i");
     html+=ttAct("not-interested","🙈","Hin barbaadu","Video kana dhoksi");
     html+=ttAct("report","🚩","Report godhi","Rakkoo qaba jedhii gabaasi");
-    html+=ttAct("block","🚫","@Baraka block godhi","Video isaa siif hin mul'atu",true);
+    html+=ttAct("block","🚫",(card.dataset.authorHandle||"@Baraka")+
+      " block godhi","Video isaa siif hin mul'atu",true);
   }
   html+='</div>';
   openTT("Dabalata",html);
@@ -8547,7 +9161,7 @@ function openReport(){
   var reasons=["Spam / soba","Arrabsoo / miidhaa","Suuraa nama biraa (copyright)",
     "Odeeffannoo dogoggoraa","Kan biraa"];
   openTT("🚩 Report godhi",'<div class="tt-actions">'+
-    '<p class="hint" style="margin:4px 8px 8px">Sababaa filadhu. Gabaasni fuula kana irratti qofa galmaa\'a — server hin jiru.</p>'+
+    '<p class="hint" style="margin:4px 8px 8px">Sababaa filadhu. Gabaasni abbaa Barakaaf server irratti ergama, video kun siif ni dhokata.</p>'+
     reasons.map(function(r,i){return ttAct("report-"+i,"🚩",r,"")}).join("")+'</div>');
 }
 function openPlaylistPicker(){
@@ -8691,24 +9305,46 @@ $("ttBody").addEventListener("click",async function(e){
   }
   if(act==="report"){openReport();return}
   if(act.indexOf("report-")===0){
+    var reasons=["Spam / soba","Arrabsoo / miidhaa",
+      "Suuraa nama biraa (copyright)","Odeeffannoo dogoggoraa","Kan biraa"];
+    var reason=reasons[Number(act.slice(7))]||"Kan biraa";
     card.style.display="none";closeTT();
-    toast("🚩 Gabaasni galmaa'eera, video dhokfameera (session qofa — server hin jiru)");
+    if(typeof syncFeedEmpty==="function")syncFeedEmpty();
+    var repRes=(typeof secSendReport==="function")
+      ?await secSendReport(card,reason):{ok:false,why:"server"};
+    if(repRes.ok)
+      toast("🚩 Gabaasni abbaa Barakaaf ergameera, video dhokfameera");
+    else if(repRes.why==="duplicate")
+      toast("🚩 Video kana duraan report gooteetta — video dhokfameera");
+    else if(repRes.why==="login")
+      toast("🚩 Video dhokfameera. Gabaasa erguuf dura seeni (login)");
+    else
+      toast("🚩 Video dhokfameera, garuu gabaasni server hin geenye — booda irra deebi'i yaali");
     return;
   }
   if(act==="block"){
     openTT("🚫 Block godhi",'<div class="tt-actions">'+
-      '<p class="hint" style="margin:4px 8px 8px">@Baraka block yoo goote video isaa siif hin mul\'atu. Settings keessatti deebisuu dandeessa.</p>'+
+      '<p class="hint" style="margin:4px 8px 8px">'+
+      esc(card.dataset.authorHandle||"@Baraka")+
+      ' block yoo goote video isaa siif hin mul\'atu. Settings keessatti deebisuu dandeessa.</p>'+
       ttAct("block-yes","🚫","Eeyyee, block godhi","",true)+
       ttAct("delete-no","↩️","Dhiisi","")+'</div>');
     return;
   }
   if(act==="block-yes"){
-    blockedOwners[card.dataset.owner]=true;
+    var bKey=cardBlockKey(card);
+    var bLabel=card.dataset.authorHandle||"@Baraka";
+    blockedOwners[bKey]=bLabel;
     ttSettingsSave();
-    document.querySelectorAll('.short-card[data-owner="'+card.dataset.owner+'"]')
-      .forEach(function(c){c.style.display="none"});
+    document.querySelectorAll(".short-card").forEach(function(c){
+      if(isBlockedCard(c))c.style.display="none"});
     syncFeedEmpty();
-    closeTT();toast("🚫 Block ta'eera, bilbila irratti kuufameera — Settings keessatti deebisuu dandeessa");
+    closeTT();
+    var saved=(typeof secSaveBlock==="function")
+      ?await secSaveBlock(bKey,bLabel):false;
+    toast(saved
+      ?"🚫 Block ta'eera, account kee irratti kuufameera — Settings keessatti deebisuu dandeessa"
+      :"🚫 Block ta'eera, bilbila kana irratti kuufameera — Settings keessatti deebisuu dandeessa");
     return;
   }
 });
@@ -9052,7 +9688,7 @@ $("discoverBody").addEventListener("click",function(e){
     var cards=document.querySelectorAll(".short-card");
     for(var i=0;i<cards.length;i++)
       if(cards[i].dataset.title===gv.dataset.discVideo){
-        if(!isBlockedOwner(cards[i].dataset.owner))cards[i].style.display="";
+        if(!isBlockedCard(cards[i]))cards[i].style.display="";
         cards[i].scrollIntoView({behavior:"smooth"});break}
   }
 });
@@ -9096,6 +9732,15 @@ function renderSettings(){
           sbAccountLabel(sbUser)+" · yeroo itti aanu Home kallattiin banama")+
        setRow("logout","🚪","Ba'i (Logout)","Fuula seensaa deebi'ee dhufa")
       :setRow("login","🔑","Seeni (Login)","Maqaa + email ykn maqaa + bilbila"))+
+    '<div class="set-group">🛡 Eegumsa Account</div>'+
+    setRow("backup-mine","💾","Data koo buufadhu (Backup)",
+      "Profile, settings fi tarree video kee file tokkoon")+
+    ((typeof sbUser!=="undefined"&&sbUser)
+      ?setRow("logout-all","🚪","Bilbila hunda irraa ba'i",
+          "Session account kee bakka hunda cufa")
+      :"")+
+    setRow("sec-info","🛡","Account kee akkam eegama",
+      "Maqaa + bilbila/email qofa — iccitiin bilbila kana qofa jira")+
     '<div class="set-group">🔒 Privacy</div>'+
     toggleRow("private","🔒","Account dhuunfaa (private)",
       "Hordoftoota qofaatu video kee argu",ttSettings.private)+
@@ -9169,7 +9814,9 @@ function renderSettings(){
     '<div class="set-group">🚫 Block godhaman</div>'+
     (blocked.length?blocked.map(function(o){
       return '<div class="set-row"><span style="font-size:1.35rem">🚫</span>'+
-        '<span class="grow"><b>'+(o==="baraka"?"@Baraka":esc(o))+'</b>'+
+        '<span class="grow"><b>'+(o==="baraka"?"@Baraka":
+          esc(typeof blockedOwners[o]==="string"
+            ?blockedOwners[o]:o))+'</b>'+
         '<span>Video isaa dhokfameera</span></span>'+
         '<button class="btn ghost" type="button" data-unblock="'+esc(o)+
         '" style="min-height:44px">Deebisi</button></div>';
@@ -9215,10 +9862,12 @@ $("settingsBody").addEventListener("click",function(e){
   }
   var un=e.target.closest("[data-unblock]");
   if(un){
-    delete blockedOwners[un.dataset.unblock];
+    var unKey=un.dataset.unblock;
+    delete blockedOwners[unKey];
     ttSettingsSave();
-    document.querySelectorAll('.short-card[data-owner="'+un.dataset.unblock+'"]')
-      .forEach(function(c){c.style.display=""});
+    if(typeof secRemoveBlock==="function")secRemoveBlock(unKey);
+    document.querySelectorAll(".short-card").forEach(function(c){
+      if(!isBlockedCard(c))c.style.display=""});
     syncFeedEmpty();
     renderSettings();toast("✅ Block ba'eera — video deebi'ee mul'ata");return;
   }
@@ -9251,6 +9900,26 @@ $("settingsBody").addEventListener("click",function(e){
     toast("🧹 Session qulqullaa'eera — like, Favorites, yaada fi inbox haqamaniiru");
     return;
   }
+  if(act==="backup-mine"){secBackupMine();return}
+  if(act==="sec-info"){
+    openTT("🛡 Eegumsa Account",
+      '<div class="tt-actions">'+
+      '<p class="hint" style="margin:4px 8px 8px">Seensi Baraka '+
+      'maqaa + bilbila ykn email qofa — password fi code hin jiru. '+
+      'Iccitiin account kee bilbila kana qofa irratti kuufama, '+
+      'fuula irratti hin mul\'atu, backup keessattis hin ba\'u. '+
+      'Namni maqaa fi bilbila/email kee beeku qoftiin account kee '+
+      'banuu hin danda\'u. Bilbila kee namaaf hin kennin, '+
+      'password ykn code kee namaaf hin ergin.</p></div>');
+    return}
+  if(act==="logout-all"){
+    if(typeof sb!=="undefined"&&sb&&sb.auth){
+      secLogEvent("logout_all","");
+      sb.auth.signOut({scope:"global"}).then(function(){
+        sbLogout();
+      },function(){sbLogout()});
+    }
+    return}
   if(act==="login"){showLogin();return}
   if(act==="logout"){sbLogout();return}
   if(act==="account"){
@@ -10207,6 +10876,14 @@ async function sbUpsertProfile(user,payload){
 async function sbLoadProfile(user){
   try{
     var res=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    if(!res.error&&res.data&&res.data.banned){
+      /* Account dhorkame seenuu hin danda'u */
+      try{await sb.auth.signOut()}catch(e){}
+      sbUser=null;sbHandle="";sbEnteringId="";
+      showLogin("⛔ Account kun abbaa Barakaatiin dhorkameera. "+
+        "Dogoggora yoo ta'e abbaa Baraka qunnami.");
+      return false;
+    }
     if(!res.error&&res.data){
       if(sbPendingName&&sbPendingName!==res.data.name){
         var upd=await sbUpsertProfile(user,{
@@ -10296,6 +10973,14 @@ async function sbLoadReels(){
        akka mirga profile namaa, bitaa jala maqaan mul'atu.
        Yoo hin argamne, @Baraka duraan turetti deebi'a. */
     var authors={};
+    /* Account dhorkame (ban) video isaa hin mul'atu */
+    var bannedOwners={};
+    try{
+      var bres=await sb.from("profiles").select("id")
+        .eq("banned",true).limit(500);
+      if(!bres.error&&Array.isArray(bres.data))
+        bres.data.forEach(function(p){if(p&&p.id)bannedOwners[p.id]=true});
+    }catch(e){}
     try{
       var ownerIds=[];
       res.data.forEach(function(row){
@@ -10328,12 +11013,14 @@ async function sbLoadReels(){
          String(row.video_url).indexOf(
            SB_URL+"/storage/v1/object/public/reels/")!==0)return;
       var isMine=!!(sbUser&&row.owner===sbUser.id);
+      if(!isMine&&row.owner&&bannedOwners[row.owner])return;
       if(known[String(row.id)]){
         /* Keessummaadhaan fe'amee ture yoo ta'e, amma abbaa isaa
            ta'uu isaa mirkaneessi akka Profile irratti mul'atu. */
         var exCard=document.querySelector(
           '.short-card[data-reel-id="'+String(row.id)+'"]');
         var knownAuthor=authorOf(row,isMine);
+        if(exCard&&row.owner)exCard.dataset.ownerId=row.owner;
         if(exCard&&isMine)exCard.dataset.owner="me";
         if(exCard&&knownAuthor)
           updateCardAuthor(exCard,knownAuthor.name,
@@ -10357,7 +11044,8 @@ async function sbLoadReels(){
       var author=authorOf(row,isMine);
       addCard(makeCard({title:row.title||"Reels Baraka",caption:caption,
         tags:tags,dur:30,videoUrl:row.video_url,
-        owner:isMine?"me":"baraka",reelId:String(row.id),storagePath:path,
+        owner:isMine?"me":"baraka",ownerId:row.owner||"",
+        reelId:String(row.id),storagePath:path,
         authorName:author?author.name:undefined,
         authorHandle:author?author.handle:undefined,
         authorPhoto:author?author.photo:undefined,
@@ -10391,7 +11079,9 @@ async function sbEnter(user,announce){
   if(sbEnteringId===user.id&&sbUser&&sbUser.id===user.id){
     hideLogin();sbLoadReels();return}
   sbEnteringId=user.id;sbUser=user;sbGuest=false;
-  await sbLoadProfile(user);
+  var profileOk=await sbLoadProfile(user);
+  if(profileOk===false)return;
+  if(typeof secLoadBlocks==="function")secLoadBlocks();
   if(sbPendingName){
     var enteredName=sbPendingName;sbPendingName="";
     try{await sb.auth.updateUser({data:{name:enteredName}})}catch(e){}
@@ -10426,6 +11116,8 @@ async function sbLogout(){
 function sbErrorText(err){
   var m=String((err&&err.message)||err||"");
   var who=sbTab==="phone"?"Lakkofsa bilbilaa":"Email";
+  if(/baraka-reserved-name/i.test(m))
+    return "⛔ Maqaan kun abbaa Barakaaf qofa eegameera — maqaa biraa filadhu.";
   if(/baraka-device-mismatch/i.test(m))
     return "\u2139\ufe0f Account kun bilbila biraa irratti uumameera \u2014 bilbila sanaan seeni, ykn Abbaa Baraka qunnami.";
   if(/invalid login credentials/i.test(m))
@@ -10462,6 +11154,13 @@ $("loginForm").addEventListener("submit",async function(e){
      bilbila kana irratti kuufamu, hin mul'atu. Account haaraa yoo
      ta'e ni uumama, kan bilbila kanatti duraan jiru yoo ta'e
      kallattiin banama — lamaanuu button tokkoon hojjetu. */
+  var waitSec=(typeof secLoginWaitSeconds==="function")
+    ?secLoginWaitSeconds():0;
+  if(waitSec>0){
+    loginMsg("⏳ Yaalii baay'ee gooteetta. Sekondii "+waitSec+
+      " eegiitii irra deebi'i yaali — account eeguuf dha.");
+    return;
+  }
   var authEmail=sbTab==="phone"?sbPhoneEmail(phoneDigits):email;
   var btn=$("loginSubmit");
   btn.disabled=true;btn.textContent="\u23f3 Eegi\u2026";loginMsg("");
@@ -10475,6 +11174,8 @@ $("loginForm").addEventListener("submit",async function(e){
       return r.data.user;
     }
     async function trySignUp(){
+      if(typeof secReservedName==="function"&&secReservedName(name))
+        throw new Error("baraka-reserved-name");
       var r=await sb.auth.signUp({email:authEmail,password:credential,
         options:{data:{
           name:name,
@@ -10501,8 +11202,16 @@ $("loginForm").addEventListener("submit",async function(e){
       if(!user)throw new Error("baraka-device-mismatch");
     }
     await sbEnter(user,true);
+    if(typeof secLoginOk==="function")secLoginOk();
+    if(sbUser&&typeof secLogEvent==="function")
+      secLogEvent(dev.existed?"login":"signup",
+        sbTab==="phone"?("+"+phoneDigits):email);
   }catch(err){
     sbPendingName="";
+    if(typeof secLoginFailed==="function")secLoginFailed();
+    if(typeof secLogEvent==="function")
+      secLogEvent("login_failed",
+        sbTab==="phone"?("+"+phoneDigits):email);
     loginMsg(sbErrorText(err));
     if(/fetch|network/i.test(String((err&&err.message)||err)))
       $("loginGuest").hidden=false;
