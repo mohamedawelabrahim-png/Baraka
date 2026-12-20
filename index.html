@@ -1919,6 +1919,130 @@ body.nav-light .nav-badge{border-color:#fff}
   .t-bubble{max-width:82%}
 }
 
+/* ===== Chat akka WhatsApp: barreeffama, sagalee, location =====
+   Kaameraan composer keessa hin jiru (mallatteeffameera);
+   Audio/Video Call durii gubbaa thread irratti jiraata. */
+#msgThread{background:#e9f2ec}
+.thread-head{background:#f0f2f5}
+.t-bubble{box-shadow:0 1px 1px rgba(11,20,26,.14)}
+.t-row.theirs .t-bubble{background:#fff;color:#111b21}
+.t-row.mine .t-bubble{background:#d9fdd3;color:#111b21}
+.t-meta{float:right;margin:9px 0 0 10px;font-size:.68rem;font-weight:600;
+  color:#667781;line-height:1;white-space:nowrap}
+.t-ticks{margin-left:4px;letter-spacing:-3.5px;color:#8696a0;font-weight:800}
+.t-ticks.read{color:#53bdeb}
+.thread-intro .ti-hint{color:#667781;font-size:.86rem;font-weight:650;
+  margin-top:12px;line-height:1.6}
+.voice-bubble{display:flex;align-items:center;gap:9px;
+  padding:8px 12px 8px 8px;min-width:216px}
+.voice-play{width:42px;height:42px;border-radius:50%;border:0;flex:none;
+  background:#0b6b4f;color:#fff;display:grid;place-items:center;padding:0}
+.voice-play svg{width:20px;height:20px}
+.voice-play:active{transform:scale(.93)}
+.voice-main{flex:1;min-width:0}
+.voice-wave{--vw:148px;position:relative;display:block;width:var(--vw);height:30px}
+.vw-base,.vw-bars{display:flex;align-items:center;gap:2px;height:30px}
+.vw-base i,.vw-bars i{flex:1;border-radius:2px;min-height:3px}
+.vw-base i{background:#a7b6ad}
+.vw-bars{width:var(--vw)}
+.vw-bars i{background:#0b6b4f}
+.vw-fill{position:absolute;left:0;top:0;height:30px;width:0;overflow:hidden}
+.voice-sub{display:flex;justify-content:space-between;align-items:center;
+  margin-top:2px;font-size:.72rem;font-weight:650;color:#667781}
+.voice-sub .t-meta,.loc-meta .t-meta{float:none;margin:0}
+.loc-bubble{padding:6px}
+.loc-card{display:flex;gap:11px;align-items:center;text-decoration:none;
+  color:#111b21;background:#f4f8f5;border-radius:14px;padding:12px;min-width:216px}
+.loc-card:active{background:#e7f0ea}
+.loc-pin{width:46px;height:46px;border-radius:50%;background:#fdecec;
+  color:#d81b3a;display:grid;place-items:center;flex:none}
+.loc-pin svg{width:25px;height:25px}
+.loc-txt{min-width:0}
+.loc-txt b{display:block;font-size:.98rem}
+.loc-txt span{display:block;font-size:.8rem;color:#667781;font-weight:600;
+  overflow-wrap:anywhere}
+.loc-txt .loc-open{color:#0b6b4f;font-weight:850;margin-top:2px}
+.loc-meta{display:block;text-align:right;padding:4px 6px 2px}
+.thread-composer{background:transparent;border-top:0;padding:6px 8px 10px}
+.composer-pill{flex:1;min-width:0;display:flex;align-items:center;
+  background:#fff;border-radius:999px;padding:2px 4px 2px 6px;
+  box-shadow:0 1px 2px rgba(11,20,26,.16)}
+.thread-composer .composer-pill input{background:transparent;
+  padding:11px 6px 11px 12px}
+.attach-btn{border:0;background:transparent;color:#54656f;width:42px;
+  height:42px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.attach-btn svg{width:23px;height:23px}
+.attach-btn:active{background:#f0f2f5}
+.thread-mic{border:0;background:#0b6b4f;color:#fff;width:46px;height:46px;
+  border-radius:50%;display:grid;place-items:center;flex:none;padding:0;
+  box-shadow:0 1px 3px rgba(11,20,26,.25)}
+.thread-mic svg{width:23px;height:23px}
+.thread-mic:active{transform:scale(.93)}
+.thread-send{box-shadow:0 1px 3px rgba(11,20,26,.25)}
+.attach-sheet,.loc-confirm{flex:none;margin:0 10px 6px;background:#fff;
+  border-radius:18px;box-shadow:0 4px 18px rgba(11,20,26,.18);padding:10px;
+  color:#111b21}
+.attach-sheet[hidden],.loc-confirm[hidden],.voice-bar[hidden],
+.thread-composer[hidden],.thread-mic[hidden],.thread-send[hidden]{
+  display:none!important}
+.attach-opt{width:100%;display:flex;gap:12px;align-items:center;border:0;
+  background:transparent;text-align:start;padding:10px;border-radius:14px;
+  color:#111b21}
+.attach-opt:active{background:#f0f2f5}
+.attach-ic{width:50px;height:50px;border-radius:50%;background:#25d366;
+  color:#fff;display:grid;place-items:center;flex:none}
+.attach-ic svg{width:26px;height:26px}
+.attach-opt b{display:block;font-size:1rem}
+.attach-opt span span{display:block;color:#667781;font-weight:600;
+  font-size:.86rem;line-height:1.45;margin-top:1px}
+.loc-confirm b{font-size:1rem}
+.loc-confirm p{margin:5px 0 0;color:#54656f;font-weight:600;line-height:1.55;
+  font-size:.9rem}
+.loc-btns{display:flex;gap:10px;margin-top:12px}
+.loc-btns .btn{flex:1;border-radius:999px;min-height:48px}
+.voice-bar{flex:none;display:flex;align-items:center;gap:10px;
+  margin:6px 8px 10px;background:#fff;border-radius:999px;
+  box-shadow:0 1px 3px rgba(11,20,26,.2);padding:6px 8px;color:#111b21}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:#e41e3f;
+  flex:none;animation:recPulse 1.1s ease-in-out infinite}
+@keyframes recPulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.rec-dot{animation:none}}
+.vb-time{font-weight:850;font-variant-numeric:tabular-nums;flex:none}
+.vb-grow{flex:1;min-width:0;color:#54656f;font-weight:650;font-size:.9rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb-btn{border:0;width:46px;height:46px;border-radius:50%;flex:none;
+  display:grid;place-items:center;padding:0}
+.vb-btn svg{width:22px;height:22px}
+.vb-btn:active{transform:scale(.93)}
+.vb-del{background:transparent;color:#e41e3f}
+.vb-stop{background:#e41e3f;color:#fff}
+.vb-play{background:#e7f6ee;color:#0b6b4f}
+.vb-send{background:#0b6b4f;color:#fff}
+.vb-send:disabled{background:#bcc0c4}
+.app.app-dark #msgThread{background:#0b141a}
+.app.app-dark .thread-head{background:#1f2c34;border-color:#2a3942}
+.app.app-dark .t-row.theirs .t-bubble{background:#1f2c34;color:#e9edef}
+.app.app-dark .t-row.mine .t-bubble{background:#005c4b;color:#e9edef}
+.app.app-dark .t-meta,.app.app-dark .voice-sub,
+.app.app-dark .loc-txt span,.app.app-dark .vb-grow,
+.app.app-dark .attach-opt span span,.app.app-dark .loc-confirm p,
+.app.app-dark .thread-intro .ti-hint{color:#aebac1}
+.app.app-dark .thread-composer{background:transparent}
+.app.app-dark .composer-pill,.app.app-dark .voice-bar,
+.app.app-dark .attach-sheet,.app.app-dark .loc-confirm{
+  background:#1f2c34;color:#e9edef}
+.app.app-dark .attach-btn{color:#aebac1}
+.app.app-dark .attach-opt{color:#e9edef}
+.app.app-dark .attach-opt:active{background:#2a3942}
+.app.app-dark .loc-card{background:#16232b;color:#e9edef}
+.app.app-dark .loc-txt .loc-open{color:#3ddc97}
+.app.app-dark .vw-base i{background:#54656f}
+.app.app-dark .vw-bars i{background:#3ddc97}
+@media(max-width:380px){
+  .voice-wave{--vw:118px}
+  .voice-bubble,.loc-card{min-width:190px}
+}
+
 </style>
 </head>
 <body>
@@ -1964,6 +2088,9 @@ body.nav-light .nav-badge{border-color:#fff}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4.5h-4.5"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8z"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 12.5-9 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.5-8.5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
 <symbol id="i-arrow-share" viewBox="0 0 24 24"><path d="M13 5.5 20 12l-7 6.5v-4C7 14.5 4.5 16 3 19c0-6.5 3.5-11 10-11.5z"/></symbol>
 </defs>
 </svg>
@@ -2006,11 +2133,11 @@ body.nav-light .nav-badge{border-color:#fff}
   </section>
 
   <!-- ===== CALL: contact friend Baraka qofaan — koodii fi lakkofsa bilbilaa hin jiru ===== -->
-  <section class="view" id="viewCalls" aria-label="Video Call fi Audio Call Baraka">
+  <section class="view" id="viewCalls" aria-label="Chat Baraka — ergaa, sagalee, location, Video Call fi Audio Call">
     <!-- Tarree contact akka Messenger: barbaadi, active, namoota -->
     <div id="msgListWrap">
       <header class="msg-head">
-        <h2>baraka</h2>
+        <h2>Chat</h2>
         <button class="msg-act" id="contactRefresh" type="button" aria-label="Contact haaromsi">
           <svg class="ic"><use href="#i-refresh"/></svg></button>
         <button class="msg-act" id="notifyBtn" type="button" aria-label="Notification bani">
@@ -2038,10 +2165,59 @@ body.nav-light .nav-badge{border-color:#fff}
           <svg class="ic"><use href="#i-video"/></svg></button>
       </header>
       <div class="thread-body" id="threadBody"></div>
+      <div class="attach-sheet" id="attachSheet" hidden>
+        <button class="attach-opt" id="attachLocation" type="button">
+          <span class="attach-ic"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <span><b>Location ergi</b><span>Location kee ammaa nama kana qofaaf
+            ergi — ati yoo tuqte qofa, hordoffiin hin jiru.</span></span>
+        </button>
+      </div>
+      <div class="loc-confirm" id="locConfirm" hidden>
+        <b>📍 Location erguu?</b>
+        <p id="locConfirmTxt"></p>
+        <div class="loc-btns">
+          <button class="btn ghost" id="locCancel" type="button">Dhiisi</button>
+          <button class="btn" id="locSend" type="button">📍 Ergi</button>
+        </div>
+      </div>
+      <div class="voice-bar" id="voiceRecBar" hidden>
+        <button class="vb-btn vb-del" id="voiceRecCancel" type="button"
+                aria-label="Waraabuu dhiisi">
+          <svg class="ic"><use href="#i-trash"/></svg></button>
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span class="vb-time" id="voiceRecTime">0:00</span>
+        <span class="vb-grow">Sagalee waraabaa jira…</span>
+        <button class="vb-btn vb-stop" id="voiceRecStop" type="button"
+                aria-label="Dhaabiitii erguu dura ilaali">
+          <svg class="ic"><use href="#i-pause"/></svg></button>
+      </div>
+      <div class="voice-bar" id="voicePreviewBar" hidden>
+        <button class="vb-btn vb-del" id="voicePreviewDel" type="button"
+                aria-label="Sagalee haqi">
+          <svg class="ic"><use href="#i-trash"/></svg></button>
+        <button class="vb-btn vb-play" id="voicePreviewPlay" type="button"
+                aria-label="Sagalee dhaggeeffadhu">
+          <svg class="ic"><use href="#i-play"/></svg></button>
+        <span class="vb-time" id="voicePreviewTime">0:00</span>
+        <span class="vb-grow">Erguu dura dhaggeeffadhu</span>
+        <button class="vb-btn vb-send" id="voicePreviewSend" type="button"
+                aria-label="Sagalee ergi">
+          <svg class="ic"><use href="#i-send"/></svg></button>
+        <audio id="voicePreviewAudio" preload="metadata"></audio>
+      </div>
       <form class="thread-composer" id="threadForm">
-        <input id="threadInput" placeholder="Ergaa…" autocomplete="off"
-               maxlength="1000" aria-label="Ergaa barreessi">
-        <button class="thread-send" id="threadSend" type="submit" aria-label="Ergi" disabled>
+        <div class="composer-pill">
+          <input id="threadInput" placeholder="Ergaa…" autocomplete="off"
+                 maxlength="1000" aria-label="Ergaa barreessi">
+          <button class="attach-btn" id="threadAttach" type="button"
+                  aria-label="Location dabalii ergi">
+            <svg class="ic"><use href="#i-clip"/></svg></button>
+        </div>
+        <button class="thread-mic" id="threadMic" type="button"
+                aria-label="Sagalee waraabi">
+          <svg class="ic"><use href="#i-mic"/></svg></button>
+        <button class="thread-send" id="threadSend" type="submit"
+                aria-label="Ergi" hidden>
           <svg class="ic"><use href="#i-send"/></svg></button>
       </form>
     </div>
@@ -5855,7 +6031,7 @@ function contactRow(c){
   var name=contactName(c),on=!!onlineContacts[c.id];
   var act=lastActivity(c),sub,time="",unread=contactUnread(c);
   if(act&&act.msg){
-    sub=(act.msg.from_id===myCallId()?"Ati: ":"")+String(act.msg.body||"");
+    sub=(act.msg.from_id===myCallId()?"Ati: ":"")+msgPreview(act.msg);
     time=fmtListTime(act.t);
   }else if(act&&act.call){
     sub=callPreview(act.call);time=fmtListTime(act.t);
@@ -5961,8 +6137,12 @@ function openThread(c){
   loadMessages();
   renderThread(true);
   renderContacts();
+  markThreadRead(c);
 }
 function closeThread(){
+  stopVoice();cancelVoiceRec();
+  $("attachSheet").hidden=true;
+  $("locConfirm").hidden=true;locPending=null;
   threadContact=null;
   var th=$("msgThread"),lw=$("msgListWrap");
   if(th)th.hidden=true;
@@ -6000,6 +6180,7 @@ function renderThread(scrollBottom){
 
   var html='<div class="thread-intro">'+contactAvaHtml(c,"ti-ava")+
     '<b>'+esc(name)+'</b><span>'+esc(on?"Amma online jira":contactHandle(c))+'</span>'+
+    '<span class="ti-hint">💬 Ergaa barreessi · 🎙 Sagalee ergi · 📍 Location ergi</span>'+
     '<div class="ti-btns">'+
       '<button class="ti-audio" type="button" data-thread-call="audio">'+
         '<svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
@@ -6013,9 +6194,13 @@ function renderThread(scrollBottom){
     lastT=it.t;
     if(it.msg){
       var mine=it.msg.from_id===myCallId();
+      var mk=msgKind(it.msg);
+      var bubble=mk==="voice"?voiceBubbleHtml(it.msg,mine)
+        :mk==="location"?locationBubbleHtml(it.msg,mine)
+        :'<div class="t-bubble">'+esc(String(it.msg.body||""))+
+          msgMetaHtml(it.msg,mine)+'</div>';
       html+='<div class="t-row '+(mine?"mine":"theirs")+'">'+
-        (mine?"":contactAvaHtml(c,"t-mini"))+
-        '<div class="t-bubble">'+esc(String(it.msg.body||""))+'</div></div>';
+        (mine?"":contactAvaHtml(c,"t-mini"))+bubble+'</div>';
     }else{
       var h=it.call,mine2=h.dir==="out";
       var title=(h.state==="missed"?"Missed ":"")+
@@ -6039,11 +6224,23 @@ function renderThread(scrollBottom){
   if(msgUnavailable)
     html+='<p class="thread-note">Ergaan barreeffamaa amma hin ergamu — '+
       'Audio / Video Call ni hojjeta.</p>';
+  if(msgSetupNeeded)
+    html+='<p class="thread-note">🎙📍 Sagalee fi location amma '+
+      'hin ergamu — qindaa\'inni server hin xumuramne. '+
+      'Ergaa barreeffamaa ni hojjeta.</p>';
   body.innerHTML=html;
   if(scrollBottom)body.scrollTop=body.scrollHeight;
   else body.scrollTop=prevTop+(body.scrollHeight-prevH);
 }
 $("threadBody").addEventListener("click",function(e){
+  var v=e.target.closest("[data-voice-play]");
+  if(v){
+    var m=null;
+    msgCache.forEach(function(x){
+      if(x.id===v.dataset.voicePlay)m=x});
+    if(m)toggleVoice(m);
+    return;
+  }
   var b=e.target.closest("[data-thread-call]");if(!b)return;
   threadCall(b.dataset.threadCall);
 });
@@ -6074,14 +6271,19 @@ $("threadBody").addEventListener("click",function(e){
      end if;
    end $$; */
 function upsertMessage(m){
-  if(!m||!m.id)return false;
+  if(!m||!m.id)return 0;
   for(var i=0;i<msgCache.length;i++)
-    if(msgCache[i].id===m.id)return false;
+    if(msgCache[i].id===m.id){
+      var changed=false;
+      for(var k in m)
+        if(msgCache[i][k]!==m[k]){msgCache[i][k]=m[k];changed=true}
+      return changed?2:0;
+    }
   msgCache.push(m);
   msgCache.sort(function(a,b){
     return String(a.created_at).localeCompare(String(b.created_at))});
   if(msgCache.length>400)msgCache=msgCache.slice(-400);
-  return true;
+  return 1;
 }
 async function loadMessages(){
   var me=myCallId();
@@ -6093,10 +6295,13 @@ async function loadMessages(){
       .order("created_at",{ascending:false}).limit(300);
     if(res.error)throw res.error;
     if(msgUnavailable){msgUnavailable=false}
-    (res.data||[]).forEach(upsertMessage);
+    (res.data||[]).forEach(function(m){
+      if(m&&"read_at" in m)msgReadUnavailable=false;
+      upsertMessage(m)});
     if(threadContact){
       peerMessages(threadContact.id).forEach(function(m){
         msgReadIds[m.id]=true});
+      markThreadRead(threadContact);
     }
     renderContacts();
   }catch(e){
@@ -6119,17 +6324,25 @@ function startMsgSync(){
        filter:"to_id=eq."+me},
       function(payload){
         var m=payload&&payload.new;
-        if(!upsertMessage(m))return;
+        if(upsertMessage(m)!==1)return;
         var sender=findContact(m.from_id);
         var sname=sender?contactName(sender):"Baraka";
         if(threadContact&&threadContact.id===m.from_id){
           msgReadIds[m.id]=true;renderThread(true);
+          markThreadRead(threadContact);
         }else{
-          addInbox("comment","💬 "+sname,String(m.body||""),"messages");
-          barakaNotify("💬 "+sname,String(m.body||""),"baraka-message");
-          toast("💬 "+sname+": "+String(m.body||"").slice(0,60));
+          addInbox("comment","💬 "+sname,msgPreview(m),"messages");
+          barakaNotify("💬 "+sname,msgPreview(m),"baraka-message");
+          toast("💬 "+sname+": "+msgPreview(m).slice(0,60));
         }
         renderContacts();
+      }
+    ).on("postgres_changes",
+      {event:"UPDATE",schema:"public",table:"messages",
+       filter:"from_id=eq."+me},
+      function(payload){
+        if(upsertMessage(payload&&payload.new)===2)
+          renderContacts();
       }
     ).subscribe();
   }catch(e){}
@@ -6144,15 +6357,13 @@ function stopMsgSync(){
     try{sb.removeChannel(msgChannel)}catch(e){}}
   msgChannel=null;msgForId="";
 }
-$("threadInput").addEventListener("input",function(){
-  $("threadSend").disabled=!this.value.trim();
-});
+$("threadInput").addEventListener("input",syncComposerBtns);
 $("threadForm").addEventListener("submit",async function(e){
   e.preventDefault();
   var input=$("threadInput"),text=input.value.trim();
   if(!text||!threadContact)return;
   if(!myCallId()){showLogin();return}
-  input.value="";$("threadSend").disabled=true;
+  input.value="";syncComposerBtns();
   try{
     var res=await sb.from("messages").insert({
       from_id:myCallId(),to_id:threadContact.id,body:text
@@ -6164,11 +6375,528 @@ $("threadForm").addEventListener("submit",async function(e){
   }catch(err){
     msgUnavailable=true;
     if(!input.value)input.value=text;
-    $("threadSend").disabled=!input.value.trim();
+    syncComposerBtns();
     renderThread(false);
     toast("⚠️ Ergaan hin ergamne — Supabase SQL messages hojjetamuu isaa mirkaneessi");
   }
 });
+
+/* ---------- Chat akka WhatsApp: sagalee + location ----------
+   Maqaan kutaa kanaa "Chat" dha. Barreeffamni durii ni jiraata;
+   🎙 mic tuqnaan sagalee waraabamee, erguu dura dhaggeeffatamee,
+   server (Supabase Storage bucket iccitii "voice-messages")
+   irratti kuufamee nama lamaan qofaaf mul'ata (RLS: folder
+   jalqabaa = ergaa, lammaffaa = simataa). 📍 location ati yoo
+   tuqtee mirkaneessite qofa ergama — hordoffiin hin jiru.
+   Kaameraan composer keessa hin jiru (mallatteeffameera);
+   Audio/Video Call durii gubbaa thread irratti jiraata.
+   SQL haaraa yeroo tokko Supabase keessatti Run godhi (MSG_SQL,
+   Website Koo → Eegumsa Baraka keessaa copy godhama). Hanga
+   sanaatti barreeffamni ni hojjeta; sagalee/location dogoggora
+   qindaa'inaa agarsiisa, sobaan "ergameera" hin jedhu. */
+var MSG_SQL=[
+"-- Baraka Chat: ergaa sagalee + location (Contact friend Baraka).",
+"-- SQL kana Supabase SQL Editor keessatti yeroo tokko Run godhi.",
+"alter table public.messages",
+"  add column if not exists kind text not null default 'text';",
+"alter table public.messages",
+"  add column if not exists media_path text;",
+"alter table public.messages",
+"  add column if not exists duration_seconds integer;",
+"alter table public.messages",
+"  add column if not exists latitude double precision;",
+"alter table public.messages",
+"  add column if not exists longitude double precision;",
+"alter table public.messages",
+"  add column if not exists read_at timestamptz;",
+"do $$ begin",
+"  if not exists (select 1 from pg_constraint",
+"      where conname = 'messages_kind_check') then",
+"    alter table public.messages",
+"      add constraint messages_kind_check",
+"      check (kind in ('text','voice','location'));",
+"  end if;",
+"end $$;",
+"grant select, insert on public.messages to authenticated;",
+"grant update (read_at) on public.messages to authenticated;",
+"drop policy if exists \"baraka messages read mark\"",
+"  on public.messages;",
+"create policy \"baraka messages read mark\" on public.messages",
+"  for update to authenticated",
+"  using (to_id = auth.uid())",
+"  with check (to_id = auth.uid());",
+"insert into storage.buckets",
+"  (id, name, public, file_size_limit, allowed_mime_types)",
+"values ('voice-messages', 'voice-messages', false, 10485760,",
+"  array['audio/webm','audio/ogg','audio/mp4','audio/mpeg',",
+"        'audio/aac','audio/x-m4a','audio/wav'])",
+"on conflict (id) do update set public = false,",
+"  file_size_limit = 10485760,",
+"  allowed_mime_types = excluded.allowed_mime_types;",
+"drop policy if exists \"baraka voice send\" on storage.objects;",
+"create policy \"baraka voice send\" on storage.objects",
+"  for insert to authenticated with check (",
+"    bucket_id = 'voice-messages' and",
+"    (storage.foldername(name))[1] = auth.uid()::text);",
+"drop policy if exists \"baraka voice read\" on storage.objects;",
+"create policy \"baraka voice read\" on storage.objects",
+"  for select to authenticated using (",
+"    bucket_id = 'voice-messages' and (",
+"      (storage.foldername(name))[1] = auth.uid()::text or",
+"      (storage.foldername(name))[2] = auth.uid()::text));",
+"drop policy if exists \"baraka voice delete own\"",
+"  on storage.objects;",
+"create policy \"baraka voice delete own\" on storage.objects",
+"  for delete to authenticated using (",
+"    bucket_id = 'voice-messages' and",
+"    (storage.foldername(name))[1] = auth.uid()::text);"].join("\n");
+var msgSetupNeeded=false,msgReadUnavailable=false;
+var voicePlayer={id:"",audio:null,urlCache:{}};
+var voiceRec={stream:null,rec:null,chunks:[],startedAt:0,timer:null,
+  blob:null,url:"",dur:0,mime:"",keep:false,sending:false};
+var locPending=null,locBusy=false,locSending=false;
+function msgKind(m){
+  var k=m&&m.kind;
+  return (k==="voice"||k==="location")?k:"text";
+}
+function fmtVoiceDur(sec){
+  sec=Math.max(0,Math.round(sec||0));
+  return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+}
+function fmtClock(t){
+  return new Date(t).toLocaleTimeString([],
+    {hour:"numeric",minute:"2-digit"});
+}
+function msgPreview(m){
+  var k=msgKind(m);
+  if(k==="voice")return "🎙 Ergaa sagalee"+
+    (m.duration_seconds?" · "+fmtVoiceDur(m.duration_seconds):"");
+  if(k==="location")return "📍 Location";
+  return String((m&&m.body)||"");
+}
+function msgMetaHtml(m,mine){
+  var ticks=mine?'<span class="t-ticks'+(m.read_at?" read":"")+
+    '" aria-label="'+(m.read_at?"Dubbifameera":"Ergameera")+
+    '">✓✓</span>':"";
+  return '<span class="t-meta">'+esc(fmtClock(m.created_at))+
+    ticks+'</span>';
+}
+function voiceBarsHtml(seed){
+  var h=0,i,out="";
+  seed=String(seed||"baraka");
+  for(i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;
+  for(i=0;i<26;i++){
+    h=(h*1103515245+12345)>>>0;
+    out+='<i style="height:'+(22+((h>>8)%70))+'%"></i>';
+  }
+  return out;
+}
+function voiceBubbleHtml(m,mine){
+  var playing=voicePlayer.id===m.id&&voicePlayer.audio&&
+    !voicePlayer.audio.paused;
+  return '<div class="t-bubble voice-bubble">'+
+    '<button class="voice-play" type="button" data-voice-play="'+
+      esc(m.id)+'" aria-label="'+
+      (playing?"Sagalee dhaabi":"Sagalee dhaggeeffadhu")+'">'+
+      '<svg class="ic"><use href="#i-'+(playing?"pause":"play")+
+      '"/></svg></button>'+
+    '<span class="voice-main"><span class="voice-wave">'+
+      '<span class="vw-base">'+voiceBarsHtml(m.id)+'</span>'+
+      '<span class="vw-fill" data-voice-fill="'+esc(m.id)+'">'+
+        '<span class="vw-bars">'+voiceBarsHtml(m.id)+'</span>'+
+      '</span></span>'+
+    '<span class="voice-sub"><span data-voice-time="'+esc(m.id)+'">'+
+      fmtVoiceDur(m.duration_seconds||0)+'</span>'+
+      msgMetaHtml(m,mine)+'</span></span></div>';
+}
+function locationBubbleHtml(m,mine){
+  var lat=Number(m.latitude),lng=Number(m.longitude);
+  var ok=isFinite(lat)&&isFinite(lng);
+  var href=ok?"https://maps.google.com/?q="+lat+","+lng:"#";
+  return '<div class="t-bubble loc-bubble">'+
+    '<a class="loc-card" href="'+href+'" target="_blank" '+
+      'rel="noopener noreferrer" '+
+      'aria-label="Location kaartaa irratti bani">'+
+      '<span class="loc-pin"><svg class="ic"><use href="#i-pin"/>'+
+      '</svg></span>'+
+      '<span class="loc-txt"><b>📍 Location</b><span>'+
+        (ok?lat.toFixed(5)+", "+lng.toFixed(5):"")+'</span>'+
+        '<span class="loc-open">Kaartaa bani ↗</span></span></a>'+
+    '<span class="loc-meta">'+msgMetaHtml(m,mine)+'</span></div>';
+}
+function isMsgSetupError(e){
+  var s=String((e&&(e.message||e.code))||e||"").toLowerCase();
+  return s.indexOf("bucket not found")>=0||
+    s.indexOf("does not exist")>=0||
+    s.indexOf("could not find")>=0||
+    s.indexOf("kind")>=0||s.indexOf("media_path")>=0||
+    s.indexOf("latitude")>=0||s.indexOf("read_at")>=0||
+    s.indexOf("pgrst204")>=0||s.indexOf("42703")>=0||
+    s.indexOf("42p01")>=0||s.indexOf("row-level security")>=0||
+    s.indexOf("permission denied")>=0;
+}
+function msgSetupFail(what){
+  msgSetupNeeded=true;
+  if(threadContact)renderThread(false);
+  toast("⚠️ "+what+" hin ergamne — SQL Chat Supabase keessatti "+
+    "run godhuu qabda (Website Koo → Eegumsa Baraka)");
+}
+/* Dubbifameera mallatteessi: simataan thread yoo bane read_at
+   guutama; ergaan ✓✓ cuquliisa ta'a. SQL hin run taane yoo
+   ta'e callisaan dhiisa (barreeffamni ni hojjeta). */
+async function markThreadRead(c){
+  var me=myCallId();
+  if(!me||!c||msgReadUnavailable||typeof sb==="undefined"||!sb)return;
+  var unread=peerMessages(c.id).some(function(m){
+    return m.to_id===me&&!m.read_at});
+  if(!unread)return;
+  try{
+    var res=await sb.from("messages")
+      .update({read_at:new Date().toISOString()})
+      .eq("to_id",me).eq("from_id",c.id).is("read_at",null);
+    if(res.error)throw res.error;
+    peerMessages(c.id).forEach(function(m){
+      if(m.to_id===me&&!m.read_at)
+        m.read_at=new Date().toISOString()});
+  }catch(e){
+    if(isMsgSetupError(e))msgReadUnavailable=true;
+  }
+}
+/* ---------- sagalee dhaggeeffachuu ---------- */
+function stopVoice(){
+  if(voicePlayer.audio){try{voicePlayer.audio.pause()}catch(e){}}
+  voicePlayer.id="";voicePlayer.audio=null;
+}
+function syncVoiceProgress(m,ended){
+  var a=voicePlayer.audio;if(!a||!m)return;
+  var dur=m.duration_seconds||a.duration||0;
+  var fill=document.querySelector(
+    '[data-voice-fill="'+m.id+'"]');
+  var label=document.querySelector(
+    '[data-voice-time="'+m.id+'"]');
+  var pct=ended?100:(dur?Math.min(100,a.currentTime/dur*100):0);
+  if(fill)fill.style.width=pct+"%";
+  if(label)label.textContent=ended?fmtVoiceDur(dur)
+    :fmtVoiceDur(a.currentTime);
+}
+function syncVoiceUi(){
+  if(!threadContact)return;
+  renderThread(false);
+  if(voicePlayer.id&&voicePlayer.audio){
+    var m=null;
+    msgCache.forEach(function(x){if(x.id===voicePlayer.id)m=x});
+    if(m)syncVoiceProgress(m,false);
+  }
+}
+async function toggleVoice(m){
+  if(voicePlayer.id===m.id&&voicePlayer.audio){
+    if(voicePlayer.audio.paused){
+      try{await voicePlayer.audio.play()}catch(e){}
+    }else voicePlayer.audio.pause();
+    syncVoiceUi();return;
+  }
+  stopVoice();
+  if(!m.media_path){toast("⚠️ Sagaleen kun hin argamne");return}
+  var url=voicePlayer.urlCache[m.media_path];
+  if(!url){
+    try{
+      var res=await sb.storage.from("voice-messages")
+        .createSignedUrl(m.media_path,3600);
+      if(res.error||!res.data||!res.data.signedUrl)
+        throw res.error||new Error("signed url");
+      url=res.data.signedUrl;
+      voicePlayer.urlCache[m.media_path]=url;
+    }catch(e){
+      msgSetupNeeded=true;
+      if(threadContact)renderThread(false);
+      toast("⚠️ Sagalee banuu hin dandeenye — qindaa'inni "+
+        "server xumuramuu isaa mirkaneessi");
+      return;
+    }
+  }
+  var a=new Audio(url);
+  voicePlayer.id=m.id;voicePlayer.audio=a;
+  a.addEventListener("timeupdate",function(){
+    syncVoiceProgress(m,false)});
+  a.addEventListener("play",syncVoiceUi);
+  a.addEventListener("pause",syncVoiceUi);
+  a.addEventListener("ended",function(){
+    syncVoiceProgress(m,true);syncVoiceUi()});
+  try{await a.play()}
+  catch(e){toast("⚠️ Sagalee taphachuu hin dandeenye")}
+  syncVoiceUi();
+}
+/* ---------- composer: mic / send / attach ---------- */
+function syncComposerBtns(){
+  var has=$("threadInput").value.trim().length>0;
+  $("threadSend").hidden=!has;
+  $("threadMic").hidden=has;
+}
+function showComposerMode(mode){
+  $("threadForm").hidden=mode!=="compose";
+  $("voiceRecBar").hidden=mode!=="rec";
+  $("voicePreviewBar").hidden=mode!=="preview";
+  if(mode!=="compose"){
+    $("attachSheet").hidden=true;
+    $("locConfirm").hidden=true;
+  }
+}
+/* ---------- sagalee waraabuu ---------- */
+function voiceBaseMime(mime){
+  return String(mime||"audio/webm").split(";")[0].trim()||
+    "audio/webm";
+}
+function voiceExt(mime){
+  var b=voiceBaseMime(mime);
+  if(b==="audio/mp4"||b==="audio/x-m4a")return ".m4a";
+  if(b==="audio/ogg")return ".ogg";
+  if(b==="audio/mpeg")return ".mp3";
+  if(b==="audio/aac")return ".aac";
+  if(b==="audio/wav")return ".wav";
+  return ".webm";
+}
+function pickVoiceMime(){
+  var types=["audio/webm;codecs=opus","audio/mp4",
+    "audio/ogg;codecs=opus","audio/webm","audio/aac"];
+  for(var i=0;i<types.length;i++){
+    try{
+      if(MediaRecorder.isTypeSupported(types[i]))return types[i];
+    }catch(e){}
+  }
+  return "";
+}
+function stopVoiceStream(){
+  if(voiceRec.stream){
+    voiceRec.stream.getTracks().forEach(function(t){
+      try{t.stop()}catch(e){}});
+    voiceRec.stream=null;
+  }
+}
+function clearVoicePreview(){
+  var pa=$("voicePreviewAudio");
+  try{pa.pause();pa.removeAttribute("src");pa.load()}catch(e){}
+  if(voiceRec.url)URL.revokeObjectURL(voiceRec.url);
+  voiceRec.blob=null;voiceRec.url="";voiceRec.dur=0;
+  voiceRec.chunks=[];voiceRec.sending=false;
+  $("voicePreviewSend").disabled=false;
+  showComposerMode("compose");
+  syncComposerBtns();
+}
+function cancelVoiceRec(){
+  clearInterval(voiceRec.timer);voiceRec.timer=null;
+  if(voiceRec.rec&&voiceRec.rec.state!=="inactive"){
+    voiceRec.keep=false;
+    try{voiceRec.rec.stop()}catch(e){}
+  }
+  stopVoiceStream();
+  if(voiceRec.blob)clearVoicePreview();
+  else{showComposerMode("compose");syncComposerBtns()}
+}
+async function startVoiceRec(){
+  if(!threadContact)return;
+  if(!myCallId()){showLogin();return}
+  if(!navigator.mediaDevices||
+     !navigator.mediaDevices.getUserMedia||
+     typeof MediaRecorder==="undefined"){
+    toast("⚠️ Bilbilli kun sagalee waraabuu hin dandeessisu — "+
+      "browser haaraa fayyadami");
+    return;
+  }
+  stopVoice();
+  try{
+    voiceRec.stream=await navigator.mediaDevices
+      .getUserMedia({audio:true});
+  }catch(e){
+    toast("🎙 Hayyamni mic hin kennamne — browser keessatti "+
+      "mic baniitii deebi'ii yaali");
+    return;
+  }
+  voiceRec.chunks=[];voiceRec.blob=null;voiceRec.keep=false;
+  var mime=pickVoiceMime();
+  try{
+    voiceRec.rec=mime
+      ?new MediaRecorder(voiceRec.stream,{mimeType:mime})
+      :new MediaRecorder(voiceRec.stream);
+  }catch(e){
+    stopVoiceStream();
+    toast("⚠️ Sagalee waraabuu jalqabuu hin dandeenye");
+    return;
+  }
+  voiceRec.mime=voiceRec.rec.mimeType||mime||"audio/webm";
+  voiceRec.rec.ondataavailable=function(ev){
+    if(ev.data&&ev.data.size)voiceRec.chunks.push(ev.data)};
+  voiceRec.rec.onstop=onVoiceRecStop;
+  voiceRec.startedAt=Date.now();
+  $("voiceRecTime").textContent="0:00";
+  showComposerMode("rec");
+  voiceRec.rec.start(250);
+  clearInterval(voiceRec.timer);
+  voiceRec.timer=setInterval(function(){
+    var sec=(Date.now()-voiceRec.startedAt)/1000;
+    $("voiceRecTime").textContent=fmtVoiceDur(sec);
+    if(sec>=300)stopVoiceRec(true);
+  },250);
+}
+function stopVoiceRec(keep){
+  if(!voiceRec.rec||voiceRec.rec.state==="inactive")return;
+  voiceRec.keep=!!keep;
+  try{voiceRec.rec.stop()}catch(e){}
+}
+function onVoiceRecStop(){
+  clearInterval(voiceRec.timer);voiceRec.timer=null;
+  stopVoiceStream();
+  var dur=(Date.now()-voiceRec.startedAt)/1000;
+  if(!voiceRec.keep){
+    voiceRec.chunks=[];
+    showComposerMode("compose");syncComposerBtns();
+    return;
+  }
+  if(dur<0.6||!voiceRec.chunks.length){
+    voiceRec.chunks=[];
+    showComposerMode("compose");syncComposerBtns();
+    toast("🎙 Sagaleen baay'ee gabaabaa dha — mic tuqiitii dubbadhu");
+    return;
+  }
+  voiceRec.dur=dur;
+  voiceRec.blob=new Blob(voiceRec.chunks,
+    {type:voiceBaseMime(voiceRec.mime)});
+  voiceRec.url=URL.createObjectURL(voiceRec.blob);
+  var pa=$("voicePreviewAudio");
+  pa.src=voiceRec.url;
+  $("voicePreviewTime").textContent=fmtVoiceDur(dur);
+  $("voicePreviewPlay").innerHTML=
+    '<svg class="ic"><use href="#i-play"/></svg>';
+  showComposerMode("preview");
+}
+async function sendVoice(){
+  if(!voiceRec.blob||!threadContact||voiceRec.sending)return;
+  if(!myCallId()){showLogin();return}
+  voiceRec.sending=true;
+  $("voicePreviewSend").disabled=true;
+  var me=myCallId(),peer=threadContact.id;
+  var base=voiceBaseMime(voiceRec.mime);
+  var path=me+"/"+peer+"/"+Date.now()+"-"+
+    Math.random().toString(36).slice(2,10)+voiceExt(base);
+  try{
+    var up=await sb.storage.from("voice-messages")
+      .upload(path,voiceRec.blob,
+        {contentType:base,upsert:false});
+    if(up.error)throw up.error;
+    var res=await sb.from("messages").insert({
+      from_id:me,to_id:peer,kind:"voice",
+      body:"🎙 Ergaa sagalee",media_path:path,
+      duration_seconds:Math.max(1,Math.round(voiceRec.dur))
+    }).select().single();
+    if(res.error){
+      try{await sb.storage.from("voice-messages")
+        .remove([path])}catch(e){}
+      throw res.error;
+    }
+    msgSetupNeeded=false;
+    upsertMessage(res.data);
+    clearVoicePreview();
+    renderThread(true);renderContacts();
+    toast("🎙 Ergaan sagalee ergameera ✓");
+  }catch(e){
+    voiceRec.sending=false;
+    $("voicePreviewSend").disabled=false;
+    if(isMsgSetupError(e))msgSetupFail("Sagaleen");
+    else toast("⚠️ Sagaleen hin ergamne — interneetii "+
+      "ilaaliitii deebi'ii ergi");
+  }
+}
+/* ---------- location erguu (ati yoo tuqte qofa) ---------- */
+function askLocation(){
+  $("attachSheet").hidden=true;
+  if(!threadContact)return;
+  if(!myCallId()){showLogin();return}
+  if(!navigator.geolocation){
+    toast("📍 Bilbilli kun location hin dandeessisu");return;
+  }
+  if(locBusy)return;
+  locBusy=true;
+  toast("📍 Location kee barbaadaa jira…");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    locBusy=false;
+    locPending={lat:pos.coords.latitude,
+      lng:pos.coords.longitude,acc:pos.coords.accuracy};
+    $("locConfirmTxt").textContent=
+      locPending.lat.toFixed(5)+", "+locPending.lng.toFixed(5)+
+      (isFinite(locPending.acc)
+        ?" · sirrii ta'uu isaa ~"+Math.round(locPending.acc)+"m"
+        :"")+
+      " — location kun nama kana qofaaf ergama.";
+    $("locConfirm").hidden=false;
+  },function(err){
+    locBusy=false;
+    toast(err&&err.code===1
+      ?"📍 Hayyamni location hin kennamne — browser keessatti location bani"
+      :"📍 Location argachuu hin dandeenye — deebi'ii yaali");
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+async function sendLocation(){
+  if(!locPending||!threadContact||locSending)return;
+  if(!myCallId()){showLogin();return}
+  locSending=true;
+  $("locSend").disabled=true;
+  try{
+    var res=await sb.from("messages").insert({
+      from_id:myCallId(),to_id:threadContact.id,kind:"location",
+      body:"📍 Location",
+      latitude:locPending.lat,longitude:locPending.lng
+    }).select().single();
+    if(res.error)throw res.error;
+    msgSetupNeeded=false;
+    upsertMessage(res.data);
+    locPending=null;
+    $("locConfirm").hidden=true;
+    renderThread(true);renderContacts();
+    toast("📍 Location ergameera ✓");
+  }catch(e){
+    if(isMsgSetupError(e))msgSetupFail("Location");
+    else toast("⚠️ Location hin ergamne — interneetii "+
+      "ilaaliitii deebi'ii ergi");
+  }
+  locSending=false;
+  $("locSend").disabled=false;
+}
+$("threadMic").addEventListener("click",startVoiceRec);
+$("voiceRecStop").addEventListener("click",function(){
+  stopVoiceRec(true)});
+$("voiceRecCancel").addEventListener("click",function(){
+  stopVoiceRec(false)});
+$("voicePreviewDel").addEventListener("click",clearVoicePreview);
+$("voicePreviewSend").addEventListener("click",sendVoice);
+$("voicePreviewPlay").addEventListener("click",function(){
+  var pa=$("voicePreviewAudio");
+  if(pa.paused){
+    pa.play().catch(function(){
+      toast("⚠️ Sagalee taphachuu hin dandeenye")});
+  }else pa.pause();
+});
+$("voicePreviewAudio").addEventListener("play",function(){
+  $("voicePreviewPlay").innerHTML=
+    '<svg class="ic"><use href="#i-pause"/></svg>'});
+$("voicePreviewAudio").addEventListener("pause",function(){
+  $("voicePreviewPlay").innerHTML=
+    '<svg class="ic"><use href="#i-play"/></svg>'});
+$("voicePreviewAudio").addEventListener("timeupdate",function(){
+  var pa=$("voicePreviewAudio");
+  $("voicePreviewTime").textContent=pa.paused&&pa.currentTime===0
+    ?fmtVoiceDur(voiceRec.dur):fmtVoiceDur(pa.currentTime);
+});
+$("voicePreviewAudio").addEventListener("ended",function(){
+  $("voicePreviewTime").textContent=fmtVoiceDur(voiceRec.dur)});
+$("threadAttach").addEventListener("click",function(){
+  var sheet=$("attachSheet");
+  sheet.hidden=!sheet.hidden;
+  if(!sheet.hidden)$("locConfirm").hidden=true;
+});
+$("attachLocation").addEventListener("click",askLocation);
+$("locCancel").addEventListener("click",function(){
+  locPending=null;$("locConfirm").hidden=true});
+$("locSend").addEventListener("click",sendLocation);
+syncComposerBtns();
 
 /* ---------- seenaa bilbilaa (session kana) ---------- */
 function pushCallHistory(entry){
@@ -7873,6 +8601,24 @@ async function secRunCheck(){
     "⛔ Account dhorkuu (ban)",
     "Account hamaa dhorkuu dandeessa, video isaa ni dhokata.",
     "SQL eegumsaa run godhi — ban amma hin jiru.");
+  var voiceCols=await probe("messages",
+    "id,kind,media_path,duration_seconds,latitude,longitude,read_at");
+  var bucketOk=false;
+  if(client){
+    try{
+      var bl=await client.storage.from("voice-messages")
+        .list("",{limit:1});
+      bucketOk=!bl.error;
+    }catch(e){}
+  }
+  row(voiceCols==="ok"&&bucketOk,"🎙📍 Chat: sagalee + location",
+    "Ergaa sagalee fi location Chat keessatti ni hojjeta — "+
+    "nama lamaan qofaaf, iccitiidhaan.",
+    voiceCols!=="ok"
+      ?"SQL Chat (sagalee + location) run godhi — button isaa "+
+       "Eegumsa Baraka keessa jira."
+      :"Kuusaan sagalee (bucket voice-messages) hin jiru — "+
+       "SQL Chat run godhi.");
   secState.check={rows:rows,at:new Date()};
   secState.checking=false;
   secLoadOwnerData();
@@ -8124,6 +8870,8 @@ function secSectionHtml(){
         '💾 Backup Buufadhu</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="sql">'+
         '📋 SQL Eegumsaa Copy Godhi</button>'+
+      '<button class="btn ghost wide" type="button" data-sec-act="msg-sql">'+
+        '📋 SQL Chat (Sagalee + Location) Copy Godhi</button>'+
     '</div>'+
     secCheckHtml()+
     secReportsHtml()+
@@ -8222,6 +8970,10 @@ $("ownerBody").addEventListener("click",async function(e){
     else if(sa==="sql"){
       if(await copyText(SEC_SQL))
         toast("✓ SQL eegumsaa copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    }
+    else if(sa==="msg-sql"){
+      if(await copyText(MSG_SQL))
+        toast("✓ SQL Chat copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
     }
     return;
   }
