@@ -1287,7 +1287,7 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
   padding:10px 15px;font-weight:900;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .p-quick button svg{width:19px;height:19px}
 .p-quick button:active{transform:scale(.96)}
-/* Chat kophaa isaa Profile jala: message, sagalee, location qofa —
+/* Chat kophaa isaa Profile jala: message, emoji, sagalee, location, suuraa —
    Audio/Video Call button kophaa isaanii, Chat keessa hin jiran. */
 .p-quick button.p-chat-btn{background:#0b6b4f;border-color:#0b6b4f;color:#fff;
   box-shadow:0 3px 10px rgba(11,107,79,.28)}
@@ -1895,10 +1895,9 @@ body.nav-light .nav-badge{border-color:#fff}
   .t-bubble{max-width:82%}
 }
 
-/* ===== Chat akka WhatsApp: barreeffama, sagalee, location qofa =====
-   Kaameraan composer keessa hin jiru (mallatteeffameera);
-   Audio/Video Call Chat keessa hin jiru — Profile irratti
-   button kophaa isaanii qabu. */
+/* ===== Chat akka WhatsApp: barreeffama, emoji, sagalee, location,
+   kaameraa/suuraa. Audio/Video Call Chat keessa hin jiru —
+   Profile irratti button kophaa isaanii qabu. */
 #msgThread{background:#e9f2ec}
 .thread-head{background:#f0f2f5}
 .t-bubble{box-shadow:0 1px 1px rgba(11,20,26,.14)}
@@ -1945,7 +1944,7 @@ body.nav-light .nav-badge{border-color:#fff}
   background:#fff;border-radius:999px;padding:2px 4px 2px 6px;
   box-shadow:0 1px 2px rgba(11,20,26,.16)}
 .thread-composer .composer-pill input{background:transparent;
-  padding:11px 6px 11px 12px}
+  padding:11px 2px}
 .attach-btn{border:0;background:transparent;color:#54656f;width:42px;
   height:42px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
 .attach-btn svg{width:23px;height:23px}
@@ -2053,6 +2052,74 @@ body.nav-light .nav-badge{border-color:#fff}
   .voice-wave{--vw:118px}
   .voice-bubble,.loc-card{min-width:190px}
 }
+/* Emoji (bitaa) + kaameraa (mirga, attach bira) akka WhatsApp */
+.attach-btn.emoji-btn.on{color:#0b6b4f;background:#e7f6ee}
+.emoji-panel{flex:none;margin:0 10px 6px;background:#fff;
+  border-radius:18px;box-shadow:0 4px 18px rgba(11,20,26,.18);
+  padding:10px;color:#111b21}
+.emoji-panel[hidden]{display:none!important}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
+  max-height:216px;overflow-y:auto;overscroll-behavior:contain}
+.emoji-grid button{border:0;background:transparent;font-size:1.55rem;
+  line-height:1;padding:7px 0;border-radius:12px;cursor:pointer}
+.emoji-grid button:active{background:#f0f2f5;transform:scale(1.18)}
+.emoji-grid button.emoji-back{font-size:1.15rem;color:#54656f;
+  display:grid;place-items:center}
+.attach-ic.cam{background:#e41e3f}
+.attach-ic.gal{background:#7c4dff}
+.img-bubble{padding:5px}
+.img-open{display:block;border:0;padding:0;background:transparent;
+  cursor:pointer;border-radius:13px;overflow:hidden;position:relative}
+.img-open img{display:block;width:262px;max-width:68vw;height:auto;
+  max-height:340px;object-fit:cover;border-radius:13px}
+.img-meta{position:absolute;right:8px;bottom:7px;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.img-meta .t-meta{float:none;margin:0;color:#fff}
+.img-cap{padding:6px 7px 3px;font-size:.95rem;line-height:1.45;
+  overflow-wrap:anywhere;white-space:pre-wrap}
+.img-cap .t-meta{margin-top:5px}
+.img-ph{width:240px;max-width:66vw;min-height:150px;border:0;
+  border-radius:13px;background:#e3ece6;color:#54656f;font-weight:700;
+  font-size:.92rem;display:grid;place-items:center;padding:16px;
+  text-align:center;cursor:pointer}
+.photo-preview,.img-lightbox{position:fixed;inset:0;z-index:110;
+  background:#0b141a;color:#fff;display:flex;flex-direction:column}
+.photo-preview[hidden],.img-lightbox[hidden]{display:none!important}
+.pp-head,.lb-head{flex:none;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.pp-head b,.lb-head b{flex:1;min-width:0;font-size:1rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-x,.lb-x{border:0;background:rgba(255,255,255,.12);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:grid;
+  place-items:center;flex:none;padding:0}
+.pp-x svg,.lb-x svg{width:22px;height:22px}
+.pp-body,.lb-body{flex:1;min-height:0;display:grid;place-items:center;
+  padding:6px 12px}
+.pp-body img,.lb-body img{max-width:100%;max-height:100%;
+  object-fit:contain;border-radius:10px}
+.pp-foot{flex:none;display:flex;align-items:center;gap:8px;
+  padding:8px 10px calc(12px + max(env(safe-area-inset-bottom,0px),
+  var(--bottom-padding,0px)))}
+.pp-foot input{flex:1;min-width:0;border:0;border-radius:999px;
+  background:#1f2c34;color:#e9edef;padding:14px 18px;font-size:1rem}
+.pp-foot input::placeholder{color:#8696a0}
+.pp-send{border:0;background:#0b6b4f;color:#fff;width:52px;height:52px;
+  border-radius:50%;display:grid;place-items:center;flex:none;padding:0;
+  box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pp-send svg{width:24px;height:24px}
+.pp-send:disabled{background:#3b4a54}
+.lb-cap{flex:none;padding:4px 18px
+  calc(16px + max(env(safe-area-inset-bottom,0px),
+  var(--bottom-padding,0px)));text-align:center;font-size:.98rem;
+  line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.app.app-dark .emoji-panel{background:#1f2c34;color:#e9edef}
+.app.app-dark .emoji-grid button:active{background:#2a3942}
+.app.app-dark .attach-btn.emoji-btn.on{background:#17352a;color:#3ddc97}
+.app.app-dark .img-ph{background:#16232b;color:#aebac1}
+@media(max-width:380px){
+  .emoji-grid{grid-template-columns:repeat(7,1fr)}
+  .emoji-grid button{font-size:1.45rem}
+}
 
 </style>
 </head>
@@ -2099,6 +2166,7 @@ body.nav-light .nav-badge{border-color:#fff}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12 15 19.5"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4.5h-4.5"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8z"/></symbol>
+<symbol id="i-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></symbol>
 <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 12.5-9 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.5-8.5"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
@@ -2144,10 +2212,10 @@ body.nav-light .nav-badge{border-color:#fff}
   </section>
 
   <!-- ===== CALL: contact friend Baraka qofaan — koodii fi lakkofsa bilbilaa hin jiru ===== -->
-  <section class="view" id="viewCalls" aria-label="Chat Baraka — ergaa, sagalee, location qofa; Audio Call fi Video Call kophaa">
-    <!-- Tarree namootaa: Chat yoo ta'e thread banama (ergaa, sagalee,
-         location qofa); Audio/Video Call yoo ta'e nama tuqnaan
-         kallattiin bilbilama — Chat keessa hin seenamu. -->
+  <section class="view" id="viewCalls" aria-label="Chat Baraka — ergaa, emoji, sagalee, location, suuraa; Audio Call fi Video Call kophaa">
+    <!-- Tarree namootaa: Chat yoo ta'e thread banama (ergaa, emoji,
+         sagalee, location, suuraa); Audio/Video Call yoo ta'e nama
+         tuqnaan kallattiin bilbilama — Chat keessa hin seenamu. -->
     <div id="msgListWrap">
       <header class="msg-head">
         <h2 id="msgListTitle">Chat</h2>
@@ -2165,7 +2233,7 @@ body.nav-light .nav-badge{border-color:#fff}
       <div class="msg-list" id="contactList"></div>
     </div>
 
-    <!-- Thread Chat: ergaa, sagalee, location qofa.
+    <!-- Thread Chat: ergaa, emoji, sagalee, location, suuraa.
          Audio/Video Call as keessa hin jiru. -->
     <div id="msgThread" hidden>
       <header class="thread-head">
@@ -2175,6 +2243,22 @@ body.nav-light .nav-badge{border-color:#fff}
         <div class="thread-who"><b id="threadName">Baraka</b><span id="threadStatus"></span></div>
       </header>
       <div class="thread-body" id="threadBody"></div>
+      <div class="emoji-panel" id="emojiPanel" hidden>
+        <div class="emoji-grid" id="emojiGrid" role="group"
+             aria-label="Emoji filadhu"></div>
+      </div>
+      <div class="attach-sheet" id="photoSheet" hidden>
+        <button class="attach-opt" id="photoCamera" type="button">
+          <span class="attach-ic cam"><svg class="ic"><use href="#i-camera"/></svg></span>
+          <span><b>Kaameraadhaan suuraa kaasi</b><span>Suuraa haaraa
+            kaasiitii nama kana qofaaf ergi.</span></span>
+        </button>
+        <button class="attach-opt" id="photoGallery" type="button">
+          <span class="attach-ic gal"><svg class="ic"><use href="#i-image"/></svg></span>
+          <span><b>Suuraa filadhu</b><span>Suuraa bilbila kee keessa
+            jiru filadhuutii ergi.</span></span>
+        </button>
+      </div>
       <div class="attach-sheet" id="attachSheet" hidden>
         <button class="attach-opt" id="attachLocation" type="button">
           <span class="attach-ic"><svg class="ic"><use href="#i-pin"/></svg></span>
@@ -2220,6 +2304,9 @@ body.nav-light .nav-badge{border-color:#fff}
       </div>
       <form class="thread-composer" id="threadForm">
         <div class="composer-pill">
+          <button class="attach-btn emoji-btn" id="threadEmoji" type="button"
+                  aria-label="Emoji filadhu" aria-expanded="false">
+            <svg class="ic"><use href="#i-emoji"/></svg></button>
           <input id="threadInput" placeholder="Ergaa…" autocomplete="off"
                  maxlength="1000" aria-label="Ergaa barreessi">
           <div class="voice-hold-strip" id="voiceHoldStrip" hidden>
@@ -2230,6 +2317,10 @@ body.nav-light .nav-badge{border-color:#fff}
           <button class="attach-btn" id="threadAttach" type="button"
                   aria-label="Location dabalii ergi">
             <svg class="ic"><use href="#i-clip"/></svg></button>
+          <button class="attach-btn" id="threadCamera" type="button"
+                  aria-label="Kaameraa — suuraa kaasi ykn filadhuutii ergi"
+                  aria-expanded="false">
+            <svg class="ic"><use href="#i-camera"/></svg></button>
         </div>
         <div class="voice-lock-hint" id="voiceLockHint" hidden aria-hidden="true">
           <svg class="ic"><use href="#i-lock"/></svg>
@@ -2242,6 +2333,37 @@ body.nav-light .nav-badge{border-color:#fff}
                 aria-label="Ergi" hidden>
           <svg class="ic"><use href="#i-send"/></svg></button>
       </form>
+      <input type="file" id="photoCamInput" accept="image/*"
+             capture="environment" hidden aria-hidden="true" tabindex="-1">
+      <input type="file" id="photoGalInput" accept="image/*"
+             hidden aria-hidden="true" tabindex="-1">
+      <div class="photo-preview" id="photoPreview" hidden
+           role="dialog" aria-modal="true" aria-label="Suuraa erguu dura ilaali">
+        <div class="pp-head">
+          <button class="pp-x" id="photoPreviewCancel" type="button"
+                  aria-label="Dhiisi"><svg class="ic"><use href="#i-x"/></svg></button>
+          <b>Suuraa ergi</b>
+        </div>
+        <div class="pp-body"><img id="photoPreviewImg" alt="Suuraa ergamu"></div>
+        <div class="pp-foot">
+          <input id="photoCaption" placeholder="Yaada dabali… (yoo barbaadde)"
+                 autocomplete="off" maxlength="500"
+                 aria-label="Suuraa irratti yaada barreessi">
+          <button class="pp-send" id="photoSend" type="button"
+                  aria-label="Suuraa ergi">
+            <svg class="ic"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+      <div class="img-lightbox" id="imgLightbox" hidden
+           role="dialog" aria-modal="true" aria-label="Suuraa guddaa ilaali">
+        <div class="lb-head">
+          <b id="imgLightboxTitle">Suuraa</b>
+          <button class="lb-x" id="imgLightboxClose" type="button"
+                  aria-label="Cufi"><svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="lb-body"><img id="imgLightboxImg" alt="Suuraa ergame"></div>
+        <div class="lb-cap" id="imgLightboxCap" hidden></div>
+      </div>
     </div>
 
     <div class="calls-body">
@@ -3321,7 +3443,7 @@ function selectNav(nav){
     b.classList.toggle("sel",b.dataset.nav===nav)});
 }
 /* Tarree namootaa tokko, hojii lama kophaa kophaa:
-   💬 Chat (Profile jala) = ergaa, sagalee, location qofa;
+   💬 Chat (Profile jala) = ergaa, emoji, sagalee, location, suuraa;
    📞 Audio Call / 🎥 Video Call (Profile irratti kophaa) =
    nama tuqnaan kallattiin bilbilama, Chat hin banamu. */
 function syncMsgListTitle(){
@@ -3342,7 +3464,7 @@ function openContactList(){
 function openChat(){
   if(typeof pendingCallKind!=="undefined")pendingCallKind="";
   openContactList();
-  toast("💬 Chat — ergaa, sagalee, location");
+  toast("💬 Chat — ergaa, emoji, sagalee, location, suuraa");
 }
 function goCalls(kind){
   if(typeof pendingCallKind!=="undefined")pendingCallKind=kind||"";
@@ -4298,7 +4420,7 @@ function renderProfile(){
     '</div>'+
     '<div class="p-quick">'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
-        'aria-label="Chat — ergaa, sagalee, location">💬 Chat</button>'+
+        'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa">💬 Chat</button>'+
       '<button type="button" data-p-call="video"><svg class="ic"><use href="#i-video"/></svg>Video Call</button>'+
       '<button type="button" data-p-call="audio"><svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
@@ -6019,7 +6141,7 @@ async function loadContacts(force){
 /* ---------- Chat kophaa + Audio/Video Call kophaa ----------
    Tarree namootaa: active row + tarree contact.
    💬 Chat (Profile jala kophaa): nama tuqnaan thread banama —
-   ergaa barreeffamaa, sagalee, location qofa (Supabase
+   ergaa barreeffamaa, emoji, sagalee, location, suuraa (Supabase
    public.messages); Audio/Video Call thread keessa hin jiru.
    📞 Audio Call / 🎥 Video Call (Profile irratti kophaa):
    nama tuqnaan kallattiin bilbilama, Chat hin banamu.
@@ -6151,7 +6273,7 @@ function contactListTap(e){
   var b=e.target.closest("[data-contact-open]");if(!b)return;
   var c=findContact(b.dataset.contactOpen);if(!c)return;
   /* Audio/Video Call kophaa: nama tuqnaan kallattiin bilbilama.
-     Chat kophaa: thread ergaa/sagalee/location banama. */
+     Chat kophaa: thread ergaa/emoji/sagalee/location/suuraa banama. */
   if(pendingCallKind)startContactCall(c,pendingCallKind);
   else openThread(c);
 }
@@ -6194,6 +6316,8 @@ function closeThread(){
   stopVoice();cancelVoiceRec();
   $("attachSheet").hidden=true;
   $("locConfirm").hidden=true;locPending=null;
+  if(typeof closeEmojiPanel==="function")closeEmojiPanel();
+  if(typeof closePhotoUi==="function")closePhotoUi();
   threadContact=null;
   var th=$("msgThread"),lw=$("msgListWrap");
   if(th)th.hidden=true;
@@ -6214,8 +6338,9 @@ function renderThread(scrollBottom){
   $("threadAva").innerHTML=(c.avatar_url&&/^https:\/\//.test(String(c.avatar_url)))
     ?'<img src="'+esc(String(c.avatar_url))+'" alt="">':esc(initials(name));
 
-  /* Chat keessa ergaa qofa: barreeffama, sagalee, location.
-     Seenaan bilbilaa (Audio/Video) asitti hin mul'atu. */
+  /* Chat keessa ergaa qofa: barreeffama, emoji, sagalee,
+     location, suuraa. Seenaan bilbilaa (Audio/Video) asitti
+     hin mul'atu. */
   var items=[];
   peerMessages(c.id).forEach(function(m){
     items.push({t:new Date(m.created_at).getTime()||0,msg:m})});
@@ -6223,7 +6348,7 @@ function renderThread(scrollBottom){
 
   var html='<div class="thread-intro">'+contactAvaHtml(c,"ti-ava")+
     '<b>'+esc(name)+'</b><span>'+esc(on?"Amma online jira":contactHandle(c))+'</span>'+
-    '<span class="ti-hint">💬 Ergaa barreessi · 🎙 Mic qabiitii dubbadhu, ol harkisi lock · 📍 Location ergi</span>'+
+    '<span class="ti-hint">💬 Ergaa barreessi · 😊 Emoji · 🎙 Mic qabiitii dubbadhu, ol harkisi lock · 📷 Suuraa ergi · 📍 Location ergi</span>'+
     '</div>';
   var lastT=0;
   items.forEach(function(it){
@@ -6235,6 +6360,7 @@ function renderThread(scrollBottom){
       var mk=msgKind(it.msg);
       var bubble=mk==="voice"?voiceBubbleHtml(it.msg,mine)
         :mk==="location"?locationBubbleHtml(it.msg,mine)
+        :mk==="image"?imageBubbleHtml(it.msg,mine)
         :'<div class="t-bubble">'+esc(String(it.msg.body||""))+
           msgMetaHtml(it.msg,mine)+'</div>';
       html+='<div class="t-row '+(mine?"mine":"theirs")+'">'+
@@ -6245,14 +6371,31 @@ function renderThread(scrollBottom){
     html+='<p class="thread-note">Ergaan amma hin ergamu — '+
       'interneetii kee ilaaliitii deebi\'ii yaali.</p>';
   if(msgSetupNeeded)
-    html+='<p class="thread-note">🎙📍 Sagalee fi location amma '+
-      'hin ergamu — qindaa\'inni server hin xumuramne. '+
-      'Ergaa barreeffamaa ni hojjeta.</p>';
+    html+='<p class="thread-note">🎙📷📍 Sagalee, suuraa fi '+
+      'location amma hin ergamu — qindaa\'inni server hin '+
+      'xumuramne. Ergaa barreeffamaa fi emoji ni hojjeta.</p>';
   body.innerHTML=html;
   if(scrollBottom)body.scrollTop=body.scrollHeight;
   else body.scrollTop=prevTop+(body.scrollHeight-prevH);
 }
 $("threadBody").addEventListener("click",function(e){
+  var im=e.target.closest("[data-img-open]");
+  if(im){
+    var mm=null;
+    msgCache.forEach(function(x){
+      if(x.id===im.dataset.imgOpen)mm=x});
+    if(mm)openImgLightbox(mm);
+    return;
+  }
+  var rt=e.target.closest("[data-img-retry]");
+  if(rt){
+    var rm=null;
+    msgCache.forEach(function(x){
+      if(x.id===rt.dataset.imgRetry)rm=x});
+    if(rm){delete imgUrlFailed[rm.media_path];ensureImgUrl(rm);
+      renderThread(false)}
+    return;
+  }
   var v=e.target.closest("[data-voice-play]");
   if(v){
     var m=null;
@@ -6399,8 +6542,14 @@ $("threadForm").addEventListener("submit",async function(e){
   }
 });
 
-/* ---------- Chat akka WhatsApp: sagalee + location ----------
+/* ---------- Chat akka WhatsApp: emoji + sagalee + location + suuraa ----------
    Maqaan kutaa kanaa "Chat" dha. Barreeffamni durii ni jiraata;
+   😊 emoji button bitaa composer: emoji filatame ergaa keessa
+   galcha, ergaa emoji qofaas erguun ni danda'ama.
+   📷 kaameraa mirga composer (attach bira): suuraa kaasi ykn
+   filadhu, erguu dura ilaali, yaada dabaluun ni danda'ama;
+   suuraan bucket iccitii "chat-images" keessa kuufamee nama
+   lamaan qofaaf mul'ata, tuqnaan guddaa ta'ee banama.
    🎙 mic qabiitii dubbachuun sagalee waraabama (ol harkisnaan
    lock ta'ee harka malee itti fufa, bitaatti harkisnaan ni
    dhiifama, gadhiisnaan ni ergama; lock keessatti dhaabnaan
@@ -6409,15 +6558,15 @@ $("threadForm").addEventListener("submit",async function(e){
    irratti kuufamee nama lamaan qofaaf mul'ata (RLS: folder
    jalqabaa = ergaa, lammaffaa = simataa). 📍 location ati yoo
    tuqtee mirkaneessite qofa ergama — hordoffiin hin jiru.
-   Kaameraan composer keessa hin jiru (mallatteeffameera);
    Audio/Video Call Chat keessa hin jiru — Profile irratti
    button kophaa isaanii qabu.
    SQL haaraa yeroo tokko Supabase keessatti Run godhi (MSG_SQL,
    Website Koo → Eegumsa Baraka keessaa copy godhama). Hanga
-   sanaatti barreeffamni ni hojjeta; sagalee/location dogoggora
-   qindaa'inaa agarsiisa, sobaan "ergameera" hin jedhu. */
+   sanaatti barreeffamni fi emoji ni hojjeta; sagalee/suuraa/
+   location dogoggora qindaa'inaa agarsiisa, sobaan
+   "ergameera" hin jedhu. */
 var MSG_SQL=[
-"-- Baraka Chat: ergaa sagalee + location (Contact friend Baraka).",
+"-- Baraka Chat: sagalee + location + suuraa (Contact friend Baraka).",
 "-- SQL kana Supabase SQL Editor keessatti yeroo tokko Run godhi.",
 "alter table public.messages",
 "  add column if not exists kind text not null default 'text';",
@@ -6431,14 +6580,11 @@ var MSG_SQL=[
 "  add column if not exists longitude double precision;",
 "alter table public.messages",
 "  add column if not exists read_at timestamptz;",
-"do $$ begin",
-"  if not exists (select 1 from pg_constraint",
-"      where conname = 'messages_kind_check') then",
-"    alter table public.messages",
-"      add constraint messages_kind_check",
-"      check (kind in ('text','voice','location'));",
-"  end if;",
-"end $$;",
+"alter table public.messages",
+"  drop constraint if exists messages_kind_check;",
+"alter table public.messages",
+"  add constraint messages_kind_check",
+"  check (kind in ('text','voice','location','image'));",
 "grant select, insert on public.messages to authenticated;",
 "grant update (read_at) on public.messages to authenticated;",
 "drop policy if exists \"baraka messages read mark\"",
@@ -6471,6 +6617,31 @@ var MSG_SQL=[
 "create policy \"baraka voice delete own\" on storage.objects",
 "  for delete to authenticated using (",
 "    bucket_id = 'voice-messages' and",
+"    (storage.foldername(name))[1] = auth.uid()::text);",
+"insert into storage.buckets",
+"  (id, name, public, file_size_limit, allowed_mime_types)",
+"values ('chat-images', 'chat-images', false, 10485760,",
+"  array['image/jpeg','image/png','image/webp','image/gif',",
+"        'image/heic','image/heif'])",
+"on conflict (id) do update set public = false,",
+"  file_size_limit = 10485760,",
+"  allowed_mime_types = excluded.allowed_mime_types;",
+"drop policy if exists \"baraka chat image send\" on storage.objects;",
+"create policy \"baraka chat image send\" on storage.objects",
+"  for insert to authenticated with check (",
+"    bucket_id = 'chat-images' and",
+"    (storage.foldername(name))[1] = auth.uid()::text);",
+"drop policy if exists \"baraka chat image read\" on storage.objects;",
+"create policy \"baraka chat image read\" on storage.objects",
+"  for select to authenticated using (",
+"    bucket_id = 'chat-images' and (",
+"      (storage.foldername(name))[1] = auth.uid()::text or",
+"      (storage.foldername(name))[2] = auth.uid()::text));",
+"drop policy if exists \"baraka chat image delete own\"",
+"  on storage.objects;",
+"create policy \"baraka chat image delete own\" on storage.objects",
+"  for delete to authenticated using (",
+"    bucket_id = 'chat-images' and",
 "    (storage.foldername(name))[1] = auth.uid()::text);"].join("\n");
 var msgSetupNeeded=false,msgReadUnavailable=false;
 var voicePlayer={id:"",audio:null,urlCache:{}};
@@ -6482,7 +6653,7 @@ var voiceGesture={active:false,pointerId:null,startX:0,startY:0,
 var locPending=null,locBusy=false,locSending=false;
 function msgKind(m){
   var k=m&&m.kind;
-  return (k==="voice"||k==="location")?k:"text";
+  return (k==="voice"||k==="location"||k==="image")?k:"text";
 }
 function fmtVoiceDur(sec){
   sec=Math.max(0,Math.round(sec||0));
@@ -6497,6 +6668,10 @@ function msgPreview(m){
   if(k==="voice")return "🎙 Ergaa sagalee"+
     (m.duration_seconds?" · "+fmtVoiceDur(m.duration_seconds):"");
   if(k==="location")return "📍 Location";
+  if(k==="image"){
+    var cap=String((m&&m.body)||"");
+    return "📷 Suuraa"+(cap&&cap!=="📷 Suuraa"?" · "+cap:"");
+  }
   return String((m&&m.body)||"");
 }
 function msgMetaHtml(m,mine){
@@ -6556,6 +6731,8 @@ function isMsgSetupError(e){
     s.indexOf("could not find")>=0||
     s.indexOf("kind")>=0||s.indexOf("media_path")>=0||
     s.indexOf("latitude")>=0||s.indexOf("read_at")>=0||
+    s.indexOf("messages_kind_check")>=0||
+    s.indexOf("check constraint")>=0||s.indexOf("23514")>=0||
     s.indexOf("pgrst204")>=0||s.indexOf("42703")>=0||
     s.indexOf("42p01")>=0||s.indexOf("row-level security")>=0||
     s.indexOf("permission denied")>=0;
@@ -6678,10 +6855,14 @@ function showComposerMode(mode){
   $("voiceLockHint").hidden=!hold;
   $("threadInput").hidden=hold;
   $("threadAttach").hidden=hold;
+  $("threadEmoji").hidden=hold;
+  $("threadCamera").hidden=hold;
   if(hold){$("threadMic").hidden=false;$("threadSend").hidden=true}
   if(mode!=="compose"){
     $("attachSheet").hidden=true;
     $("locConfirm").hidden=true;
+    if(typeof closeEmojiPanel==="function")closeEmojiPanel();
+    $("photoSheet").hidden=true;
   }
   if(mode==="compose")resetMicGestureUI();
 }
@@ -6939,6 +7120,332 @@ async function sendLocation(){
   locSending=false;
   $("locSend").disabled=false;
 }
+/* ---------- emoji (button bitaa composer, akka WhatsApp) ---------- */
+var CHAT_EMOJIS=["😀","😁","😂","🤣","😊","😍","😘","😎",
+  "🤔","😴","😢","😭","😱","🥳","😇","🙏",
+  "❤️","💚","💛","🔥","✨","🎉","🌹","🌙",
+  "👍","👏","🙌","💪","👌","✌️","🤝","👋",
+  "☕","🍵","🍞","🍎","🌍","☀️","⭐","🕌",
+  "📚","✏️","🎓","💡","✅","❌","⚠️","💯",
+  "🐪","🦁","🐎","🌴","🌧️","⚽","🎵","📷"];
+function closeEmojiPanel(){
+  var p=$("emojiPanel");if(p)p.hidden=true;
+  var b=$("threadEmoji");
+  if(b){b.classList.remove("on");b.setAttribute("aria-expanded","false")}
+}
+function insertEmoji(em){
+  var input=$("threadInput");
+  var start=input.selectionStart==null?input.value.length
+    :input.selectionStart;
+  var end=input.selectionEnd==null?start:input.selectionEnd;
+  var next=input.value.slice(0,start)+em+input.value.slice(end);
+  if(next.length>1000){toast("⚠️ Ergaan baay'ee dheeraa dha");return}
+  input.value=next;
+  var pos=start+em.length;
+  try{input.setSelectionRange(pos,pos)}catch(e){}
+  syncComposerBtns();
+}
+function emojiBackspace(){
+  var input=$("threadInput");
+  var start=input.selectionStart==null?input.value.length
+    :input.selectionStart;
+  var end=input.selectionEnd==null?start:input.selectionEnd;
+  if(start===end&&start>0){
+    /* Emoji tokko guutummaatti haqi (surrogate/ZWJ waliin) */
+    var before=input.value.slice(0,start);
+    var seg=before;
+    try{
+      if(typeof Intl!=="undefined"&&Intl.Segmenter){
+        var parts=Array.from(new Intl.Segmenter(undefined,
+          {granularity:"grapheme"}).segment(before));
+        if(parts.length)
+          seg=before.slice(0,before.length-
+            parts[parts.length-1].segment.length);
+      }else seg=before.replace(/.$/u,"");
+    }catch(e){seg=before.slice(0,-1)}
+    input.value=seg+input.value.slice(end);
+    try{input.setSelectionRange(seg.length,seg.length)}catch(e){}
+  }else{
+    input.value=input.value.slice(0,start)+input.value.slice(end);
+    try{input.setSelectionRange(start,start)}catch(e){}
+  }
+  syncComposerBtns();
+}
+(function buildEmojiGrid(){
+  var grid=$("emojiGrid");if(!grid)return;
+  grid.innerHTML=CHAT_EMOJIS.map(function(em){
+    return '<button type="button" data-emoji="'+em+
+      '" aria-label="Emoji '+em+'">'+em+'</button>';
+  }).join("")+'<button type="button" class="emoji-back" '+
+    'data-emoji-back aria-label="Duubatti haqi">⌫</button>';
+})();
+$("emojiGrid").addEventListener("click",function(e){
+  if(e.target.closest("[data-emoji-back]")){emojiBackspace();return}
+  var b=e.target.closest("[data-emoji]");
+  if(b)insertEmoji(b.dataset.emoji);
+});
+$("threadEmoji").addEventListener("click",function(){
+  var p=$("emojiPanel"),open=p.hidden;
+  if(open){
+    $("attachSheet").hidden=true;
+    $("photoSheet").hidden=true;
+    $("locConfirm").hidden=true;
+    p.hidden=false;
+    this.classList.add("on");
+    this.setAttribute("aria-expanded","true");
+  }else closeEmojiPanel();
+});
+
+/* ---------- suuraa (kaameraa mirga composer, akka WhatsApp) ----------
+   Kaasi ykn filadhu → erguu dura ilaali (+ yaada) → ergi.
+   Bucket iccitii "chat-images": folder jalqabaa = ergaa,
+   lammaffaa = simataa; nama lamaan qofaatu arga. */
+var photoPending={blob:null,mime:"",url:"",sending:false};
+var imgUrlCache={},imgUrlPending={},imgUrlFailed={};
+function closePhotoUi(){
+  $("photoSheet").hidden=true;
+  $("threadCamera").setAttribute("aria-expanded","false");
+  if(photoPending.url&&!photoPending.keepUrl)
+    URL.revokeObjectURL(photoPending.url);
+  photoPending={blob:null,mime:"",url:"",sending:false};
+  $("photoPreview").hidden=true;
+  $("photoPreviewImg").removeAttribute("src");
+  $("photoCaption").value="";
+  $("photoSend").disabled=false;
+  closeImgLightbox();
+}
+function closeImgLightbox(){
+  var lb=$("imgLightbox");if(lb)lb.hidden=true;
+  var im=$("imgLightboxImg");if(im)im.removeAttribute("src");
+}
+function imageCaption(m){
+  var cap=String((m&&m.body)||"");
+  return cap==="📷 Suuraa"?"":cap;
+}
+function ensureImgUrl(m){
+  var path=m&&m.media_path;
+  if(!path||imgUrlCache[path]||imgUrlPending[path]||
+     imgUrlFailed[path])return;
+  imgUrlPending[path]=true;
+  sb.storage.from("chat-images").createSignedUrl(path,3600)
+    .then(function(res){
+      delete imgUrlPending[path];
+      if(res.error||!res.data||!res.data.signedUrl)
+        throw res.error||new Error("signed url");
+      imgUrlCache[path]=res.data.signedUrl;
+      if(threadContact)renderThread(false);
+    }).catch(function(){
+      delete imgUrlPending[path];
+      imgUrlFailed[path]=true;
+      if(threadContact)renderThread(false);
+    });
+}
+function imageBubbleHtml(m,mine){
+  var cap=imageCaption(m);
+  var url=m.media_path?imgUrlCache[m.media_path]:"";
+  var media;
+  if(url){
+    media='<button class="img-open" type="button" data-img-open="'+
+      esc(m.id)+'" aria-label="Suuraa guddaa ilaali">'+
+      '<img src="'+esc(url)+'" alt="Suuraa ergame" loading="lazy">'+
+      (cap?"":'<span class="img-meta">'+msgMetaHtml(m,mine)+
+        '</span>')+'</button>';
+  }else if(m.media_path&&imgUrlFailed[m.media_path]){
+    media='<button class="img-ph" type="button" data-img-retry="'+
+      esc(m.id)+'">📷 Suuraa banuu hin dandeenye — '+
+      'deebi\'ii yaaluuf tuqi</button>';
+  }else{
+    ensureImgUrl(m);
+    media='<div class="img-ph">📷 Suuraa fe\'amaa jira…</div>';
+  }
+  return '<div class="t-bubble img-bubble">'+media+
+    (cap?'<div class="img-cap">'+esc(cap)+
+      msgMetaHtml(m,mine)+'</div>'
+      :(url?"":'<span class="loc-meta">'+msgMetaHtml(m,mine)+
+        '</span>'))+'</div>';
+}
+function openImgLightbox(m){
+  var url=m.media_path?imgUrlCache[m.media_path]:"";
+  if(!url)return;
+  var mine=m.from_id===myCallId();
+  var who=mine?"Ati":(threadContact?contactName(threadContact):"Baraka");
+  $("imgLightboxTitle").textContent=who+" · "+fmtClock(m.created_at);
+  $("imgLightboxImg").src=url;
+  var cap=imageCaption(m);
+  $("imgLightboxCap").textContent=cap;
+  $("imgLightboxCap").hidden=!cap;
+  $("imgLightbox").hidden=false;
+}
+$("imgLightboxClose").addEventListener("click",closeImgLightbox);
+$("imgLightbox").addEventListener("click",function(e){
+  if(e.target===this||e.target.classList.contains("lb-body"))
+    closeImgLightbox();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    if(!$("imgLightbox").hidden)closeImgLightbox();
+    else if(!$("photoPreview").hidden&&!photoPending.sending)
+      closePhotoUi();
+    else closeEmojiPanel();
+  }
+});
+function photoExt(mime){
+  if(mime==="image/png")return ".png";
+  if(mime==="image/webp")return ".webp";
+  if(mime==="image/gif")return ".gif";
+  if(mime==="image/heic")return ".heic";
+  if(mime==="image/heif")return ".heif";
+  return ".jpg";
+}
+/* Suuraa guddaa xiqqeessi (max 1600px, JPEG) — kuusaa fi
+   interneetii qusata. Yoo hin danda'amne original fayyadama. */
+function shrinkPhoto(file){
+  return new Promise(function(resolve){
+    if(file.type==="image/gif"&&file.size<=10485760){
+      resolve({blob:file,mime:file.type});return;
+    }
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth,h=img.naturalHeight;
+        var scale=Math.min(1,1600/Math.max(w,h));
+        if(scale===1&&file.size<=900000&&
+           /image\/(jpeg|png|webp)/.test(file.type)){
+          URL.revokeObjectURL(url);
+          resolve({blob:file,mime:file.type});return;
+        }
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(w*scale));
+        cv.height=Math.max(1,Math.round(h*scale));
+        var cx=cv.getContext("2d");
+        cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+        cx.drawImage(img,0,0,cv.width,cv.height);
+        URL.revokeObjectURL(url);
+        if(cv.toBlob){
+          cv.toBlob(function(b){
+            if(b&&b.size<=10485760)
+              resolve({blob:b,mime:"image/jpeg"});
+            else resolve({blob:file,mime:file.type});
+          },"image/jpeg",0.85);
+        }else resolve({blob:file,mime:file.type});
+      }catch(e){
+        URL.revokeObjectURL(url);
+        resolve({blob:file,mime:file.type});
+      }
+    };
+    img.onerror=function(){
+      URL.revokeObjectURL(url);
+      resolve({blob:file,mime:file.type});
+    };
+    img.src=url;
+  });
+}
+async function handlePhotoFile(file){
+  if(!file)return;
+  if(!threadContact)return;
+  if(!myCallId()){showLogin();return}
+  var isImg=/^image\//.test(file.type||"")||
+    /\.(heic|heif)$/i.test(file.name||"");
+  if(!isImg){toast("⚠️ File kun suuraa miti — suuraa filadhu");return}
+  if(file.size>25*1024*1024){
+    toast("⚠️ Suuraan baay'ee guddaa dha — suuraa xiqqaa filadhu");
+    return;
+  }
+  toast("📷 Suuraan qophaa'aa jira…");
+  var out=await shrinkPhoto(file);
+  if(out.blob.size>10485760){
+    toast("⚠️ Suuraan baay'ee guddaa dha (10MB ol) — "+
+      "suuraa xiqqaa filadhu");
+    return;
+  }
+  if(photoPending.url)URL.revokeObjectURL(photoPending.url);
+  photoPending={blob:out.blob,mime:out.mime||"image/jpeg",
+    url:URL.createObjectURL(out.blob),sending:false};
+  $("photoPreviewImg").src=photoPending.url;
+  $("photoCaption").value="";
+  $("photoSend").disabled=false;
+  closeEmojiPanel();
+  $("photoSheet").hidden=true;
+  $("photoPreview").hidden=false;
+}
+async function sendPhoto(){
+  if(!photoPending.blob||!threadContact||photoPending.sending)return;
+  if(!myCallId()){showLogin();return}
+  photoPending.sending=true;
+  $("photoSend").disabled=true;
+  var me=myCallId(),peer=threadContact.id;
+  var cap=$("photoCaption").value.trim().slice(0,500);
+  var path=me+"/"+peer+"/"+Date.now()+"-"+
+    Math.random().toString(36).slice(2,10)+photoExt(photoPending.mime);
+  try{
+    var up=await sb.storage.from("chat-images")
+      .upload(path,photoPending.blob,
+        {contentType:photoPending.mime,upsert:false});
+    if(up.error)throw up.error;
+    var res=await sb.from("messages").insert({
+      from_id:me,to_id:peer,kind:"image",
+      body:cap||"📷 Suuraa",media_path:path
+    }).select().single();
+    if(res.error){
+      try{await sb.storage.from("chat-images")
+        .remove([path])}catch(e){}
+      throw res.error;
+    }
+    msgSetupNeeded=false;
+    /* Preview URL bubble keessatti itti fufa — signed URL
+       eeguu hin barbaachisu. */
+    imgUrlCache[path]=photoPending.url;
+    photoPending.keepUrl=true;
+    upsertMessage(res.data);
+    closePhotoUi();
+    renderThread(true);renderContacts();
+    toast("📷 Suuraan ergameera ✓");
+  }catch(e){
+    photoPending.sending=false;
+    $("photoSend").disabled=false;
+    if(isMsgSetupError(e))msgSetupFail("Suuraan");
+    else toast("⚠️ Suuraan hin ergamne — interneetii "+
+      "ilaaliitii deebi'ii ergi");
+  }
+}
+$("threadCamera").addEventListener("click",function(){
+  var sheet=$("photoSheet"),open=sheet.hidden;
+  if(open){
+    $("attachSheet").hidden=true;
+    $("locConfirm").hidden=true;
+    closeEmojiPanel();
+    sheet.hidden=false;
+    this.setAttribute("aria-expanded","true");
+  }else{
+    sheet.hidden=true;
+    this.setAttribute("aria-expanded","false");
+  }
+});
+$("photoCamera").addEventListener("click",function(){
+  $("photoSheet").hidden=true;
+  $("photoCamInput").click();
+});
+$("photoGallery").addEventListener("click",function(){
+  $("photoSheet").hidden=true;
+  $("photoGalInput").click();
+});
+$("photoCamInput").addEventListener("change",function(){
+  var f=this.files&&this.files[0];this.value="";
+  handlePhotoFile(f);
+});
+$("photoGalInput").addEventListener("change",function(){
+  var f=this.files&&this.files[0];this.value="";
+  handlePhotoFile(f);
+});
+$("photoPreviewCancel").addEventListener("click",function(){
+  if(!photoPending.sending)closePhotoUi();
+});
+$("photoSend").addEventListener("click",sendPhoto);
+$("photoCaption").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();sendPhoto()}
+});
+
 /* ---------- mic qabi / ol harkisi lock / bitaatti harkisi dhiisi /
    gadhiisi ergi (akka WhatsApp) ---------- */
 function voiceVibrate(ms){
@@ -7076,7 +7583,11 @@ $("voicePreviewAudio").addEventListener("ended",function(){
 $("threadAttach").addEventListener("click",function(){
   var sheet=$("attachSheet");
   sheet.hidden=!sheet.hidden;
-  if(!sheet.hidden)$("locConfirm").hidden=true;
+  if(!sheet.hidden){
+    $("locConfirm").hidden=true;
+    $("photoSheet").hidden=true;
+    closeEmojiPanel();
+  }
 });
 $("attachLocation").addEventListener("click",askLocation);
 $("locCancel").addEventListener("click",function(){
@@ -8789,22 +9300,28 @@ async function secRunCheck(){
     "SQL eegumsaa run godhi — ban amma hin jiru.");
   var voiceCols=await probe("messages",
     "id,kind,media_path,duration_seconds,latitude,longitude,read_at");
-  var bucketOk=false;
+  var bucketOk=false,imgBucketOk=false;
   if(client){
     try{
       var bl=await client.storage.from("voice-messages")
         .list("",{limit:1});
       bucketOk=!bl.error;
     }catch(e){}
+    try{
+      var il=await client.storage.from("chat-images")
+        .list("",{limit:1});
+      imgBucketOk=!il.error;
+    }catch(e){}
   }
-  row(voiceCols==="ok"&&bucketOk,"🎙📍 Chat: sagalee + location",
-    "Ergaa sagalee fi location Chat keessatti ni hojjeta — "+
-    "nama lamaan qofaaf, iccitiidhaan.",
+  row(voiceCols==="ok"&&bucketOk&&imgBucketOk,
+    "🎙📷📍 Chat: sagalee + suuraa + location",
+    "Ergaa sagalee, suuraa fi location Chat keessatti ni "+
+    "hojjeta — nama lamaan qofaaf, iccitiidhaan.",
     voiceCols!=="ok"
-      ?"SQL Chat (sagalee + location) run godhi — button isaa "+
-       "Eegumsa Baraka keessa jira."
-      :"Kuusaan sagalee (bucket voice-messages) hin jiru — "+
-       "SQL Chat run godhi.");
+      ?"SQL Chat (sagalee + suuraa + location) run godhi — "+
+       "button isaa Eegumsa Baraka keessa jira."
+      :"Kuusaan sagalee/suuraa (bucket voice-messages / "+
+       "chat-images) hin jiru — SQL Chat run godhi.");
   secState.check={rows:rows,at:new Date()};
   secState.checking=false;
   secLoadOwnerData();
@@ -9057,7 +9574,7 @@ function secSectionHtml(){
       '<button class="btn ghost wide" type="button" data-sec-act="sql">'+
         '📋 SQL Eegumsaa Copy Godhi</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="msg-sql">'+
-        '📋 SQL Chat (Sagalee + Location) Copy Godhi</button>'+
+        '📋 SQL Chat (Sagalee + Suuraa + Location) Copy Godhi</button>'+
     '</div>'+
     secCheckHtml()+
     secReportsHtml()+
