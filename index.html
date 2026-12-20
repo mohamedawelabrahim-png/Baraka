@@ -821,6 +821,73 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-sheet .ls-invite{background:#fff;color:#161823}
 .live-sheet .ls-mute{background:rgba(255,255,255,.14);color:#fff}
 .live-sheet .ls-end{background:#fe2c55;color:#fff}
+/* ===== GAMES 4 akka TikTok: PK / Play Together / Poll & Gift Vote / Interactive ===== */
+.live-games-btn{border:0;background:linear-gradient(135deg,#7c3aed,#fe2c55);color:#fff;
+  border-radius:999px;font-weight:900;padding:9px 14px;font-size:.88rem;flex:none}
+.live-games-btn:active{transform:scale(.95)}
+.pk-bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px;
+  background:rgba(10,10,14,.82);color:#fff;font-weight:900;font-size:.86rem}
+.pk-bar[hidden]{display:none}
+.pk-bar .pk-name{max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-bar .pk-score{color:#ffd98a;font-variant-numeric:tabular-nums}
+.pk-track{flex:1;height:14px;border-radius:999px;overflow:hidden;display:flex;background:#25c4ee;min-width:40px}
+.pk-track i{display:block;height:100%;background:#fe2c55;transition:width .35s ease}
+.pk-bar .pk-time{font-variant-numeric:tabular-nums;color:#fff}
+.pk-bar button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;
+  min-width:40px;height:40px;font-size:1.05rem;font-weight:900;padding:0 10px}
+.pk-bar button:active{transform:scale(.93)}
+.game-grid{display:grid;gap:10px;margin-top:12px}
+.game-card{display:flex;gap:12px;align-items:center;text-align:start;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.07);color:#fff;border-radius:18px;padding:14px;width:100%}
+.game-card:active{transform:scale(.98)}
+.game-card .g-ic{font-size:2.1rem;flex:none;width:52px;height:52px;display:grid;place-items:center;
+  border-radius:15px;background:rgba(255,255,255,.1)}
+.game-card b{display:block;font-size:1.02rem;line-height:1.25}
+.game-card span{color:#b9bec7;font-weight:650;font-size:.87rem;line-height:1.45}
+.game-back{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;
+  font-weight:900;padding:10px 16px;margin-bottom:10px}
+.game-big{width:100%;border:0;border-radius:999px;background:#fe2c55;color:#fff;
+  font-weight:900;padding:15px 16px;font-size:1rem;margin-top:12px}
+.game-big:active{transform:scale(.97)}
+.game-big.alt{background:#fff;color:#161823}
+.game-score{display:flex;align-items:center;gap:10px;margin:14px 0 4px;text-align:center}
+.game-score .side{flex:1;background:rgba(255,255,255,.07);border-radius:16px;padding:12px 6px;min-width:0}
+.game-score .side b{display:block;font-size:1.7rem;color:#ffd98a;font-variant-numeric:tabular-nums}
+.game-score .side span{display:block;color:#d8d8dc;font-weight:800;font-size:.85rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-score .vs{font-weight:900;color:#fe2c55;font-size:1.05rem}
+.game-time{text-align:center;font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;margin:8px 0}
+.tap-arena{width:100%;border:0;border-radius:22px;padding:30px 10px;font-size:3.4rem;line-height:1.15;
+  background:linear-gradient(145deg,#7c3aed,#fe2c55);color:#fff;font-weight:900}
+.tap-arena:active{transform:scale(.97)}
+.tap-arena small{display:block;font-size:1rem;margin-top:6px}
+.poll-opt{width:100%;text-align:start;border:1.5px solid rgba(255,255,255,.2);color:#fff;
+  background:rgba(255,255,255,.07);border-radius:16px;padding:13px 14px;margin-top:10px;
+  font-weight:900;font-size:.98rem;position:relative;overflow:hidden}
+.poll-opt i{position:absolute;inset:0 auto 0 0;background:rgba(37,196,238,.35);display:block}
+.poll-opt em{position:relative;font-style:normal;display:flex;justify-content:space-between;gap:8px}
+.poll-opt.sel{border-color:#fe2c55}
+.poll-gift{width:100%;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;
+  font-weight:900;padding:11px 14px;margin-top:7px;font-size:.9rem}
+.game-gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.game-gifts button{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;
+  border-radius:16px;padding:13px 5px;font-weight:900;font-size:.86rem;line-height:1.35}
+.game-gifts button:active{transform:scale(.95)}
+.game-gifts .gg-ic{display:block;font-size:2.3rem;line-height:1.2}
+.game-gifts small{color:#f5c542;font-weight:900}
+.live-fx{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.fx-rose{position:absolute;top:-48px;font-size:2rem;animation:fxFall 2.6s ease-in forwards}
+@keyframes fxFall{to{transform:translateY(105dvh) rotate(300deg);opacity:.15}}
+.fx-car{position:absolute;left:-30%;bottom:16%;font-size:5.2rem;line-height:1;
+  animation:fxCar 2.8s ease-in-out forwards;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+@keyframes fxCar{0%{left:-30%}55%{left:38%}100%{left:105%}}
+.fx-lion{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;animation:fxLion 3.2s ease-out forwards}
+.fx-lion .fl-ic{font-size:8.5rem;line-height:1.05;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65))}
+.fx-lion b{background:rgba(0,0,0,.6);border-radius:999px;padding:9px 20px;font-size:1.05rem}
+@keyframes fxLion{0%{opacity:0;transform:scale(.55)}16%{opacity:1;transform:scale(1.07)}
+  30%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.fx-rose,.fx-car,.fx-lion{animation:none;opacity:0}}
 #liveTitleText{display:inline-block;max-width:34vw;overflow:hidden;
   text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
 .live-set-head{font-weight:900;color:#ffd98a;margin:18px 0 2px;font-size:.95rem}
@@ -2295,6 +2362,14 @@ body.nav-light .nav-badge{border-color:#fff}
         <button class="btn big whatsapp" id="liveJoinBtn" type="button"
           data-i18n="liveJoin">👥 Guest LIVE Seeni</button>
       </section>
+      <section class="live-card">
+        <h3>🎮 Games 4 — LIVE keessatti</h3>
+        <p>⚔️ <b>LIVE Match / PK</b> · 🤝 <b>Play Together</b><br>
+        🗳️ <b>Poll &amp; Gift Vote</b> · ✨ <b>Interactive Games</b><br>
+        LIVE seeniitii gubbaa <b>🎮 Games</b> tuqi.</p>
+        <p style="margin-bottom:0">🎁 Gift: 🌹 <b>Ababa</b> · 🦁 <b>Leenca</b> ·
+        🚗 <b>Makina Diimtuu</b></p>
+      </section>
       <p class="le-sub" data-i18n="liveNote">🔔 Notification host yoo Baraka banee LIVE keessa jiru qofa dhufa.</p>
     </div>
 
@@ -2318,10 +2393,22 @@ body.nav-light .nav-badge{border-color:#fff}
         <span class="live-flame">🔥 LIVE · <span id="liveTimer">00:00</span><span
           id="liveTitleText"></span></span>
         <span class="spacer"></span>
+        <button class="live-games-btn" id="liveGamesBtn" type="button"
+          aria-label="Games 4 — PK, Play Together, Poll, Interactive">🎮 Games</button>
         <button class="live-gear" id="liveSettingsBtn" type="button"
           aria-label="Setting Guest LIVE">
           <svg class="ic"><use href="#i-gear"/></svg></button>
         <span class="live-trophy" title="Kennaa LIVE">🏆 <span id="liveGiftCount">0</span></span>
+      </div>
+      <div class="pk-bar" id="pkBar" hidden>
+        <span class="pk-name" id="pkLeftName">Ani</span>
+        <span class="pk-score" id="pkLeftScore">0</span>
+        <span class="pk-track"><i id="pkFill" style="width:50%"></i></span>
+        <span class="pk-score" id="pkRightScore">0</span>
+        <span class="pk-name" id="pkRightName">Guest</span>
+        <span class="pk-time" id="pkTime">1:00</span>
+        <button type="button" id="pkHeartBtn" aria-label="PK — qabxii dabali">❤️</button>
+        <button type="button" id="pkCloseBtn" aria-label="PK cufi">✕</button>
       </div>
       <div class="live-gridwrap" id="liveGridWrap" data-n="0">
         <div id="liveJitsiBox" aria-label="LIVE Baraka"></div>
@@ -2359,7 +2446,7 @@ body.nav-light .nav-badge{border-color:#fff}
           aria-label="Guest — seensisi / baasi">
           <svg class="ic"><use href="#i-users"/></svg>
           <span class="act-badge" id="liveKnockBadge" hidden>0</span></button>
-        <button class="live-act" id="liveRoseBtn" type="button" aria-label="Rose kennaa ergi">
+        <button class="live-act" id="liveRoseBtn" type="button" aria-label="Ababa kennaa ergi">
           <span class="act-emoji">🌹</span></button>
         <button class="live-act" id="liveGiftBtn" type="button" aria-label="Kennaa ergi">
           <span class="act-emoji">🎁</span></button>
@@ -2389,6 +2476,7 @@ body.nav-light .nav-badge{border-color:#fff}
         <div id="liveSettingsList"></div>
         <div id="liveGifters"></div>
         <div class="ls-actions">
+          <button class="ls-invite" id="liveSheetGames" type="button">🎮 Games 4 — PK · Play Together · Poll · Interactive</button>
           <button class="ls-invite" id="liveSheetInvite" type="button">👥 Guest afeeri</button>
           <button class="ls-mute" id="liveCoinsBtn" type="button">👛 Wallet · 🪙 Coins Biti (Recharge)</button>
           <button class="ls-mute" id="liveFlipCamBtn" type="button">🔄 Camera naanneessi</button>
@@ -2397,6 +2485,11 @@ body.nav-light .nav-badge{border-color:#fff}
           <button class="ls-mute" id="liveMuteAllBtn" type="button">🔇 Guest hunda mute godhi</button>
           <button class="ls-end" id="liveSheetEnd" type="button">🔴 LIVE xumuri</button>
         </div>
+      </div>
+      <div class="live-fx" id="liveFx" aria-hidden="true"></div>
+      <div class="live-sheet" id="liveGameSheet" role="dialog"
+        aria-label="Games 4 Baraka LIVE">
+        <div id="liveGameBody"></div>
       </div>
     </div>
   </div>
@@ -4484,6 +4577,7 @@ $("liveShareBtn").addEventListener("click",function(){
   openShareSheet("🔴 Baraka Guest LIVE",liveInviteText())});
 $("liveGuestsBtn").addEventListener("click",function(){
   $("liveSettingsSheet").classList.remove("on");
+  $("liveGameSheet").classList.remove("on");
   $("liveGuestsPanel").classList.toggle("on");renderLiveGuests();
 });
 $("liveRoseBtn").addEventListener("click",function(){
@@ -4578,6 +4672,7 @@ function renderLiveSettingsSheet(){
 }
 $("liveSettingsBtn").addEventListener("click",function(){
   $("liveGuestsPanel").classList.remove("on");
+  $("liveGameSheet").classList.remove("on");
   renderLiveSettingsSheet();
   $("liveSettingsSheet").classList.toggle("on");
 });
@@ -4734,6 +4829,7 @@ function endLive(silent){
   $("liveStage").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
   $("liveSettingsSheet").classList.remove("on");
+  if(typeof gameReset==="function")gameReset();
   renderLiveSeats();
   closeLiveEntry();
   if(!silent)toast(wasMode==="host"
@@ -4757,6 +4853,7 @@ function joinLive(code,name,mode){
   $("liveGiftCard").style.display="";
   $("liveSettingsSheet").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
+  if(typeof gameReset==="function")gameReset();
   setLiveAvUI();applyLiveSettings();
   $("liveEntry").style.display="none";
   $("liveStage").classList.add("on");
@@ -4927,17 +5024,21 @@ function joinLive(code,name,mode){
           " — "+(data.name||"Guest"),dia);
         trackGifter(data.name||"Guest",data.cost||1);
         if(effLiveSetting("giftFx"))
-          floatGift(data.icon||"🎁",data.cost||1,data.name||"Guest");
+          floatGift(data.icon||"🎁",data.cost||1,data.name||"Guest",data.giftId);
         if(effLiveSetting("giftSound"))beep();
         applyLiveSettings();
         if(effLiveSetting("giftChat"))
           liveChatAdd("Baraka","🎁 "+(data.name||"Guest")+" kennaa erge: "+
             (data.icon||"🎁")+" "+(data.gift||"Kennaa"));
+        if(typeof gameFxForGift==="function")
+          gameFxForGift(data.giftId||data.gift,data.name||"Guest");
         if(liveMode==="host")
           addInbox("like","🎁 "+(data.name||"Guest")+" — kennaa LIVE",
             (data.icon||"🎁")+" "+(data.gift||"Kennaa")+" siif ergemeera. 💎 +"+
             fmtNum(dia)+" Diamonds Wallet keetti dabalamaniiru.","live");
       }
+      else if(data.type==="game"){
+        if(typeof handleGameMsg==="function")handleGameMsg(data);}
       else if(data.type==="heart"){liveHeart(true);
         if(liveMode==="host")
           addInbox("like","❤️ "+(data.name||"Guest")+" — like godhe",
@@ -8170,7 +8271,9 @@ function openProfileQR(){
    qarshii namarraa hin hir'atu — payment provider yoo wal qabsiifame
    booda dhugaan kaffalama. */
 var GIFTS=[
- {id:"rose",icon:"🌹",name:"Rose",cost:1},
+ {id:"rose",icon:"🌹",name:"Ababa",cost:1},
+ {id:"lion",icon:"🦁",name:"Leenca",cost:29999},
+ {id:"redcar",icon:"🚗",name:"Makina Diimtuu",cost:7000},
  {id:"gg",icon:"👍",name:"GG",cost:1},
  {id:"icecream",icon:"🍦",name:"Ice Cream Cone",cost:1},
  {id:"baraka",icon:"🎵",name:"Baraka",cost:1},
@@ -8191,7 +8294,6 @@ var GIFTS=[
  {id:"moneygun",icon:"💸",name:"Money Gun",cost:500},
  {id:"galaxy",icon:"🌌",name:"Galaxy",cost:1000},
  {id:"castle",icon:"🏰",name:"Castle",cost:2000},
- {id:"lion",icon:"🦁",name:"Lion",cost:3000},
  {id:"whale",icon:"🐋",name:"Whale",cost:5000},
  {id:"dragon",icon:"🐉",name:"Dragon",cost:5000},
  {id:"jet",icon:"✈️",name:"Private Jet",cost:10000},
@@ -8224,7 +8326,9 @@ function giftById(id){
   for(var i=0;i<GIFTS.length;i++)if(GIFTS[i].id===id)return GIFTS[i];
   return GIFTS[0];
 }
-function floatGift(icon,cost,name){
+function floatGift(icon,cost,name,id){
+  /* Leenca fi Makina Diimtuu effect mataa isaanii qabu (Interactive) */
+  if(id==="lion"||id==="redcar")return;
   var stage=$("liveStage");
   if(Number(cost||0)>=100){
     var big=document.createElement("div");
@@ -8382,6 +8486,8 @@ function payRecharge(){
 function openGiftSheet(){
   var sel=giftById(selectedGiftId);
   var list=GIFTS.filter(function(g){
+    if(giftFilter==="featured")
+      return ["rose","lion","redcar"].indexOf(g.id)>=0;
     if(giftFilter==="small")return g.cost<=30;
     if(giftFilter==="big")return g.cost>=100;
     return true;
@@ -8398,6 +8504,7 @@ function openGiftSheet(){
     ((typeof effLiveValue==="function")?effLiveValue("giftGoal",50):50)+
     '</span></div>'+
     '<div class="gift-filters">'+chip("all","Hunda")+
+    chip("featured","⭐ Ababa · Leenca · Makina")+
     chip("small","🪙 Xixiqqoo")+chip("big","👑 Gurguddaa")+'</div>'+
     '<div class="gift-grid">'+list.map(function(g){
       return '<button class="gift-opt'+(g.id===selectedGiftId?" sel":"")+
@@ -8435,11 +8542,12 @@ function sendGift(id,keepSheet){
   walletLog("gift","🎁 "+gift.icon+" "+gift.name+" ergite",-gift.cost);
   if(typeof trackGifter==="function")trackGifter(myDisplayName,gift.cost);
   if(typeof effLiveSetting!=="function"||effLiveSetting("giftFx"))
-    floatGift(gift.icon,gift.cost,myDisplayName);
+    floatGift(gift.icon,gift.cost,myDisplayName,gift.id);
   if(typeof effLiveSetting!=="function"||effLiveSetting("giftChat"))
     liveChatAdd("Baraka","🎁 "+myDisplayName+" kennaa erge: "+gift.icon+" "+gift.name);
-  liveSend({type:"gift",name:myDisplayName,gift:gift.name,icon:gift.icon,
-    cost:gift.cost});
+  liveSend({type:"gift",name:myDisplayName,gift:gift.name,giftId:gift.id,
+    icon:gift.icon,cost:gift.cost});
+  if(typeof gameOnGift==="function")gameOnGift(gift);
   if(keepSheet!==false)openGiftSheet();
   toast("🎁 "+gift.icon+" "+gift.name+" ergemeera · 🪙 coins hafe: "+fmtNum(coins));
   return true;
@@ -8448,6 +8556,389 @@ $("liveGiftBtn").addEventListener("click",function(){
   if(typeof effLiveSetting==="function"&&!effLiveSetting("gifts")){
     toast("🎁 Kennaan host cufeera");return}
   openGiftSheet()});
+/* ===== GAMES 4 akka TikTok LIVE keessatti =====
+   1) LIVE Match / PK — daqiiqaa 1, ❤️ tuquu fi gift qabxii ta'a
+   2) Play Together — tap race sekondii 15, guest waliin
+   3) Poll & Gift Vote — filannoo lama, sagalee bilisaa ykn 🌹 Ababa
+   4) Interactive Games — gift screen jijjiira:
+      🌹 Ababa rooba, 🚗 Makina Diimtuu fiiga, 🦁 Leenca mul'ata
+   Qabxiin/sagaleen endpoint message dhaan guest bira ga'a. */
+var G={view:"menu",
+  pk:{on:false,ends:0,me:0,opp:0,oppName:"Guest",timer:null,done:""},
+  tap:{on:false,ends:0,me:0,opp:0,oppName:"Guest",timer:null,best:0,done:""},
+  poll:null};
+function gameOppName(){
+  var ids=Object.keys(liveParticipants);
+  return ids.length?liveParticipants[ids[0]]:"Guest";
+}
+function gameReset(){
+  if(G.pk.timer)clearInterval(G.pk.timer);
+  if(G.tap.timer)clearInterval(G.tap.timer);
+  G.view="menu";G.poll=null;
+  G.pk={on:false,ends:0,me:0,opp:0,oppName:"Guest",timer:null,done:""};
+  G.tap={on:false,ends:0,me:0,opp:0,oppName:"Guest",timer:null,
+    best:G.tap.best||0,done:""};
+  var bar=$("pkBar");if(bar)bar.hidden=true;
+  var sheet=$("liveGameSheet");if(sheet)sheet.classList.remove("on");
+  var fx=$("liveFx");if(fx)fx.innerHTML="";
+}
+function openGames(view){
+  $("liveSettingsSheet").classList.remove("on");
+  $("liveGuestsPanel").classList.remove("on");
+  G.view=view||"menu";
+  renderGameSheet();
+  $("liveGameSheet").classList.add("on");
+}
+$("liveGamesBtn").addEventListener("click",function(){
+  if($("liveGameSheet").classList.contains("on")){
+    $("liveGameSheet").classList.remove("on");return}
+  openGames("menu");
+});
+$("liveSheetGames").addEventListener("click",function(){openGames("menu")});
+function gameHead(title,sub){
+  return '<h3>'+title+'<span style="flex:1"></span>'+
+    '<button class="gc-close" type="button" data-gact="close" aria-label="Cufi"'+
+    ' style="border:0;background:transparent;color:#c9c9ce;width:36px;height:36px;'+
+    'display:grid;place-items:center;padding:0">'+
+    '<svg class="ic" style="width:20px;height:20px"><use href="#i-x"/></svg>'+
+    '</button></h3><p class="ls-sub">'+sub+'</p>';
+}
+function gameGiftBtns(){
+  return '<div class="game-gifts">'+
+    ["rose","redcar","lion"].map(function(id){
+      var g=giftById(id);
+      return '<button type="button" data-gact="gift-'+id+'">'+
+        '<span class="gg-ic">'+g.icon+'</span>'+esc(g.name)+
+        '<br><small>🪙 '+fmtNum(g.cost)+'</small></button>';
+    }).join("")+'</div>';
+}
+function renderGameSheet(){
+  var b=$("liveGameBody"),h="";
+  if(G.view==="menu"){
+    h=gameHead("🎮 Games 4","Tapha filadhu — guest LIVE keessa jiru waliin taphatta.")+
+    '<div class="game-grid">'+
+    '<button class="game-card" type="button" data-game="pk"><span class="g-ic">⚔️</span>'+
+      '<span><b>1. LIVE Match / PK</b><span>Daqiiqaa 1 wal dorgomi — '+
+      '❤️ fi gift (🌹 Ababa, 🚗 Makina Diimtuu, 🦁 Leenca) qabxii ta\'a.</span></span></button>'+
+    '<button class="game-card" type="button" data-game="tap"><span class="g-ic">🤝</span>'+
+      '<span><b>2. Play Together</b><span>Guest waliin tap race — sekondii 15 '+
+      'keessatti eenyu caalaa tuqa?</span></span></button>'+
+    '<button class="game-card" type="button" data-game="poll"><span class="g-ic">🗳️</span>'+
+      '<span><b>3. Poll &amp; Gift Vote</b><span>Gaaffii kaasi, namoonni filatu — '+
+      'sagalee bilisaa ykn 🌹 Ababa dhaan.</span></span></button>'+
+    '<button class="game-card" type="button" data-game="fx"><span class="g-ic">✨</span>'+
+      '<span><b>4. Interactive Games</b><span>Gift screen jijjiira: 🌹 Ababa rooba, '+
+      '🚗 Makina Diimtuu fiiga, 🦁 Leenca mul\'ata.</span></span></button>'+
+    '</div>';
+  }
+  else if(G.view==="pk"){
+    var pk=G.pk;
+    h='<button class="game-back" type="button" data-gact="menu">← Games</button>'+
+    gameHead("⚔️ LIVE Match / PK",
+      "Daqiiqaa 1: ❤️ tuqi (qabxii 1) ykn gift ergi — coins gift qabxii ta'a.")+
+    '<div class="game-score"><div class="side"><span>'+esc(myDisplayName)+
+      '</span><b id="pkMeScore">'+pk.me+'</b></div><span class="vs">VS</span>'+
+      '<div class="side"><span>'+esc(pk.oppName)+'</span><b id="pkOppScore">'+
+      pk.opp+'</b></div></div>'+
+    '<div class="game-time" id="pkSheetTime">'+
+      (pk.on?fmt(Math.max(0,Math.ceil((pk.ends-Date.now())/1000))):"1:00")+'</div>'+
+    (pk.done?'<p class="ls-sub" style="text-align:center;font-size:1rem">'+
+      esc(pk.done)+'</p>':"")+
+    (pk.on
+      ?'<button class="game-big" type="button" data-gact="pk-heart">❤️ Tuqi — qabxii +1</button>'
+      :'<button class="game-big" type="button" data-gact="pk-start">⚔️ PK Jalqabi (daqiiqaa 1)</button>')+
+    gameGiftBtns();
+  }
+  else if(G.view==="tap"){
+    var tp=G.tap;
+    h='<button class="game-back" type="button" data-gact="menu">← Games</button>'+
+    gameHead("🤝 Play Together",
+      "Tap race sekondii 15 — guest waliin wal dorgomi. Qabxii kee caalaa: "+
+      tp.best)+
+    '<div class="game-score"><div class="side"><span>'+esc(myDisplayName)+
+      '</span><b id="tapMeScore">'+tp.me+'</b></div><span class="vs">VS</span>'+
+      '<div class="side"><span>'+esc(tp.oppName)+'</span><b id="tapOppScore">'+
+      tp.opp+'</b></div></div>'+
+    '<div class="game-time" id="tapTime">'+
+      (tp.on?Math.max(0,Math.ceil((tp.ends-Date.now())/1000))+"s":"15s")+'</div>'+
+    (tp.done?'<p class="ls-sub" style="text-align:center;font-size:1rem">'+
+      esc(tp.done)+'</p>':"")+
+    (tp.on
+      ?'<button class="tap-arena" type="button" data-gact="tap-hit">👆<small>Tuqi! Tuqi! Tuqi!</small></button>'
+      :'<button class="game-big" type="button" data-gact="tap-start">🤝 Tap Race Jalqabi</button>');
+  }
+  else if(G.view==="poll"){
+    h='<button class="game-back" type="button" data-gact="menu">← Games</button>'+
+    gameHead("🗳️ Poll &amp; Gift Vote",
+      "Filannoo tuqiitii sagalee kenni, ykn 🌹 Ababa ergiitii sagalee dabali.");
+    if(G.poll){
+      var p=G.poll,tot=p.va+p.vb;
+      function opt(side,label,votes){
+        var pct=tot?Math.round(votes/tot*100):0;
+        return '<button class="poll-opt'+(p.myVote===side?" sel":"")+
+          '" type="button" data-gact="poll-vote-'+side+'"><i style="width:'+
+          pct+'%"></i><em><span>'+esc(label)+'</span><span>'+votes+
+          ' sagalee · '+pct+'%</span></em></button>'+
+          '<button class="poll-gift" type="button" data-gact="poll-gift-'+side+
+          '">🌹 Ababa ergi (🪙1) — sagalee +1 · '+esc(label)+'</button>';
+      }
+      h+='<p style="font-weight:900;font-size:1.05rem;margin:10px 0 0">'+
+        esc(p.q)+'</p>'+opt("a",p.a,p.va)+opt("b",p.b,p.vb)+
+        '<button class="game-big alt" type="button" data-gact="poll-new">'+
+        '🗳️ Poll haaraa uumi</button>';
+    }else{
+      h+='<label class="f" for="pollQ" style="color:#fff">Gaaffii</label>'+
+      '<input class="field" id="pollQ" maxlength="80" '+
+        'placeholder="Fakkeenya: Biyya kam caalaa jaallatta?">'+
+      '<label class="f" for="pollA" style="color:#fff">Filannoo 1</label>'+
+      '<input class="field" id="pollA" maxlength="40" placeholder="Fakkeenya: Itoophiyaa 🇪🇹">'+
+      '<label class="f" for="pollB" style="color:#fff">Filannoo 2</label>'+
+      '<input class="field" id="pollB" maxlength="40" placeholder="Fakkeenya: Sa\'uudii 🇸🇦">'+
+      '<button class="game-big" type="button" data-gact="poll-start">'+
+      '🗳️ Poll Jalqabi</button>';
+    }
+  }
+  else if(G.view==="fx"){
+    h='<button class="game-back" type="button" data-gact="menu">← Games</button>'+
+    gameHead("✨ Interactive Games",
+      "Gift ergi — screen LIVE ni jijjiirama, namni hundi arga.")+
+    gameGiftBtns()+
+    '<p class="ls-sub" style="margin-top:12px">🌹 <b>Ababa</b> — ababaan rooba<br>'+
+    '🚗 <b>Makina Diimtuu</b> — makinaan screen keessa fiiga<br>'+
+    '🦁 <b>Leenca</b> — leenci guddaan mul\'ata</p>'+
+    '<button class="game-big alt" type="button" data-gact="gift-open">'+
+    '🎁 Kennaa hunda ilaali</button>';
+  }
+  b.innerHTML=h;
+}
+/* --- Interactive effects: gift screen jijjiira --- */
+function gameFx(kind,name){
+  var fx=$("liveFx");if(!fx)return;
+  if(kind==="rose"){
+    for(var i=0;i<16;i++){
+      var r=document.createElement("span");
+      r.className="fx-rose";r.textContent="🌹";
+      r.style.left=(Math.random()*92)+"%";
+      r.style.animationDelay=(Math.random()*0.9)+"s";
+      r.style.fontSize=(1.5+Math.random()*1.4)+"rem";
+      fx.appendChild(r);
+      (function(el){setTimeout(function(){el.remove()},3800)})(r);
+    }
+  }else if(kind==="redcar"){
+    var c=document.createElement("span");
+    c.className="fx-car";c.textContent="🚗💨";
+    fx.appendChild(c);
+    setTimeout(function(){c.remove()},3000);
+  }else if(kind==="lion"){
+    var l=document.createElement("div");
+    l.className="fx-lion";
+    l.innerHTML='<span class="fl-ic">🦁</span><b>'+
+      esc(name||myDisplayName)+' · 🦁 Leenca ergeera!</b>';
+    fx.appendChild(l);
+    setTimeout(function(){l.remove()},3300);
+  }
+}
+function gameFxForGift(idOrName,name){
+  var map={rose:"rose",Ababa:"rose",redcar:"redcar",
+    "Makina Diimtuu":"redcar",lion:"lion",Leenca:"lion"};
+  var kind=map[idOrName];
+  if(kind)gameFx(kind,name);
+}
+function gameOnGift(gift){
+  gameFxForGift(gift.id,myDisplayName);
+  if(G.pk.on)pkAdd(gift.cost,true,true);
+}
+/* --- 1) LIVE Match / PK --- */
+function renderPk(){
+  var pk=G.pk,bar=$("pkBar");
+  bar.hidden=false;
+  $("pkLeftName").textContent=myDisplayName;
+  $("pkRightName").textContent=pk.oppName;
+  $("pkLeftScore").textContent=pk.me;
+  $("pkRightScore").textContent=pk.opp;
+  var tot=pk.me+pk.opp;
+  $("pkFill").style.width=(tot?Math.round(pk.me/tot*100):50)+"%";
+  var me=$("pkMeScore"),op=$("pkOppScore");
+  if(me)me.textContent=pk.me;
+  if(op)op.textContent=pk.opp;
+}
+function pkTick(){
+  var pk=G.pk,left=Math.max(0,Math.ceil((pk.ends-Date.now())/1000));
+  $("pkTime").textContent=fmt(left);
+  var st=$("pkSheetTime");if(st)st.textContent=fmt(left);
+  if(left<=0&&pk.on)pkFinish();
+}
+function pkStart(fromRemote,oppName){
+  var pk=G.pk;
+  pk.on=true;pk.me=0;pk.opp=0;pk.done="";
+  pk.oppName=oppName||gameOppName();
+  pk.ends=Date.now()+60000;
+  if(pk.timer)clearInterval(pk.timer);
+  pk.timer=setInterval(pkTick,250);
+  renderPk();pkTick();
+  if(G.view==="pk"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+  liveChatAdd("Baraka","⚔️ PK jalqabeera: "+myDisplayName+" VS "+pk.oppName+
+    " — daqiiqaa 1!");
+  if(!fromRemote)liveSend({type:"game",game:"pk",action:"start",
+    name:myDisplayName});
+}
+function pkAdd(points,mine,broadcast){
+  var pk=G.pk;if(!pk.on)return;
+  if(mine)pk.me+=points;else pk.opp+=points;
+  renderPk();
+  if(broadcast)liveSend({type:"game",game:"pk",action:"score",
+    name:myDisplayName,points:points});
+}
+function pkFinish(){
+  var pk=G.pk;pk.on=false;
+  if(pk.timer){clearInterval(pk.timer);pk.timer=null}
+  pk.done=pk.me>pk.opp?"🏆 Mo'atteetta! "+pk.me+" — "+pk.opp
+    :pk.me<pk.opp?"🏆 "+pk.oppName+" mo'ateera! "+pk.opp+" — "+pk.me
+    :"🤝 Wal qixa! "+pk.me+" — "+pk.opp;
+  $("pkTime").textContent="0:00";
+  liveChatAdd("Baraka","⚔️ PK xumurameera — "+pk.done);
+  toast("⚔️ "+pk.done);
+  if(G.view==="pk"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+}
+$("pkHeartBtn").addEventListener("click",function(){
+  if(G.pk.on)pkAdd(1,true,true);
+  else openGames("pk");
+});
+$("pkCloseBtn").addEventListener("click",function(){
+  $("pkBar").hidden=true;
+});
+/* --- 2) Play Together: tap race --- */
+function tapTick(){
+  var tp=G.tap,left=Math.max(0,Math.ceil((tp.ends-Date.now())/1000));
+  var el=$("tapTime");if(el)el.textContent=left+"s";
+  if(left<=0&&tp.on)tapFinish();
+}
+function tapStart(fromRemote,oppName){
+  var tp=G.tap;
+  tp.on=true;tp.me=0;tp.opp=0;tp.done="";
+  tp.oppName=oppName||gameOppName();
+  tp.ends=Date.now()+15000;
+  if(tp.timer)clearInterval(tp.timer);
+  tp.timer=setInterval(tapTick,250);
+  if(G.view==="tap"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+  liveChatAdd("Baraka","🤝 Play Together — tap race sekondii 15 jalqabeera!");
+  if(!fromRemote)liveSend({type:"game",game:"tap",action:"start",
+    name:myDisplayName});
+}
+function tapFinish(){
+  var tp=G.tap;tp.on=false;
+  if(tp.timer){clearInterval(tp.timer);tp.timer=null}
+  if(tp.me>tp.best)tp.best=tp.me;
+  tp.done=tp.me>tp.opp?"🏆 Mo'atteetta! Tuqaa "+tp.me+" — "+tp.opp
+    :tp.me<tp.opp?"🏆 "+tp.oppName+" mo'ateera! Tuqaa "+tp.opp+" — "+tp.me
+    :"🤝 Wal qixa! Tuqaa "+tp.me;
+  liveChatAdd("Baraka","🤝 Tap race xumurameera — "+tp.done);
+  toast("🤝 "+tp.done);
+  if(G.view==="tap"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+}
+/* --- 3) Poll & Gift Vote --- */
+function pollStart(q,a,b,fromRemote,id){
+  G.poll={id:id||(Date.now()+"-"+Math.floor(Math.random()*99999)),
+    q:q,a:a,b:b,va:0,vb:0,myVote:""};
+  if(G.view==="poll"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+  liveChatAdd("Baraka","🗳️ Poll: "+q+" — "+a+" ykn "+b+"?");
+  if(!fromRemote)liveSend({type:"game",game:"poll",action:"start",
+    name:myDisplayName,id:G.poll.id,q:q,a:a,b:b});
+}
+function pollVote(side,weight,broadcast){
+  var p=G.poll;if(!p)return;
+  if(side==="a")p.va+=weight;else p.vb+=weight;
+  if(G.view==="poll"&&$("liveGameSheet").classList.contains("on"))
+    renderGameSheet();
+  if(broadcast)liveSend({type:"game",game:"poll",action:"vote",
+    name:myDisplayName,id:p.id,side:side,weight:weight});
+}
+/* --- ergaa game guest irraa --- */
+function handleGameMsg(data){
+  if(data.game==="pk"){
+    if(data.action==="start"){
+      toast("⚔️ "+(data.name||"Guest")+" PK jalqabeera!");
+      pkStart(true,data.name||"Guest");
+    }else if(data.action==="score"){
+      if(!G.pk.on)pkStart(true,data.name||"Guest");
+      G.pk.oppName=data.name||G.pk.oppName;
+      pkAdd(Math.min(30000,Number(data.points)||0),false,false);
+    }
+  }else if(data.game==="tap"){
+    if(data.action==="start"){
+      toast("🤝 "+(data.name||"Guest")+" Play Together jalqabeera!");
+      if(G.view!=="tap")openGames("tap");
+      tapStart(true,data.name||"Guest");
+    }else if(data.action==="score"){
+      G.tap.oppName=data.name||G.tap.oppName;
+      G.tap.opp=Math.max(G.tap.opp,Number(data.score)||0);
+      var el=$("tapOppScore");if(el)el.textContent=G.tap.opp;
+    }
+  }else if(data.game==="poll"){
+    if(data.action==="start"){
+      toast("🗳️ Poll haaraa: "+(data.q||""));
+      pollStart(String(data.q||"").slice(0,80),
+        String(data.a||"").slice(0,40),String(data.b||"").slice(0,40),
+        true,data.id);
+    }else if(data.action==="vote"&&G.poll&&data.id===G.poll.id){
+      pollVote(data.side==="b"?"b":"a",
+        Math.min(100,Number(data.weight)||1),false);
+    }
+  }
+}
+/* --- tuqaa game sheet --- */
+$("liveGameBody").addEventListener("click",function(e){
+  var card=e.target.closest("[data-game]");
+  if(card){G.view=card.dataset.game;renderGameSheet();return}
+  var btn=e.target.closest("[data-gact]");if(!btn)return;
+  var act=btn.dataset.gact;
+  if(act==="close"){$("liveGameSheet").classList.remove("on");return}
+  if(act==="menu"){G.view="menu";renderGameSheet();return}
+  if(act==="pk-start"){pkStart(false);return}
+  if(act==="pk-heart"){pkAdd(1,true,true);return}
+  if(act==="tap-start"){tapStart(false);return}
+  if(act==="tap-hit"){
+    if(!G.tap.on)return;
+    G.tap.me++;
+    var el=$("tapMeScore");if(el)el.textContent=G.tap.me;
+    liveSend({type:"game",game:"tap",action:"score",
+      name:myDisplayName,score:G.tap.me});
+    return;
+  }
+  if(act==="poll-start"){
+    var q=$("pollQ").value.trim(),a=$("pollA").value.trim(),
+        b=$("pollB").value.trim();
+    if(!q||!a||!b){toast("🗳️ Gaaffii fi filannoo lama galchi");return}
+    pollStart(q,a,b,false);
+    return;
+  }
+  if(act==="poll-new"){G.poll=null;renderGameSheet();return}
+  if(act==="poll-vote-a"||act==="poll-vote-b"){
+    var side=act.slice(-1);
+    if(G.poll&&G.poll.myVote){
+      toast("🗳️ Sagalee kee kenniteetta — 🌹 Ababa dhaan dabaluu dandeessa");
+      return}
+    if(G.poll)G.poll.myVote=side;
+    pollVote(side,1,true);
+    return;
+  }
+  if(act==="poll-gift-a"||act==="poll-gift-b"){
+    if(sendGift("rose",false))pollVote(act.slice(-1),1,true);
+    return;
+  }
+  if(act.indexOf("gift-")===0){
+    var id=act.slice(5);
+    if(id==="open"){openGiftSheet();return}
+    if(sendGift(id,false))$("liveGameSheet").classList.remove("on");
+    return;
+  }
+});
+
 
 /* --- Analytics abbaa + playlist chips --- */
 function playlistChipsHtml(){
