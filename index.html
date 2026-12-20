@@ -4440,7 +4440,7 @@ var liveApi=null,liveCodeStr="",liveMode=null,liveParticipants={},liveKnocking={
     liveHearts=0,liveStartAt=0,liveTimerId=null,liveMyId=null,liveLobbyOn=false,
     liveJoined=false,liveShares=0,liveMicMuted=false,liveCamOff=false,
     liveHostSettings=null,liveTileFixes=0,liveTileOn=false,liveHostId=null,
-    liveGifters={},liveLastChatAt=0,
+    liveGifters={},liveLastChatAt=0,liveCamWanted=true,
     liveLoadTimer=null,liveLoadSlowTimer=null;
 /* Guest room Baraka: guest 30 (15 ol, TikTok 9 caala) — host setting
    keessatti teessoo 5 / 9 / 20 / 30 filachuu danda'a, duraan 30 dha.
@@ -4688,7 +4688,7 @@ $("liveMicBtn").addEventListener("click",function(){
 });
 $("liveCamBtn").addEventListener("click",function(){
   if(liveApi){try{liveApi.executeCommand("toggleVideo")}catch(e){}}
-  liveCamOff=!liveCamOff;setLiveAvUI();
+  liveCamOff=!liveCamOff;liveCamWanted=!liveCamOff;setLiveAvUI();
   toast(liveCamOff?"📷 Camera cufameera":"🎥 Camera banameera");
 });
 /* --- Setting sheet Guest LIVE akka TikTok --- */
@@ -4972,6 +4972,18 @@ function joinLive(code,name,mode){
   liveJoined=false;liveHostSettings=null;liveShares=0;liveTileFixes=0;
   liveTileOn=false;liveHostId=null;liveGifters={};liveLastChatAt=0;
   liveMicMuted=!liveOwnSetting("mic");liveCamOff=!liveOwnSetting("cam");
+  /* Host LIVE yeroo banu video isaa kallattiin bakka Host mul'achuu
+     qaba — setting camera kuufame yoo cufamee jiraates host camera
+     banamee seena, setting sunis banamaatti deebi'ee kuufama. */
+  if(mode==="host"){
+    liveCamOff=false;
+    if(typeof ttSettings!=="undefined"&&ttSettings.live&&
+       ttSettings.live.cam!==true){
+      ttSettings.live.cam=true;
+      if(typeof ttSettingsSave==="function")ttSettingsSave();
+    }
+  }
+  liveCamWanted=!liveCamOff;
   liveHearts=0;$("liveHeartCount").textContent="0";
   $("liveShareCount").textContent="0";
   $("liveHeartBtn").classList.remove("heart-on");
@@ -5002,14 +5014,11 @@ function joinLive(code,name,mode){
       dynamicBrandingUrl:"",defaultLogoUrl:"",
       startWithAudioMuted:liveMicMuted,startWithVideoMuted:liveCamOff,
       disableTileView:false,tileView:{numberOfVisibleTiles:13},
-      channelLastN:12,startLastN:12,maxFullResolutionParticipants:1,
-      resolution:480,
-      constraints:{video:{height:{ideal:480,max:480,min:180},
-        frameRate:{ideal:24,max:30}}},
-      videoQuality:{preferredCodec:"H264",
-        maxBitratesVideo:{low:150000,standard:400000,high:1200000}},
-      p2p:{enabled:true},
-      disableAudioLevels:true,enableLayerSuspension:true,
+      /* Camera config salphaa akka Call: resolution/constraints/
+         codec dirqisiisuun dabaluun camera bilbila tokko tokko
+         irratti gurraacha/duwwaa godhee video Host balleesse ture.
+         Saffisni LIVE warmLiveServer + video Home dhaabuun jira. */
+      disableAudioLevels:true,
       enableNoAudioDetection:false,
       disableThirdPartyRequests:true,analytics:{disabled:true},
       disablePolls:true,disableReactions:true,
@@ -5056,6 +5065,23 @@ function joinLive(code,name,mode){
         try{liveApi.executeCommand("toggleTileView")}catch(err){}
       }
     },700);
+    /* Video bakka Host kallattiin haa mul'atu: camera banamaa
+       barbaadamee yoo server cufee jiraate ofumaan deebisii bani.
+       Namni mataan isaa camera yoo cufe (liveCamWanted=false)
+       hin tuqamu. */
+    var ensureLiveCam=function(){
+      if(!liveApi||!liveJoined||!liveCamWanted)return;
+      try{
+        var p=liveApi.isVideoMuted&&liveApi.isVideoMuted();
+        if(p&&typeof p.then==="function")p.then(function(muted){
+          if(muted&&liveApi&&liveJoined&&liveCamWanted){
+            try{liveApi.executeCommand("toggleVideo")}catch(err){}
+          }
+        }).catch(function(){});
+      }catch(err){}
+    };
+    setTimeout(ensureLiveCam,900);
+    setTimeout(ensureLiveCam,2600);
     if(liveMode==="host"){
       requestNotify(false);
       var lobbyAnnounced=false;
