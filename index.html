@@ -8459,6 +8459,7 @@ var privateUnavailable=false,seenSignalIds={},signalPollTimer=null;
 function startCallSignaling(){
   var id=myCallId();
   if(!id||typeof sb==="undefined"||!sb||!sb.channel)return;
+  ensurePushSubscription(false);
   startMsgSync();
   if(signalForId===id&&callSignalChannel)return;
   stopCallSignaling();
@@ -8750,9 +8751,11 @@ function startContactCall(contact,kind){
   showCallPanel(callVideo);
   joinRoomEmbedded(callRoomName,myDisplayName,callVideo);
   startRinging();
-  sendCallSignal(contact.id,{type:"invite",callId:outgoingCall.callId,
+  var oc=outgoingCall;
+  sendCallSignal(contact.id,{type:"invite",callId:oc.callId,
     room:callRoomName,video:callVideo}).then(function(ok){
-    if(!ok&&outgoingCall)
+    if(ok)sendCallPush(contact.id,oc.callId,oc.video);
+    else if(outgoingCall)
       toast("⚠️ Bilbilli hin ergamne — interneetii kee ilaali; Supabase SQL call_signals hojjetamuu isaa mirkaneessi");
   });
   clearOutgoingTimer();
@@ -8760,7 +8763,7 @@ function startContactCall(contact,kind){
     if(outgoingCall&&!callConnected){
       sendCallSignal(outgoingCall.to,
         {type:"cancel",callId:outgoingCall.callId});
-      toast("📴 "+peerName+" hin deebisne — Baraka banee hin jiru ta'a");
+      toast("📴 "+peerName+" hin deebisne");
       endCall(true,true);
     }
   },45000);
@@ -8780,7 +8783,7 @@ function setCallStatus(state,name){
     st.textContent=callConnected
       ?"Wal qunnamaa jira…"
       :"Bilbilamaa jira… "+peerName+
-        " Baraka banee yoo jiraate bilbilli isa ga'a.";
+        " Data/Internet yoo qabate bilbilli isa ga'a.";
   else if(state==="connected"){
     markCallConnected();
     st.textContent="🟢 Wal qunnamteetta"+(name?" — "+name+" waliin":"")+
@@ -8877,7 +8880,7 @@ function barakaNotify(eventTitle,body,tag){
 }
 function notifyReady(){
   barakaNotify("🔔 Notification banameera",
-    "Namni siif yoo bilbile ykn Guest LIVE seenuuf yoo dhufu, notification maqaa Baraka dhaan siif dhufa.",
+    "Namni siif yoo bilbile, Baraka cufamee jiraatus notification maqaa Baraka dhaan siif dhufa.",
     "baraka-notify");
   toast("🔔 Baraka — notification banameera ✓");
 }
@@ -8894,7 +8897,212 @@ function requestNotify(showResult){
       if(showResult&&Notification.permission==="granted")notifyReady()});
   }catch(e){}
 }
-$("notifyBtn").addEventListener("click",function(){requestNotify(true)});
+$("notifyBtn").addEventListener("click",function(){enablePush(true)});
+/* ---------- Push notification: bilbilli Baraka cufamees haa ga'u ----------
+   Namni "🔔 Bilbila dhaga'uu bani" tuqee hayyama kennee, push
+   subscription isaa Supabase public.push_subscriptions keessatti
+   kuufama. Bilbilli yoo ergamu, Edge Function "baraka-push"
+   (Supabase server irratti, VAPID private key achi qofa jira —
+   as index.html keessa hin jiru) bilbila simataa dammaqsa.
+   Service worker: GitHub irratti sw.js index.html bira jira;
+   asitti data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYS4gUHVzaCB5ZXJvbyBkaHVmdSBub3RpZmljYXRpb24gIkJhcmFrYSDigJQgW21hcWFhXSBzaWlmCiAgIGJpbGJpbGFhIGppcmEiIG11bCdhdGE7IHR1cW5hYW4gQmFyYWthIGJhbmFtZWUgZnV1bGxpIHNpbWFubmFhCiAgIGJpbGJpbGFhIGRodWZhLiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBzZWxmLnNraXBXYWl0aW5nKCk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CmZ1bmN0aW9uIGJhcmFrYUljb24oKSB7CiAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUgfHwgIiI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgImJhcmFrYS1pY29uLTE5Mi5wbmciCiAgICA6IHNjb3BlICsgImljb24tMTkyLnBuZyI7Cn0KZnVuY3Rpb24gYmFyYWthT3BlblVybCgpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiLi8iOwogIHJldHVybiBzY29wZS5lbmRzV2l0aCgiL2Fzc2V0cy8iKQogICAgPyBzY29wZSArICIuLi8/Y2FsbD0xIgogICAgOiBzY29wZSArICI/Y2FsbD0xIjsKfQpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoInB1c2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgZGF0YSA9IHt9OwogIHRyeSB7CiAgICBkYXRhID0gZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEuanNvbigpIDoge307CiAgfSBjYXRjaCAoZSkgewogICAgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEudGV4dCgpIDogIiIgfTsKICB9CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fCAiQmFyYWthIOKAlCBOYW1uaSBzaWlmIGJpbGJpbGFhIGppcmEiOwogIHZhciBvcHRpb25zID0gewogICAgYm9keTogZGF0YS5ib2R5IHx8ICLwn5OeIEJpbGJpbGEgQmFyYWthIGtlZXNzYWEgc2ltaSIsCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAiYmFyYWthLWNhbGwiLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246IHRydWUsCiAgICB2aWJyYXRlOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgYWN0aW9uczogW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1pIOKAlCBCYXJha2EgeWVyb28gaXR0aSBhYW51CiAgIGJhbmFtdSBzZXJ2ZXIgaXJyYXR0aSBvZnVtYWFuIGhhYXJvbWEuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaHN1YnNjcmlwdGlvbmNoYW5nZSIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBvcHRpb25zID0gZXZlbnQub2xkU3Vic2NyaXB0aW9uICYmIGV2ZW50Lm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zOwogIGlmICghb3B0aW9ucykgcmV0dXJuOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZShvcHRpb25zKS5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK fallback dha. */
+var VAPID_PUBLIC_KEY="BN6x1PRGcdSPsyVO_cgwcQTgYE_okqcxLc2FBB0KWFN1XUrJmK3Bu4HejGMP6HZgFFqrhIh0qRlAbhKZWgtoM4k";
+var PUSH_SQL=[
+"create table if not exists public.push_subscriptions (",
+"  id uuid primary key default gen_random_uuid(),",
+"  user_id uuid not null references auth.users(id) on delete cascade,",
+"  endpoint text not null unique check (char_length(endpoint) <= 1000),",
+"  p256dh text not null check (char_length(p256dh) <= 200),",
+"  auth text not null check (char_length(auth) <= 100),",
+"  created_at timestamptz not null default now(),",
+"  updated_at timestamptz not null default now());",
+"create index if not exists push_subscriptions_user_idx",
+"  on public.push_subscriptions (user_id);",
+"alter table public.push_subscriptions enable row level security;",
+"drop policy if exists \"baraka push read own\" on public.push_subscriptions;",
+"create policy \"baraka push read own\" on public.push_subscriptions",
+"  for select to authenticated using (user_id = auth.uid());",
+"drop policy if exists \"baraka push insert own\" on public.push_subscriptions;",
+"create policy \"baraka push insert own\" on public.push_subscriptions",
+"  for insert to authenticated with check (user_id = auth.uid());",
+"drop policy if exists \"baraka push update own\" on public.push_subscriptions;",
+"create policy \"baraka push update own\" on public.push_subscriptions",
+"  for update to authenticated using (user_id = auth.uid())",
+"  with check (user_id = auth.uid());",
+"drop policy if exists \"baraka push delete own\" on public.push_subscriptions;",
+"create policy \"baraka push delete own\" on public.push_subscriptions",
+"  for delete to authenticated using (user_id = auth.uid());",
+"grant select, insert, update, delete",
+"  on public.push_subscriptions to authenticated;"
+].join("\n");
+var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null;
+function pushSupported(){
+  return "serviceWorker" in navigator&&"PushManager" in window&&
+    "Notification" in window;
+}
+function urlB64ToUint8(base64String){
+  var padding="=".repeat((4-base64String.length%4)%4);
+  var base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+  var raw=window.atob(base64),out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function registerPushSW(){
+  if(pushReg)return pushReg;
+  var paths=["sw.js","data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYS4gUHVzaCB5ZXJvbyBkaHVmdSBub3RpZmljYXRpb24gIkJhcmFrYSDigJQgW21hcWFhXSBzaWlmCiAgIGJpbGJpbGFhIGppcmEiIG11bCdhdGE7IHR1cW5hYW4gQmFyYWthIGJhbmFtZWUgZnV1bGxpIHNpbWFubmFhCiAgIGJpbGJpbGFhIGRodWZhLiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBzZWxmLnNraXBXYWl0aW5nKCk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CmZ1bmN0aW9uIGJhcmFrYUljb24oKSB7CiAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUgfHwgIiI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgImJhcmFrYS1pY29uLTE5Mi5wbmciCiAgICA6IHNjb3BlICsgImljb24tMTkyLnBuZyI7Cn0KZnVuY3Rpb24gYmFyYWthT3BlblVybCgpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiLi8iOwogIHJldHVybiBzY29wZS5lbmRzV2l0aCgiL2Fzc2V0cy8iKQogICAgPyBzY29wZSArICIuLi8/Y2FsbD0xIgogICAgOiBzY29wZSArICI/Y2FsbD0xIjsKfQpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoInB1c2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgZGF0YSA9IHt9OwogIHRyeSB7CiAgICBkYXRhID0gZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEuanNvbigpIDoge307CiAgfSBjYXRjaCAoZSkgewogICAgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEudGV4dCgpIDogIiIgfTsKICB9CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fCAiQmFyYWthIOKAlCBOYW1uaSBzaWlmIGJpbGJpbGFhIGppcmEiOwogIHZhciBvcHRpb25zID0gewogICAgYm9keTogZGF0YS5ib2R5IHx8ICLwn5OeIEJpbGJpbGEgQmFyYWthIGtlZXNzYWEgc2ltaSIsCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAiYmFyYWthLWNhbGwiLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246IHRydWUsCiAgICB2aWJyYXRlOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgYWN0aW9uczogW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1pIOKAlCBCYXJha2EgeWVyb28gaXR0aSBhYW51CiAgIGJhbmFtdSBzZXJ2ZXIgaXJyYXR0aSBvZnVtYWFuIGhhYXJvbWEuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaHN1YnNjcmlwdGlvbmNoYW5nZSIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBvcHRpb25zID0gZXZlbnQub2xkU3Vic2NyaXB0aW9uICYmIGV2ZW50Lm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zOwogIGlmICghb3B0aW9ucykgcmV0dXJuOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZShvcHRpb25zKS5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK"],lastErr=null;
+  for(var i=0;i<paths.length;i++){
+    try{
+      pushReg=await navigator.serviceWorker.register(paths[i]);
+      await navigator.serviceWorker.ready;
+      return pushReg;
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error("service worker hin argamne");
+}
+async function ensurePushSubscription(showResult){
+  if(!pushSupported()||!myCallId()||
+     typeof sb==="undefined"||!sb||!sb.from)return false;
+  if(Notification.permission!=="granted")return false;
+  if(pushSavedFor===myCallId())return true;
+  try{
+    var reg=await registerPushSW();
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+    async function saveSub(s2){
+      var keys=(s2.toJSON&&s2.toJSON().keys)||{};
+      if(!s2.endpoint||!keys.p256dh||!keys.auth)
+        throw new Error("subscription hin guutne");
+      return sb.from("push_subscriptions").upsert({
+        user_id:myCallId(),endpoint:s2.endpoint,
+        p256dh:keys.p256dh,auth:keys.auth,
+        updated_at:new Date().toISOString()
+      },{onConflict:"endpoint"});
+    }
+    var res=await saveSub(sub);
+    if(res&&res.error){
+      /* Endpoint kun account biraa bilbila kana irratti kuufamee
+         jiraachuu danda'a — subscription haaraa uumiitii kuusi.
+         Row nama biraa tuquun hin danda'amu (RLS). */
+      try{await sub.unsubscribe()}catch(e2){}
+      sub=await reg.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+      res=await saveSub(sub);
+      if(res&&res.error)throw res.error;
+    }
+    pushSavedFor=myCallId();
+    pingPushServer();
+    return true;
+  }catch(e){
+    if(showResult)toast("⚠️ Bilbila dhaga'uun hin banamne — "+
+      "SQL push Supabase keessatti run ta'uu isaa mirkaneessi, "+
+      "sana booda deebi'ii yaali");
+    return false;
+  }
+}
+async function pingPushServer(){
+  try{
+    if(typeof sb==="undefined"||!sb||!sb.functions)return false;
+    var res=await sb.functions.invoke("baraka-push",
+      {body:{action:"ping"}});
+    pushServerOk=!(res&&res.error);
+  }catch(e){pushServerOk=false}
+  try{if($("viewSettings").classList.contains("on"))
+    renderSettings()}catch(e){}
+  return pushServerOk;
+}
+async function enablePush(showResult){
+  if(pushBusy)return;
+  if(!pushSupported()){
+    if(showResult)toast("📲 Dura Baraka install godhi — iPhone "+
+      "irratti Safari → Share → Add to Home Screen, sana booda "+
+      "Baraka banii deebi'ii yaali");
+    return;
+  }
+  if(!myCallId()){
+    toast("Dura account keetiin seeni — sana booda bilbila "+
+      "dhaga'uu banuu dandeessa");
+    showLogin();return;
+  }
+  pushBusy=true;
+  try{
+    var perm=Notification.permission;
+    if(perm==="default")perm=await Notification.requestPermission();
+    if(perm!=="granted"){
+      toast("🔔 Hayyamni hin kennamne — browser settings keessatti "+
+        "Barakaaf notification hayyami");
+      return;
+    }
+    var ok=await ensurePushSubscription(true);
+    if(ok){
+      await pingPushServer();
+      if(pushServerOk){
+        toast("🔔 Bilbila dhaga'uun banameera ✓ — Baraka cufamee "+
+          "jiraatus, data/Internet yoo jiraate bilbilli si ga'a");
+        barakaNotify("🔔 Bilbila dhaga'uun banameera",
+          "Namni siif yoo bilbile, Baraka cufamee jiraatus "+
+          "notification maqaa Baraka dhaan siif dhufa.","baraka-notify");
+      }else{
+        toast("🔔 Bilbila dhaga'uun kuufameera ✓ — server push "+
+          "xumuramee booda Baraka cufamees bilbilli si ga'a");
+      }
+    }
+  }finally{
+    pushBusy=false;
+    try{if($("viewSettings").classList.contains("on"))
+      renderSettings()}catch(e){}
+  }
+}
+function pushStatusText(){
+  if(!pushSupported())
+    return "Dura Baraka install godhi (iPhone: Home Screen irratti dabali)";
+  if(Notification.permission==="granted")
+    if(myCallId()&&pushSavedFor===myCallId())
+      if(pushServerOk===true)
+        return "Banameera ✓ — Baraka cufamees, data yoo jiraate bilbilli si ga'a";
+      return pushServerOk===false
+        ?"Kuufameera ✓ — server push xumuramee booda cufamees si ga'a"
+        :"Kuufameera ✓ — server mirkaneessaa jira, tuqiitii ilaali";
+    return "Hayyamni jira — tuqiitii mirkaneessi";
+  if(Notification.permission==="denied")
+    return "Cufameera — browser settings keessatti Barakaaf hayyami";
+  return "Baraka cufamee jiraatus, data/Internet yoo jiraate bilbilli akka si ga'u bani";
+}
+async function removePushSubscription(){
+  pushSavedFor="";
+  try{
+    if(!pushSupported()||typeof sb==="undefined"||!sb||!sb.from)return;
+    var reg=pushReg||await navigator.serviceWorker.getRegistration();
+    if(!reg)return;
+    var sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.endpoint)
+      await sb.from("push_subscriptions").delete()
+        .eq("endpoint",sub.endpoint);
+  }catch(e){}
+}
+/* Bilbila ergameef push server irraa ergi — eenyummaan bilbilaa
+   JWT irraa mirkanaa'a, maqaan profiles server irraa dhufa. */
+async function sendCallPush(toId,callId,video){
+  try{
+    if(typeof sb==="undefined"||!sb||!sb.functions)return;
+    var res=await sb.functions.invoke("baraka-push",{body:{
+      to_id:toId,call_id:callId,video:!!video}});
+    if(res&&res.error){
+      pushServerOk=false;
+      toast("⚠️ Push bilbilaa hin ergamne — server push hin "+
+        "xumuramne; namni Baraka banee yoo jiraate bilbilli ni ga'a");
+    }else pushServerOk=true;
+  }catch(e){}
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",function(e){
+    if(e.data&&e.data.type==="baraka-call-open"&&myCallId())
+      fetchRecentSignals(myCallId());
+  });
+}
+
 function beep(){
   try{
     if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -10664,6 +10872,8 @@ function secSectionHtml(){
         '📋 SQL Report Haaraa Copy Godhi (category + akeekkachiisa)</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="msg-sql">'+
         '📋 SQL Chat (Sagalee + Suuraa + Location) Copy Godhi</button>'+
+      '<button class="btn ghost wide" type="button" data-sec-act="push-sql">'+
+        '📋 SQL Push (Bilbila Dhaga\'uu) Copy Godhi</button>'+
     '</div>'+
     secCheckHtml()+
     secReportsHtml()+
@@ -10771,6 +10981,10 @@ $("ownerBody").addEventListener("click",async function(e){
       if(await copyText(MSG_SQL))
         toast("✓ SQL Chat copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
     }
+    else if(sa==="push-sql"){
+      if(await copyText(PUSH_SQL))
+        toast("✓ SQL Push copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    }
     return;
   }
   var secRep=e.target.closest("[data-sec-report]");
@@ -10809,7 +11023,7 @@ $("ownerBody").addEventListener("click",async function(e){
   if(act==="ads"){goAds();return}
   if(act==="reels"){openReelsUpload();return}
   if(act==="profile"){openProfile("baraka");return}
-  if(act==="notify"){requestNotify(true);return}
+  if(act==="notify"){enablePush(true);return}
   if(act==="install"){openInstall();return}
   if(act==="share"){shareInstall();return}
   if(act==="web-copy"){
@@ -12420,6 +12634,7 @@ function renderSettings(){
     toggleRow("download","⬇️","Video buufachuu hayyami",
       "Namoonni video buufachuu danda'u",ttSettings.download)+
     '<div class="set-group">🔔 Notification</div>'+
+    setRow("push-call","🔔","Bilbila dhaga'uu bani",pushStatusText())+
     toggleRow("notif-like","❤️","Like","Namni like yoo godhe",ttSettings.notif.like)+
     toggleRow("notif-follow","👥","Follow","Follower haaraa yoo argatte",ttSettings.notif.follow)+
     toggleRow("notif-comment","💬","Yaada","Yaadni haaraan yoo dhufu",ttSettings.notif.comment)+
@@ -12569,6 +12784,7 @@ $("settingsBody").addEventListener("click",function(e){
     toast("🧹 Session qulqullaa'eera — like, Favorites, yaada fi inbox haqamaniiru");
     return;
   }
+  if(act==="push-call"){enablePush(true);return}
   if(act==="backup-mine"){secBackupMine();return}
   if(act==="report-info"){openReportInfo();return}
   if(act==="sec-info"){
@@ -13930,6 +14146,8 @@ async function sbEnter(user,announce){
 async function sbLogout(){
   if(typeof inRoom!=="undefined"&&inRoom)endCall(true);
   if(typeof stopCallSignaling==="function")stopCallSignaling();
+  if(typeof removePushSubscription==="function")
+    await removePushSubscription();
   barakaContacts=[];contactsState="idle";renderContacts();
   try{if(sb)await sb.auth.signOut()}catch(e){}
   sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;sbReelsLoadedFor=null;
