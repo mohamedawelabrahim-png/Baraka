@@ -8901,7 +8901,7 @@ $("notifyBtn").addEventListener("click",function(){enablePush(true)});
 /* ---------- Push notification: bilbilli Baraka cufamees haa ga'u ----------
    Namni "🔔 Bilbila dhaga'uu bani" tuqee hayyama kennee, push
    subscription isaa Supabase public.push_subscriptions keessatti
-   kuufama. Bilbilli yoo ergamu, Edge Function "baraka-push"
+   kuufama. Bilbilli yoo ergamu, Edge Function "baraka_push"
    (Supabase server irratti, VAPID private key achi qofa jira —
    as index.html keessa hin jiru) bilbila simataa dammaqsa.
    Service worker: GitHub irratti sw.js index.html bira jira;
@@ -8935,7 +8935,7 @@ var PUSH_SQL=[
 "grant select, insert, update, delete",
 "  on public.push_subscriptions to authenticated;"
 ].join("\n");
-/* Code Edge Function "baraka-push" — abbaan Website Koo >
+/* Code Edge Function "baraka_push" — abbaan Website Koo >
    Eegumsa Baraka keessaa copy godhee Supabase keessatti paste
    godha. VAPID private key as keessa hin jiru — code kun
    Supabase env (secrets) irraa dubbisa. */
@@ -9010,7 +9010,7 @@ async function ensurePushSubscription(showResult){
 async function pingPushServer(){
   try{
     if(typeof sb==="undefined"||!sb||!sb.functions)return false;
-    var res=await sb.functions.invoke("baraka-push",
+    var res=await sb.functions.invoke("baraka_push",
       {body:{action:"ping"}});
     pushServerOk=!(res&&res.error);
   }catch(e){pushServerOk=false}
@@ -9092,7 +9092,7 @@ async function removePushSubscription(){
 async function sendCallPush(toId,callId,video){
   try{
     if(typeof sb==="undefined"||!sb||!sb.functions)return;
-    var res=await sb.functions.invoke("baraka-push",{body:{
+    var res=await sb.functions.invoke("baraka_push",{body:{
       to_id:toId,call_id:callId,video:!!video}});
     if(res&&res.error){
       pushServerOk=false;
@@ -10880,12 +10880,12 @@ function secSectionHtml(){
       '<button class="btn ghost wide" type="button" data-sec-act="push-sql">'+
         '📋 SQL Push (Bilbila Dhaga\'uu) Copy Godhi</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="push-code">'+
-        '📋 Code Push (baraka-push) Copy Godhi</button>'+
+        '📋 Code Push (baraka_push) Copy Godhi</button>'+
     '</div>'+
     '<p class="hint" style="margin:10px 0 0">Code Push: button kana '+
     'tuqiitii copy godhi. Booda Supabase → <b>Edge Functions</b> → '+
     '<b>Deploy a new function</b> → <b>Via Editor</b> bani, maqaa '+
-    '<b>baraka-push</b> barreessi (b xiqqaa dhaan), code duraan jiru '+
+    '<b>baraka_push</b> barreessi (b xiqqaa dhaan), code duraan jiru '+
     'hunda delete godhi, paste godhi, <b>Deploy function</b> tuqi.</p>'+
     secCheckHtml()+
     secReportsHtml()+
@@ -10999,7 +10999,7 @@ $("ownerBody").addEventListener("click",async function(e){
     }
     else if(sa==="push-code"){
       if(await copyText(PUSH_CODE))
-        toast("✓ Code Push (baraka-push) copy ta'eera — Supabase Edge Functions editor keessatti paste godhiitii Deploy function tuqi");
+        toast("✓ Code Push (baraka_push) copy ta'eera — Supabase Edge Functions editor keessatti paste godhiitii Deploy function tuqi");
     }
     return;
   }
