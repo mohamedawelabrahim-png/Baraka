@@ -8935,6 +8935,11 @@ var PUSH_SQL=[
 "grant select, insert, update, delete",
 "  on public.push_subscriptions to authenticated;"
 ].join("\n");
+/* Code Edge Function "baraka-push" — abbaan Website Koo >
+   Eegumsa Baraka keessaa copy godhee Supabase keessatti paste
+   godha. VAPID private key as keessa hin jiru — code kun
+   Supabase env (secrets) irraa dubbisa. */
+var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    const admin = createClient(supabaseUrl, serviceKey);\n    const since = new Date(Date.now() - 120000).toISOString();\n    const { data: invite } = await admin\n      .from(\"call_signals\")\n      .select(\"id, video\")\n      .eq(\"from_id\", user.id)\n      .eq(\"to_id\", toId)\n      .eq(\"call_id\", callId)\n      .eq(\"type\", \"invite\")\n      .gte(\"created_at\", since)\n      .maybeSingle();\n    if (!invite) return json({ sent: 0, reason: \"no-invite\" });\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const { data: subs } = await admin\n      .from(\"push_subscriptions\")\n      .select(\"endpoint, p256dh, auth\")\n      .eq(\"user_id\", toId);\n    if (!subs || subs.length === 0) return json({ sent: 0 });\n\n    webpush.setVapidDetails(\n      Deno.env.get(\"VAPID_SUBJECT\") ||\n        \"https://mohamedawelabrahim-png.github.io/Baraka/\",\n      Deno.env.get(\"VAPID_PUBLIC_KEY\")!,\n      Deno.env.get(\"VAPID_PRIVATE_KEY\")!,\n    );\n    const payload = JSON.stringify({\n      title: `Baraka — ${name} siif bilbilaa jira`,\n      body: invite.video\n        ? \"🎥 Video Call — tuqiitii simi\"\n        : \"📞 Audio Call — tuqiitii simi\",\n      tag: \"baraka-call\",\n    });\n\n    let sent = 0;\n    await Promise.all(subs.map(async (s) => {\n      try {\n        await webpush.sendNotification(\n          {\n            endpoint: s.endpoint,\n            keys: { p256dh: s.p256dh, auth: s.auth },\n          },\n          payload,\n          { TTL: 45, urgency: \"high\" },\n        );\n        sent++;\n      } catch (e) {\n        const status = (e as { statusCode?: number })?.statusCode;\n        if (status === 404 || status === 410) {\n          await admin.from(\"push_subscriptions\")\n            .delete().eq(\"endpoint\", s.endpoint);\n        }\n      }\n    }));\n    return json({ sent });\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
 var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null;
 function pushSupported(){
   return "serviceWorker" in navigator&&"PushManager" in window&&
@@ -10874,7 +10879,14 @@ function secSectionHtml(){
         '📋 SQL Chat (Sagalee + Suuraa + Location) Copy Godhi</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="push-sql">'+
         '📋 SQL Push (Bilbila Dhaga\'uu) Copy Godhi</button>'+
+      '<button class="btn ghost wide" type="button" data-sec-act="push-code">'+
+        '📋 Code Push (baraka-push) Copy Godhi</button>'+
     '</div>'+
+    '<p class="hint" style="margin:10px 0 0">Code Push: button kana '+
+    'tuqiitii copy godhi. Booda Supabase → <b>Edge Functions</b> → '+
+    '<b>Deploy a new function</b> → <b>Via Editor</b> bani, maqaa '+
+    '<b>baraka-push</b> barreessi (b xiqqaa dhaan), code duraan jiru '+
+    'hunda delete godhi, paste godhi, <b>Deploy function</b> tuqi.</p>'+
     secCheckHtml()+
     secReportsHtml()+
     secEventsHtml()+
@@ -10984,6 +10996,10 @@ $("ownerBody").addEventListener("click",async function(e){
     else if(sa==="push-sql"){
       if(await copyText(PUSH_SQL))
         toast("✓ SQL Push copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    }
+    else if(sa==="push-code"){
+      if(await copyText(PUSH_CODE))
+        toast("✓ Code Push (baraka-push) copy ta'eera — Supabase Edge Functions editor keessatti paste godhiitii Deploy function tuqi");
     }
     return;
   }
