@@ -1721,19 +1721,8 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .an-bar{grid-column:1/-1;height:13px;border-radius:99px;background:#e7efe9;overflow:hidden}
 .an-bar i{display:block;height:100%;border-radius:99px;
   background:linear-gradient(90deg,#0d7a5c,#e39a2d)}
-/* feed dabalata */
-.short-tools{position:absolute;z-index:6;left:12px;top:calc(152px + env(safe-area-inset-top,0px));
-  display:flex;flex-direction:column;gap:9px}
-.short-tools button{border:0;background:rgba(0,0,0,.45);color:#fff;width:42px;height:42px;
-  border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.72rem;backdrop-filter:blur(5px)}
-.short-tools button[data-mute]{font-size:1.05rem}
-.short-tools button.sound-blocked{background:#fe2c55;animation:soundPulse 1.2s ease-in-out infinite}
-@keyframes soundPulse{0%,100%{box-shadow:0 0 0 0 rgba(254,44,85,.55)}
-  50%{box-shadow:0 0 0 9px rgba(254,44,85,0)}}
-@media(prefers-reduced-motion:reduce){
-  .short-tools button.sound-blocked{animation:none}}
-.short-tools button svg{width:21px;height:21px}
-.short-tools button:active{transform:scale(.93)}
+/* feed dabalata: sagalee fi ariitiin Home irratti hin mul'atan —
+   video ⋯ Dabalata menu keessa jiru, Home akka TikTok qulqulluu dha */
 .short-time{position:absolute;z-index:6;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;
   border-radius:7px;padding:3px 8px;font-size:.74rem;font-weight:850;direction:ltr}
 .short-progress{height:14px;background:transparent;cursor:pointer}
@@ -1802,9 +1791,7 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .app.app-dark .seg-tabs button.sel{background:#fff;color:#111}
 .app.app-dark .p-quick button{background:#1e1e1e;border-color:#333;color:#eee}
 .app.app-dark .p-quick button.p-chat-btn{background:#0b6b4f;border-color:#0b6b4f;color:#fff}
-@media(max-width:380px){.gift-grid{gap:6px}.gift-opt .g-ic{font-size:1.55rem}.gift-opt{font-size:.72rem;min-height:84px}.pkg-grid{gap:7px}
-  .short-tools{top:calc(134px + env(safe-area-inset-top,0px))}
-  .short-tools button{width:38px;height:38px}}
+@media(max-width:380px){.gift-grid{gap:6px}.gift-opt .g-ic{font-size:1.55rem}.gift-opt{font-size:.72rem;min-height:84px}.pkg-grid{gap:7px}}
 
 /* ===== PROFILE akka screenshot TikTok isaa — Baraka green/gold ===== */
 .profile-head{border-bottom:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 6px}
@@ -3753,8 +3740,9 @@ var feedSoundBlocked=false;
    waliin ofumaan jalqaba — "mic" tuquun hin barbaachisu. Browser
    sagalee waliin ofiin jalqabuu yoo dhorke (autoplay policy, fuula
    haaraa baname irratti tuqaan dura), video dhaabuu mannaa sagalee
-   cufnee taphanna, mallattoon sagalee diimaa ni mul'ata, tuqaa
-   jalqabaa kamiyyuutiin sagaleen ofumaan ni banama. */
+   cufnee taphanna, tuqaa jalqabaa kamiyyuutiin sagaleen
+   ofumaan ni banama. Sagalee cufuu/banuu fi ariitiin ⋯ Dabalata
+   menu keessa jiru — Home irratti button hin jiru. */
 /* ---------- Video addaan hin dhaabatu ----------
    Sababoota dhaabuu: video fagoo hundi download wal-dorgomuu,
    internet cituu, browser/OS dhaabuu, fi scroll yeroo dheeraa
@@ -3950,8 +3938,8 @@ function playFeedVideo(card,v){
       try{p2=v.play()}catch(e2){}
       if(p2&&p2.catch)p2.catch(function(){});
       syncCardTools(card);
-      /* Barreeffamni banamuu hin jiru — buttooni sagalee diimaan
-         mul'ata, tuqaa jalqabaatiin sagaleen ni banama */
+      /* Barreeffamni banamuu hin jiru — tuqaa jalqabaatiin
+         sagaleen ofumaan ni banama */
       /* Namni fuula kana duraan tuqee yoo jiraate sagaleen
          hayyamamuu qaba — ofumaan irra deebi'ii yaali. */
       if(navigator.userActivation&&navigator.userActivation.hasBeenActive){
@@ -4040,13 +4028,11 @@ function makeCard(opts){
     esc(opts.overlayText)+'</div>':"")+
   (opts.sticker?'<div class="short-sticker">'+esc(opts.sticker)+'</div>':"")+
   (opts.pinned?'<span class="pin-badge">📌 Pinned</span>':"")+
-  (opts.privacy&&opts.privacy!=="public"?'<span class="pin-badge" style="right:auto;left:14px;top:calc(146px + env(safe-area-inset-top,0px))">'+
+  (opts.privacy&&opts.privacy!=="public"?'<span class="pin-badge" style="right:auto;left:14px;top:calc(110px + env(safe-area-inset-top,0px))">'+
     (opts.privacy==="private"?"🔒 Ati qofa":"👥 Hordoftoota qofa")+'</span>':"")+
   (opts.sponsored?'<span class="short-sponsored">Beeksisa · Sponsored</span>':"")+
-  '<div class="short-tools">'+
-    '<button type="button" data-mute aria-label="Sagalee cufi/bani">🔊</button>'+
-    '<button type="button" data-speed aria-label="Ariitii">1x</button>'+
-  '</div>'+
+  /* Sagalee 🔊 fi ariitii 1x Home irraa ka'aniiru — ⋯ Dabalata
+     menu keessa jiru, bitaa video qulqulluu dha akka TikTok */
   '<button class="short-play" type="button" aria-label="Dhaabi / taphadhu — lama tuqi jaalladhu">'+
     '<span class="play-ic"><svg class="ic fill"><use href="#i-play"/></svg></span></button>'+
   '<div class="heart-burst"><svg class="ic fill"><use href="#i-heart"/></svg></div>'+
@@ -4244,8 +4230,6 @@ $("feed").addEventListener("click",async function(e){
   var card=e.target.closest(".short-card");if(!card)return;
   if(Date.now()<suppressFeedClick)return;
   if(e.target.closest("[data-more]")){openCardActions(card);return}
-  if(e.target.closest("[data-mute]")){toggleFeedMute();return}
-  if(e.target.closest("[data-speed]")){cycleFeedSpeed();return}
   var prog=e.target.closest("[data-progress]");
   if(prog){
     var pv=card.querySelector("video");
@@ -11675,14 +11659,9 @@ function stopCardSound(card){
   if(card&&card._soundTimer){clearInterval(card._soundTimer);card._soundTimer=null}
 }
 function syncCardTools(card){
-  var m=card.querySelector("[data-mute]"),s=card.querySelector("[data-speed]");
-  if(m){
-    m.textContent=(feedMuted||feedSoundBlocked)?"🔇":"🔊";
-    m.classList.toggle("sound-blocked",!!feedSoundBlocked&&!feedMuted);
-    m.setAttribute("aria-label",
-      (feedMuted||feedSoundBlocked)?"Sagalee bani":"Sagalee cufi");
-  }
-  if(s)s.textContent=feedSpeed+"x";
+  /* Sagalee fi ariitiin Home irratti hin mul'atan — ⋯ Dabalata
+     menu banamu irratti haala isaanii (banamaa/cufameera, 0.5x-2x)
+     agarsiisa. Asitti sync gochuun hin barbaachisu. */
 }
 function toggleFeedMute(){
   if(feedSoundBlocked&&!feedMuted){
@@ -11708,8 +11687,7 @@ function toggleFeedMute(){
 document.addEventListener("pointerdown",function(e){
   if(!feedSoundBlocked||feedMuted)return;
   if(!$("loginWrap").hidden)return;
-  if(e.target.closest&&(e.target.closest("[data-mute]")||
-     e.target.closest('[data-tt="mute"]')))return;
+  if(e.target.closest&&e.target.closest('[data-tt="mute"]'))return;
   unlockFeedSound();
   if(e.target.closest&&e.target.closest(".short-play"))
     suppressFeedClick=Date.now()+500;
@@ -11800,6 +11778,12 @@ function openCardActions(card){
   var html='<div class="tt-actions">'+
     '<p class="hint" style="margin:4px 8px 8px">🎬 '+esc(card.dataset.title)+
       ' · 👁 '+(card.dataset.views||0)+' ilaale · 🔗 '+(card.dataset.shares||0)+' qoodame</p>';
+  /* Sagalee fi ariitii: Home irraa asitti, ⋯ Dabalata keessa */
+  html+=ttAct("mute",(feedMuted||feedSoundBlocked)?"🔊":"🔇",
+    (feedMuted||feedSoundBlocked)?"Sagalee bani":"Sagalee cufi",
+    (feedMuted||feedSoundBlocked)?"Amma: sagaleen cufameera":"Amma: sagaleen banameera");
+  html+=ttAct("speed","⏩","Ariitii: "+feedSpeed+"x",
+    "Tuqiitii jijjiiri: 0.5x · 1x · 1.5x · 2x");
   if(card.dataset.videoUrl&&ttSettings.duet){
     html+=ttAct("duet","👥","Duet godhi","Video kee isa kana cinaatti mul'ata");
     html+=ttAct("stitch","✂️","Stitch godhi","Sekondii 5 jalqabaa booda video kee dhufa");
@@ -11808,9 +11792,6 @@ function openCardActions(card){
   html+=ttAct("repost","🔁",repostedTitles[card.dataset.title]?"Repost baasi":"Repost godhi","Profile → Repost");
   html+=ttAct("share","🔗","Qoodi","WhatsApp / copy / Guest LIVE");
   html+=ttAct("copy-caption","📋","Caption copy godhi",card.dataset.caption||"");
-  html+=ttAct("speed","⏩","Ariitii: "+feedSpeed+"x","0.5x · 1x · 1.5x · 2x");
-  html+=ttAct("mute",(feedMuted||feedSoundBlocked)?"🔊":"🔇",
-    (feedMuted||feedSoundBlocked)?"Sagalee bani":"Sagalee cufi","");
   if(mine){
     html+=ttAct("pin","📌",pinned?"Pin baasi":"Profile irratti pin godhi","Video kun gubbaa jiraata");
     html+=ttAct("playlist","📂","Playlist / Series tti dabali",card.dataset.playlist||"Series uumi");
