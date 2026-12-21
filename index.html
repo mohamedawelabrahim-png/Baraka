@@ -1394,6 +1394,23 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
 .sec-warn{color:#b45309;font-weight:900}
 .sec-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sec-btns .btn{min-height:44px;padding:8px 13px}
+.sec-status{display:inline-block;border-radius:999px;padding:2px 10px;
+  font-size:.78rem;font-weight:900;background:#fdeeda;color:#8a4d16}
+.sec-status.done{background:#dff5ea;color:#0d7a5c}
+.c-report{flex:none;border:0;background:transparent;border-radius:50%;
+  width:44px;height:44px;font-size:1rem;cursor:pointer}
+.thread-report{flex:none;border:0;background:#f1f1f2;border-radius:999px;
+  min-height:44px;padding:8px 13px;font-weight:900;color:#b30f36;cursor:pointer}
+.app.app-dark .thread-report{background:#2a2a2a;color:#ff8fa8}
+.lc-report{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;
+  border-radius:999px;min-width:34px;min-height:34px;cursor:pointer}
+.live-report-btn{display:flex;align-items:center;gap:12px;width:100%;
+  border:0;background:transparent;color:#fff;text-align:start;
+  padding:12px 0;cursor:pointer;font:inherit}
+.live-report-btn .grow{flex:1;min-width:0}
+.live-report-btn b{display:block;line-height:1.3}
+.live-report-btn .grow span{display:block;color:#ffb3c2;font-weight:650;
+  font-size:.85rem;line-height:1.4}
 @media(max-width:420px){.sec-actions{grid-template-columns:1fr}}
 @media(max-width:420px){.web-actions{grid-template-columns:1fr}}
 @media(max-width:380px){
@@ -2427,6 +2444,8 @@ body.nav-light .nav-badge{border-color:#fff}
           <svg class="ic"><use href="#i-back"/></svg></button>
         <span class="thread-ava-wrap"><span class="thread-ava" id="threadAva"></span><i class="thread-dot" id="threadDot" hidden></i></span>
         <div class="thread-who"><b id="threadName">Baraka</b><span id="threadStatus"></span></div>
+        <button class="thread-report" id="threadReport" type="button"
+          aria-label="Account kana Barakaaf report godhi">🚩 Report</button>
       </header>
       <div class="thread-body" id="threadBody"></div>
       <div class="emoji-panel" id="emojiPanel" hidden>
@@ -4333,15 +4352,30 @@ function renderComments(){
     list.innerHTML='<div class="comment-empty">💬 Yaadni jalqabaa kee haa ta\'u!<br>Yaada kee barreessiitii ergi.</div>';
     return;
   }
-  list.innerHTML=items.map(function(c){
+  list.innerHTML=items.map(function(c,i){
     var ava=(c.name===myDisplayName&&myPhotoUrl)
       ?'<img src="'+esc(myPhotoUrl)+'" alt="">':esc(initials(c.name));
     return '<div class="comment"><span class="cava">'+ava+'</span>'+
-      '<div><b>'+esc(c.name)+'</b><p>'+esc(c.text)+'</p></div></div>';
+      '<div style="flex:1;min-width:0"><b>'+esc(c.name)+'</b><p>'+
+      esc(c.text)+'</p></div>'+
+      (c.name===myDisplayName?""
+        :'<button class="c-report" type="button" data-comment-report="'+i+
+         '" aria-label="Yaada kana Barakaaf report godhi">🚩</button>')+
+      '</div>';
   }).join("");
   list.scrollTop=list.scrollHeight;
 }
 $("commentClose").addEventListener("click",function(){$("commentWrap").classList.remove("on")});
+$("commentList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-comment-report]");if(!b||!currentCommentCard)return;
+  var c=(comments[currentCommentCard.dataset.id]||[])[Number(b.dataset.commentReport)];
+  if(!c)return;
+  $("commentWrap").classList.remove("on");
+  openReportSheet({type:"comment",
+    ownerId:currentCommentCard.dataset.ownerId||"",
+    label:c.name,reelId:currentCommentCard.dataset.reelId||"",
+    detail:"Yaada: "+c.text});
+});
 $("commentWrap").addEventListener("click",function(e){
   if(e.target===this)this.classList.remove("on")});
 var lastCommentAt=0,lastCommentText="";
@@ -4650,6 +4684,9 @@ function renderProfile(){
             esc(following?pt("followingBtn"):pt("follow"))+'</button>'+
           '<button class="btn live-start" type="button" data-p-live>🔴 Guest LIVE</button>')+
       '<button class="btn ghost" type="button" data-p-share>'+esc(pt("shareProfile"))+'</button>'+
+      (me?"":'<button class="btn ghost" type="button" data-p-report '+
+        'data-report-name="'+esc(name)+'" data-report-handle="'+esc(handle)+
+        '" aria-label="Account kana Barakaaf report godhi">🚩 Report</button>')+
     '</div>'+
     '<div class="p-quick">'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
@@ -4662,6 +4699,8 @@ function renderProfile(){
       '<button type="button" data-p-wallet>👛 Wallet · 🪙 '+
         (typeof coins!=="undefined"?fmtNum(coins):0)+'</button>'+
       '<button type="button" data-p-lang>🌍 Afaan</button>'+
+      '<button type="button" data-p-report-info '+
+        'aria-label="Report godhi — Mohamedawel dhaqqaba">🚩 Report</button>'+
     '</div>'+
     (me&&tab==="videos"&&typeof playlists!=="undefined"?playlistChipsHtml():"")+
     '<div class="p-tabs five" role="tablist" aria-label="Profile">'+
@@ -4698,6 +4737,15 @@ $("profileBody").addEventListener("click",function(e){
   if(gd){openReelsUpload();openDraft(Number(gd.dataset.gridDraft));return}
   if(e.target.closest("[data-p-discover]")){openDiscover();return}
   if(e.target.closest("[data-p-settings]")){openSettings();return}
+  if(e.target.closest("[data-p-report-info]")){openReportInfo();return}
+  var prep=e.target.closest("[data-p-report]");
+  if(prep){
+    var pname=prep.dataset.reportName||"Profile";
+    var phandle=prep.dataset.reportHandle||"";
+    openReportSheet({type:"profile",ownerId:"",
+      label:phandle||pname,
+      detail:"Profile "+pname+(phandle?" ("+phandle+")":"")});
+    return}
   if(e.target.closest("[data-p-edit]")){openEditProfile();return}
   if(e.target.closest("[data-p-drafts]")){openReelsUpload();return}
   if(e.target.closest("[data-p-qr]")){openProfileQR();return}
@@ -5669,10 +5717,20 @@ function liveChatAdd(name,text){
   var box=$("liveChat"),d=document.createElement("div");
   d.className="lc"+(name==="Baraka"?" sys":"");
   d.innerHTML='<span class="lc-ava">'+esc((name||"G").trim().charAt(0).toUpperCase())+
-    '</span><span class="lc-body"><b>'+esc(name)+'</b>'+esc(text)+'</span>';
+    '</span><span class="lc-body"><b>'+esc(name)+'</b>'+esc(text)+'</span>'+
+    (name==="Baraka"||name===myDisplayName?""
+      :'<button class="lc-report" type="button" data-live-chat-report '+
+       'data-report-name="'+esc(name)+'" data-report-text="'+esc(text)+
+       '" aria-label="Ergaa LIVE kana Barakaaf report godhi">🚩</button>');
   box.appendChild(d);
   while(box.children.length>5)box.removeChild(box.firstChild);
 }
+$("liveChat").addEventListener("click",function(e){
+  var b=e.target.closest("[data-live-chat-report]");if(!b)return;
+  openReportSheet({type:"live",ownerId:"",
+    label:b.dataset.reportName||"Guest LIVE",
+    detail:"LIVE yaada: "+(b.dataset.reportText||"")});
+});
 function floatHeart(){
   var stage=$("liveStage"),h=document.createElement("span");
   h.className="float-heart";
@@ -5859,6 +5917,12 @@ function renderLiveSettingsSheet(){
       '<span class="grow"><b>'+esc(r[2])+'</b><span>'+esc(r[3])+'</span></span>'+
       ctl+'</div>';
   }).join("");
+  $("liveSettingsList").innerHTML+=
+    '<button class="live-report-btn" type="button" data-live-report>'+
+    '<span style="font-size:1.3rem" aria-hidden="true">🚩</span>'+
+    '<span class="grow"><b>Report godhi — Barakaaf gabaasi</b>'+
+    '<span>Video salqunnamtii · Racism (sanyiin wal arrabsuu) · '+
+    'Amantii wal arrabsuu</span></span></button>';
   renderLiveGifters();
   $("liveMuteAllBtn").style.display=host?"":"none";
   $("liveShareScreenBtn").style.display=host?"":"none";
@@ -5875,6 +5939,15 @@ $("liveSettingsBtn").addEventListener("click",function(){
 $("liveSettingsClose").addEventListener("click",function(){
   $("liveSettingsSheet").classList.remove("on")});
 $("liveSettingsList").addEventListener("click",function(e){
+  if(e.target.closest("[data-live-report]")){
+    $("liveSettingsSheet").classList.remove("on");
+    var hostName=(typeof liveHostIdentityName!=="undefined"&&
+      liveHostIdentityName)||"Host LIVE";
+    openReportSheet({type:"live",ownerId:"",
+      label:liveMode==="host"?"Guest LIVE":hostName,
+      detail:"Guest LIVE"+(liveTitle()?" — "+liveTitle():"")});
+    return;
+  }
   var cyc=e.target.closest("[data-live-cycle]");
   if(cyc&&!cyc.disabled){
     var ck=cyc.dataset.liveCycle,vals=LIVE_CYCLES[ck],
@@ -7082,6 +7155,12 @@ function closeThread(){
 }
 $("threadBack").addEventListener("click",function(){
   closeThread();renderContacts();
+});
+$("threadReport").addEventListener("click",function(){
+  var c=threadContact;if(!c)return;
+  openReportSheet({type:"chat",ownerId:String(c.id||""),
+    label:contactName(c)+" ("+contactHandle(c)+")",
+    detail:"Chat ergaa — "+contactName(c)});
 });
 function renderThread(scrollBottom){
   var c=threadContact;if(!c)return;
@@ -9257,6 +9336,37 @@ var PF_SQL=[
 "-- policy qofaan hin gahu. RLS eenyu akka dubbisu to'ata.",
 "grant insert on public.app_events to anon, authenticated;",
 "grant select on public.app_events to authenticated;"].join("\n");
+/* SQL gabaabaa Report haaraa qofa — category, akeekkachiisa (warn),
+   status warned/banned. Supabase SQL Editor keessatti yeroo tokko
+   Run godhi; yeroo hedduu run gochuunis ni danda'ama. SQL kun
+   hanga run hin taanetti report sababa (reason) qofaan ergama,
+   category fi warn hin kuufamu — app sobaan hin labsu. */
+var REPORT_SQL=[
+"-- Baraka Report haaraa: category + akeekkachiisa (warn)",
+"alter table public.reports",
+"  add column if not exists category text not null default ''",
+"    check (char_length(category) <= 40);",
+"alter table public.reports",
+"  add column if not exists target_type text not null default 'video'",
+"    check (char_length(target_type) <= 20);",
+"alter table public.reports",
+"  add column if not exists reporter_label text not null default ''",
+"    check (char_length(reporter_label) <= 80);",
+"alter table public.reports",
+"  add column if not exists detail text not null default ''",
+"    check (char_length(detail) <= 240);",
+"alter table public.reports",
+"  drop constraint if exists reports_status_check;",
+"alter table public.reports",
+"  add constraint reports_status_check",
+"  check (status in ('pending','reviewed','removed','warned','banned'));",
+"alter table public.profiles",
+"  add column if not exists warning_reason text not null default ''",
+"    check (char_length(warning_reason) <= 120);",
+"alter table public.profiles",
+"  add column if not exists warned_at timestamptz;",
+"grant select, insert, update on public.reports to authenticated;",
+"grant select, update on public.profiles to authenticated;"].join("\n");
 function pfRangeLabel(){
   return ownerRange?"guyyaa "+ownerRange:"yeroo hunda";
 }
@@ -9708,6 +9818,12 @@ var SEC_SQL=[
 "  target_owner text not null default '' check (char_length(target_owner) <= 64),",
 "  target_label text not null default '' check (char_length(target_label) <= 80),",
 "  reason text not null check (char_length(reason) between 1 and 80),",
+"  category text not null default '' check (char_length(category) <= 40),",
+"  target_type text not null default 'video'",
+"    check (char_length(target_type) <= 20),",
+"  reporter_label text not null default ''",
+"    check (char_length(reporter_label) <= 80),",
+"  detail text not null default '' check (char_length(detail) <= 240),",
 "  status text not null default 'pending'",
 "    check (status in ('pending','reviewed','removed')),",
 "  created_at timestamptz not null default now());",
@@ -9735,6 +9851,25 @@ var SEC_SQL=[
 "-- Hayyama (grant): table haaraan grant malee hin dubbifamu,",
 "-- policy qofaan hin gahu. RLS eenyu akka dubbisu to'ata.",
 "grant select, insert, update on public.reports to authenticated;",
+"-- Report haaraa (category/target/reporter/detail + status warned/banned):",
+"-- table duraan jiru irrattis ni hojjeta (yeroo hedduu run gochuun ni danda'ama).",
+"alter table public.reports",
+"  add column if not exists category text not null default ''",
+"    check (char_length(category) <= 40);",
+"alter table public.reports",
+"  add column if not exists target_type text not null default 'video'",
+"    check (char_length(target_type) <= 20);",
+"alter table public.reports",
+"  add column if not exists reporter_label text not null default ''",
+"    check (char_length(reporter_label) <= 80);",
+"alter table public.reports",
+"  add column if not exists detail text not null default ''",
+"    check (char_length(detail) <= 240);",
+"alter table public.reports",
+"  drop constraint if exists reports_status_check;",
+"alter table public.reports",
+"  add constraint reports_status_check",
+"  check (status in ('pending','reviewed','removed','warned','banned'));",
 "create table if not exists public.blocks (",
 "  blocker_id text not null check (char_length(blocker_id) <= 64),",
 "  blocked_id text not null check (char_length(blocked_id) <= 64),",
@@ -9773,6 +9908,13 @@ var SEC_SQL=[
 "grant select on public.security_events to authenticated;",
 "alter table public.profiles",
 "  add column if not exists banned boolean not null default false;",
+"-- Akeekkachiisa (warn): abbaan account akeekkachiisa,",
+"-- namni akeekkachiifame yeroo seenu ni arga.",
+"alter table public.profiles",
+"  add column if not exists warning_reason text not null default ''",
+"    check (char_length(warning_reason) <= 120);",
+"alter table public.profiles",
+"  add column if not exists warned_at timestamptz;",
 "drop policy if exists \"baraka owner moderate profiles\" on public.profiles;",
 "create policy \"baraka owner moderate profiles\" on public.profiles",
 "  for update to authenticated using (",
@@ -9938,26 +10080,142 @@ async function secRemoveBlock(blockedId){
       .eq("blocked_id",String(blockedId));
   }catch(e){}
 }
+/* ===== REPORT — Baraka platform dhaqqaba, abbaan adaba =====
+   Sababoota Mohamedawel ajaje:
+   1) Video salqunnamtii
+   2) Racism — sanyiin wal arrabsuu
+   3) Amantii wal arrabsuu
+   (+ spam / arrabsoo biraa / kan biraa duraan jiru)
+   Report video, profile, yaada, LIVE fi Chat irraa ergama.
+   Gabaasni Website Koo > Eegumsa Baraka keessatti abbaa qofaaf
+   mul'ata: category, eenyu report godhe, account/video report
+   godhame, yeroo fi status. Namni report godhame eenyu akka
+   report godhe hin argu (RLS: dubbisuun abbaa qofaaf).
+   Adabbii abbaa: video haquu, akeekkachiisuu (warn), account
+   dhorkuu (ban), ilaalee xumuruu. */
+var REPORT_CATEGORIES=[
+  {id:"sexual",icon:"🔞",label:"Video salqunnamtii",
+   sub:"Video ykn suuraa salqunnamtii account irratti maxxanfame"},
+  {id:"racism",icon:"🚫",label:"Racism — sanyiin wal arrabsuu",
+   sub:"Sanyii ykn ummata arrabsuu, tuffachuu"},
+  {id:"religion",icon:"🕌",label:"Amantii wal arrabsuu",
+   sub:"Amantii nama biraa arrabsuu, tuffachuu"},
+  {id:"spam",icon:"📢",label:"Spam / soba",
+   sub:"Beeksisa sobaa, linkii hamaa, irra deddeebi'uu"},
+  {id:"abuse",icon:"⚠️",label:"Arrabsoo / miidhaa biraa",
+   sub:"Nama arrabsuu, doorsisuu, miidhaa biraa"},
+  {id:"other",icon:"🚩",label:"Kan biraa",
+   sub:"Sababa biraa Barakaaf gabaasi"}];
+var REPORT_TYPE_LABELS={video:"🎬 Video",profile:"👤 Profile",
+  comment:"💬 Yaada",live:"🔴 LIVE",chat:"💬 Chat",
+  general:"🚩 Gabaasa waliigalaa"};
+var REPORT_STATUS_LABELS={pending:"⏳ Eegaa jira",
+  reviewed:"✅ Ilaalameera",removed:"🗑 Video haqameera",
+  warned:"⚠️ Akeekkachiifameera",banned:"⛔ Dhorkameera"};
+function reportCategory(id){
+  return REPORT_CATEGORIES.filter(function(c){return c.id===id})[0]||
+    {id:"other",icon:"🚩",label:String(id||"Report"),sub:""};
+}
+var reportTarget=null,secReportedKeys={};
+/* Sheet report banu: target = {type,ownerId,label,reelId,detail,card} */
+function openReportSheet(target){
+  reportTarget=target||{};
+  var user=secUser();
+  if(reportTarget.ownerId&&user&&
+     String(reportTarget.ownerId)===String(user.id)){
+    toast("🚩 Account mataa kee report gochuu hin dandeessu");return;
+  }
+  if(reportTarget.type==="profile"&&isBarakaOwner()){
+    toast("🚩 Kun profile kee ti — report namootaa Website Koo keessatti ilaali");
+    return;
+  }
+  var where=REPORT_TYPE_LABELS[reportTarget.type]||"🚩 Report";
+  openTT("🚩 Report godhi — Barakaaf gabaasi",
+    '<div class="tt-actions">'+
+    '<p class="hint" style="margin:4px 8px 8px">'+esc(where)+
+    (reportTarget.label?" · "+esc(reportTarget.label):"")+
+    '<br>Sababaa filadhu. Report kee <b>Baraka platform</b> '+
+    'dhaqqaba — abbaan Baraka ilaalee video haquu, account '+
+    'akeekkachiisuu ykn dhorkuu danda\'a. Eenyummaan kee nama '+
+    'report godhameef hin mul\'atu.</p>'+
+    REPORT_CATEGORIES.map(function(c){
+      return ttAct("report-cat-"+c.id,c.icon,c.label,c.sub);
+    }).join("")+'</div>');
+}
+/* Settings: report akkam akka hojjetu + seera Baraka */
+function openReportInfo(){
+  openTT("🚩 Report — Seera Baraka",
+    '<div class="tt-actions">'+
+    '<p class="hint" style="margin:4px 8px 8px">Wantoonni kun '+
+    'Baraka irratti dhorkamaniiru. Yoo argite report godhi — '+
+    'gabaasni Baraka platform dhaqqabee abbaan ilaala:</p>'+
+    REPORT_CATEGORIES.slice(0,3).map(function(c){
+      return '<div class="tt-act"><span class="ta-ic" aria-hidden="true">'+
+        c.icon+'</span><span>'+esc(c.label)+'<small>'+esc(c.sub)+
+        '</small></span></div>';
+    }).join("")+
+    '<p class="hint" style="margin:8px">🚩 <b>Report eessatti?</b> '+
+    'Video irratti ⋯ → Report · Profile irratti 🚩 Report · '+
+    'Yaada irratti 🚩 · LIVE keessatti ⚙️ → Report · Chat '+
+    'keessatti 🚩 Report.<br>⚖️ <b>Adabbii:</b> video ni haqama, '+
+    'account ni akeekkachiifama, irra deddeebi\'ee ykn cimaa yoo '+
+    'ta\'e account ni dhorkama (ban).<br>🔒 Eenyummaan nama '+
+    'report godhee nama report godhameef hin mul\'atu.</p>'+
+    ttAct("report-general","🚩","Report ergi — Mohamedawel dhaqqaba",
+      "Account ykn video rakkoo qabu maqaa isaa barreessiitii gabaasi")+
+    '</div>');
+}
 /* Report server irratti ergi. Milkaa'uu isaa deebisa — sobaan
-   "ergameera" hin jedhamu. */
-var secReportedReels={};
-async function secSendReport(card,reason){
+   "dhaqqabeera" hin jedhamu. SQL Report haaraan hin run taane
+   yoo ta'e category/detail hin kuufamu, garuu report sababa
+   (reason) waliin ni ergama — legacy:true deebisa. */
+async function secSendReportTarget(target,catId){
   var client=secSb(),user=secUser();
   if(!client||!user)return{ok:false,why:"login"};
-  var reelId=card&&card.dataset?String(card.dataset.reelId||""):"";
-  if(reelId&&secReportedReels[reelId])return{ok:false,why:"duplicate"};
+  target=target||{};
+  var cat=reportCategory(catId);
+  var key=[target.type||"video",target.reelId||"",
+    target.ownerId||"",String(target.detail||"").slice(0,60)].join("|");
+  if(secReportedKeys[key])return{ok:false,why:"duplicate"};
+  var base={reporter_id:String(user.id),
+    reel_id:String(target.reelId||""),
+    target_owner:String(target.ownerId||""),
+    target_label:String(target.label||"").slice(0,80),
+    reason:cat.label.slice(0,80)};
+  var full=Object.assign({},base,{
+    category:cat.id,target_type:String(target.type||"video"),
+    reporter_label:(myDisplayName+" ("+myHandle()+")").slice(0,80),
+    detail:String(target.detail||"").slice(0,240)});
   try{
-    var res=await client.from("reports").insert({
-      reporter_id:String(user.id),reel_id:reelId,
-      target_owner:card&&card.dataset
-        ?String(card.dataset.ownerId||""):"",
-      target_label:card&&card.dataset
-        ?String(card.dataset.authorHandle||"").slice(0,80):"",
-      reason:String(reason||"").slice(0,80)});
+    var res=await client.from("reports").insert(full);
+    if(res.error&&secErrState(res.error)==="missing"){
+      var legacy=await client.from("reports").insert(base);
+      if(legacy.error)return{ok:false,why:"server"};
+      secReportedKeys[key]=true;
+      return{ok:true,legacy:true};
+    }
     if(res.error)return{ok:false,why:"server"};
-    if(reelId)secReportedReels[reelId]=true;
+    secReportedKeys[key]=true;
     return{ok:true};
   }catch(e){return{ok:false,why:"server"}}
+}
+async function handleReportCategory(catId){
+  var target=reportTarget;reportTarget=null;
+  if(!target){closeTT();return}
+  closeTT();
+  if(target.card){target.card.style.display="none";
+    if(typeof syncFeedEmpty==="function")syncFeedEmpty();}
+  var res=await secSendReportTarget(target,catId);
+  if(res.ok&&res.legacy)
+    toast("🚩 Report ergameera — category kuufamuuf SQL Report haaraa abbaan run godhuu qaba");
+  else if(res.ok)
+    toast("🚩 Report kee Baraka platform dhaqqabeera — abbaan ilaalee tarkaanfii fudhata. Eenyummaan kee hin mul'atu");
+  else if(res.why==="duplicate")
+    toast("🚩 Kana duraan report gooteetta — Baraka platform dhaqqabeera");
+  else if(res.why==="login")
+    toast("🚩 Report erguuf dura seeni (login) — account keetiin qofa ergama");
+  else
+    toast("🚩 Report hin ergamne — internet ilaaliitii irra deebi'i yaali");
 }
 /* ---------- Owner: gabaasa + seensa fe'i ---------- */
 async function secLoadOwnerData(){
@@ -9966,8 +10224,15 @@ async function secLoadOwnerData(){
   secState.reportsState="loading";secState.eventsState="loading";
   try{
     var rr=await client.from("reports")
-      .select("id,reel_id,target_owner,target_label,reason,status,created_at")
+      .select("id,reporter_id,reporter_label,reel_id,target_owner,"+
+        "target_label,reason,category,target_type,detail,status,created_at")
       .order("created_at",{ascending:false}).limit(100);
+    if(rr.error&&secErrState(rr.error)==="missing"){
+      /* SQL Report haaraan hin run taane — tarree durii dubbisi */
+      rr=await client.from("reports")
+        .select("id,reporter_id,reel_id,target_owner,target_label,reason,status,created_at")
+        .order("created_at",{ascending:false}).limit(100);
+    }
     if(!rr.error&&Array.isArray(rr.data)){
       secState.reports=rr.data;secState.reportsState="ok";
     }else{
@@ -10038,10 +10303,12 @@ async function secRunCheck(){
   stateRow(eventsState,"📲 Galmee buufannaa/banamaa",
     "App buufatan fi banan galmaa'u, ati qofa dubbista.",
     "SQL app_events amma hin run taane.");
-  stateRow(await probe("reports","id,status"),
+  stateRow(await probe("reports","id,status,category,target_type"),
     "🚩 Report (moderation)",
-    "Gabaasni namootaa server irratti siif dhufa.",
-    "SQL eegumsaa run godhi — amma report bilbila qofa irratti jira.");
+    "Report namootaa (video salqunnamtii, racism, amantii arrabsuu) "+
+    "Baraka platform siif dhufa — asitti ilaalttee adabda.",
+    "SQL Report haaraa run godhi — category fi akeekkachiisni (warn) "+
+    "amma hin kuufamu, report sababa qofaan dhufa.");
   stateRow(await probe("blocks","blocker_id,blocked_id"),
     "🚫 Block server irratti",
     "Block namootaa account isaanii waliin kuufama.",
@@ -10106,10 +10373,13 @@ async function secBackupAll(){
   if(!client||!isBarakaOwner()||secState.busy)return;
   secState.busy=true;
   toast("💾 Backup qophaa'aa jira…");
-  async function grab(table,cols,limit){
+  async function grab(table,cols,limit,fallbackCols){
     try{
       var r=await client.from(table).select(cols)
         .order("created_at",{ascending:false}).limit(limit||1000);
+      if(r.error&&fallbackCols)
+        r=await client.from(table).select(fallbackCols)
+          .order("created_at",{ascending:false}).limit(limit||1000);
       return (!r.error&&Array.isArray(r.data))?r.data:null;
     }catch(e){return null}
   }
@@ -10127,7 +10397,9 @@ async function secBackupAll(){
     app_events:await grab("app_events",
       "device_id,event,platform,created_at",2000),
     reports:await grab("reports",
-      "id,reporter_id,reel_id,target_owner,target_label,reason,status,created_at",1000),
+      "id,reporter_id,reporter_label,reel_id,target_owner,target_label,"+
+      "reason,category,target_type,detail,status,created_at",1000,
+      "id,reporter_id,reel_id,target_owner,target_label,reason,status,created_at"),
     security_events:await grab("security_events",
       "user_id,event,identifier_masked,platform,created_at",1000)
   };
@@ -10163,6 +10435,23 @@ async function secReportAction(reportId,act){
     return String(r.id)===String(reportId)})[0];
   if(!rep)return;
   secState.busy=true;
+  /* Report waliigalaa (Settings) @handle qofa qabaachuu danda'a —
+     account id isaa profiles keessaa barbaadi */
+  if((act==="warn"||act==="ban")&&!rep.target_owner&&
+     String(rep.target_label||"").charAt(0)==="@"){
+    try{
+      var hp=await client.from("profiles").select("id,handle")
+        .eq("handle",String(rep.target_label).slice(1).trim())
+        .maybeSingle();
+      if(hp.data&&hp.data.id)rep.target_owner=String(hp.data.id);
+    }catch(e){}
+    if(!rep.target_owner){
+      secState.busy=false;
+      toast("⚠️ Account @"+String(rep.target_label).slice(1)+
+        " hin argamne — maqaa sirrii mirkaneessi");
+      return;
+    }
+  }
   try{
     if(act==="remove"&&rep.reel_id){
       var reelRes=await client.from("reels")
@@ -10184,13 +10473,36 @@ async function secReportAction(reportId,act){
         .eq("id",rep.id);
       toast("🗑 Video haqameera — server irraas ba'eera");
     }else if(act==="reviewed"){
-      await client.from("reports").update({status:"reviewed"})
+      var rv=await client.from("reports").update({status:"reviewed"})
         .eq("id",rep.id);
+      if(rv.error)throw rv.error;
       toast("✅ Gabaasni ilaalee xumurameera");
+    }else if(act==="warn"&&rep.target_owner){
+      /* Akeekkachiisa: account sun yeroo seenu ni arga.
+         SQL Report haaraan hin run taane yoo ta'e hin milkaa'u —
+         sobaan "akeekkachiifameera" hin jedhamu. */
+      var catLabel=reportCategory(rep.category||"").label;
+      if(!rep.category)catLabel=rep.reason||"Seera Baraka cabsuu";
+      var wn=await client.from("profiles").update({
+        warning_reason:("🚩 Report Baraka: "+catLabel).slice(0,120),
+        warned_at:new Date().toISOString()}).eq("id",rep.target_owner);
+      if(wn.error){
+        toast("⚠️ Akeekkachiisni hin ergamne — SQL Report haaraa copy godhiitii Supabase keessatti run godhi");
+      }else{
+        var ws=await client.from("reports").update({status:"warned"})
+          .eq("id",rep.id);
+        if(ws.error)await client.from("reports")
+          .update({status:"reviewed"}).eq("id",rep.id);
+        toast("⚠️ Account akeekkachiifameera — yeroo seenu ni arga");
+      }
     }else if(act==="ban"&&rep.target_owner){
-      await secSetBanned(rep.target_owner,true);
-      await client.from("reports").update({status:"reviewed"})
-        .eq("id",rep.id);
+      var bannedOk=await secSetBanned(rep.target_owner,true);
+      if(bannedOk){
+        var bs=await client.from("reports").update({status:"banned"})
+          .eq("id",rep.id);
+        if(bs.error)await client.from("reports")
+          .update({status:"reviewed"}).eq("id",rep.id);
+      }
     }
   }catch(e){
     toast("⚠️ Hin milkoofne — SQL eegumsaa run gootee mirkaneessi");
@@ -10201,10 +10513,10 @@ async function secReportAction(reportId,act){
 }
 async function secSetBanned(userId,banned){
   var client=secSb();
-  if(!client||!isBarakaOwner()||!userId)return;
+  if(!client||!isBarakaOwner()||!userId)return false;
   var user=secUser();
   if(user&&String(user.id)===String(userId)){
-    toast("🔒 Account mataa kee dhorkuu hin dandeessu");return;
+    toast("🔒 Account mataa kee dhorkuu hin dandeessu");return false;
   }
   try{
     var res=await client.from("profiles")
@@ -10218,10 +10530,13 @@ async function secSetBanned(userId,banned){
     }
     toast(banned?"⛔ Account dhorkameera — seenuu fi video isaa ni dhaabata"
       :"✅ Dhorkaan ba'eera — account deebi'ee seenuu danda'a");
+    if(typeof ownerLoadServer==="function")ownerLoadServer();
+    return true;
   }catch(e){
     toast("⚠️ Hin milkoofne — SQL eegumsaa run gootee mirkaneessi");
   }
   if(typeof ownerLoadServer==="function")ownerLoadServer();
+  return false;
 }
 /* ---------- Fuula abbaa: kutaa eegumsaa ---------- */
 function secSetupNoteHtml(state){
@@ -10265,28 +10580,60 @@ function secReportsHtml(){
     secState.eventsState==="protected")
     ?secSetupNoteHtml("protected"):"";
   if(secState.reportsState!=="ok")return note;
-  var list=(secState.reports||[]).filter(function(r){
-    return r.status==="pending"});
-  if(!list.length)
-    return note+'<p class="hint" style="margin:12px 0 0">✅ Gabaasni '+
-      'haaraan hin jiru. Namni video report yoo godhe asitti mul\'ata.</p>';
-  return note+'<h4 class="srv-h">🚩 Gabaasa haaraa ('+list.length+')</h4>'+
-    list.slice(0,30).map(function(r){
-      return '<div class="sec-row"><span style="font-size:1.25rem">🚩</span>'+
-        '<span class="grow"><b>'+esc(r.reason||"Report")+'</b>'+
-        '<span class="sub">'+esc(r.target_label||"@Baraka")+
-        (r.created_at?" · "+pfDate(r.created_at):"")+'</span>'+
-        '<span class="sec-btns">'+
-        (r.reel_id?'<button class="btn end" type="button" '+
-          'data-sec-report="remove" data-sec-id="'+esc(r.id)+
-          '">🗑 Video haqi</button>':"")+
-        (r.target_owner?'<button class="btn ghost" type="button" '+
-          'data-sec-report="ban" data-sec-id="'+esc(r.id)+
-          '">⛔ Account dhorki</button>':"")+
-        '<button class="btn ghost" type="button" '+
-        'data-sec-report="reviewed" data-sec-id="'+esc(r.id)+
-        '">✅ Xumure</button></span></span></div>';
-    }).join("");
+  var all=secState.reports||[];
+  var pending=all.filter(function(r){return r.status==="pending"});
+  var done=all.filter(function(r){return r.status!=="pending"});
+  var head='<h4 class="srv-h">🚩 Report Baraka platform dhaqqabe ('+
+    pending.length+' haaraa)</h4>'+
+    '<p class="hint" style="margin:0 0 6px">Video salqunnamtii · '+
+    'Racism (sanyiin wal arrabsuu) · Amantii wal arrabsuu — '+
+    'ilaaliitii adabi: video haqi, akeekkachiisi, account dhorki. '+
+    'Eenyu akka report godhe ati qofa argita.</p>';
+  if(!all.length)
+    return note+head+'<p class="hint" style="margin:12px 0 0">✅ Report '+
+      'haaraan hin jiru. Namni report yoo godhe asitti mul\'ata.</p>';
+  function reportRow(r){
+    var cat=r.category?reportCategory(r.category)
+      :{icon:"🚩",label:r.reason||"Report"};
+    var typeLabel=REPORT_TYPE_LABELS[r.target_type||"video"]||"🚩";
+    var statusLabel=REPORT_STATUS_LABELS[r.status]||r.status;
+    var reporter=r.reporter_label||
+      (r.reporter_id?("Account "+String(r.reporter_id).slice(0,8)):"—");
+    return '<div class="sec-row"><span style="font-size:1.25rem">'+
+      cat.icon+'</span><span class="grow"><b>'+esc(cat.label)+
+      ' <span class="sec-status'+(r.status==="pending"?"":" done")+'">'+
+      esc(statusLabel)+'</span></b>'+
+      '<span class="sub">'+esc(typeLabel)+' · Report godhame: '+
+      esc(r.target_label||"—")+
+      (r.detail?" · "+esc(r.detail):"")+'</span>'+
+      '<span class="sub">Report godhe: '+esc(reporter)+
+      (r.created_at?" · "+pfDate(r.created_at):"")+'</span>'+
+      (r.status==="pending"
+        ?'<span class="sec-btns">'+
+          (r.reel_id?'<button class="btn end" type="button" '+
+            'data-sec-report="remove" data-sec-id="'+esc(r.id)+
+            '">🗑 Video haqi</button>':"")+
+          ((r.target_owner||String(r.target_label||"").charAt(0)==="@")
+            ?'<button class="btn ghost" type="button" '+
+              'data-sec-report="warn" data-sec-id="'+esc(r.id)+
+              '">⚠️ Akeekkachiisi</button>'+
+              '<button class="btn ghost" type="button" '+
+              'data-sec-report="ban" data-sec-id="'+esc(r.id)+
+              '">⛔ Account dhorki</button>'
+            :'<span class="sub">Account hin beekamne — video haquu '+
+              'ykn xumuruu dandeessa; account beekte Namoota keessaa dhorki</span>')+
+          '<button class="btn ghost" type="button" '+
+          'data-sec-report="reviewed" data-sec-id="'+esc(r.id)+
+          '">✅ Ilaalee xumure</button></span>'
+        :"")+
+      '</span></div>';
+  }
+  return note+head+
+    pending.slice(0,30).map(reportRow).join("")+
+    (done.length
+      ?'<h4 class="srv-h">⚖️ Report adabame / xumurame ('+done.length+')</h4>'+
+        done.slice(0,15).map(reportRow).join("")
+      :"");
 }
 function secEventsHtml(){
   if(secState.eventsState!=="ok")return "";
@@ -10329,6 +10676,8 @@ function secSectionHtml(){
         '💾 Backup Buufadhu</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="sql">'+
         '📋 SQL Eegumsaa Copy Godhi</button>'+
+      '<button class="btn ghost wide" type="button" data-sec-act="report-sql">'+
+        '📋 SQL Report Haaraa Copy Godhi (category + akeekkachiisa)</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="msg-sql">'+
         '📋 SQL Chat (Sagalee + Suuraa + Location) Copy Godhi</button>'+
     '</div>'+
@@ -10429,6 +10778,10 @@ $("ownerBody").addEventListener("click",async function(e){
     else if(sa==="sql"){
       if(await copyText(SEC_SQL))
         toast("✓ SQL eegumsaa copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
+    }
+    else if(sa==="report-sql"){
+      if(await copyText(REPORT_SQL))
+        toast("✓ SQL Report copy ta'eera — Supabase SQL Editor keessatti paste godhiitii Run tuqi");
     }
     else if(sa==="msg-sql"){
       if(await copyText(MSG_SQL))
@@ -11466,7 +11819,8 @@ function openCardActions(card){
     if(ttSettings.download&&card.dataset.videoUrl)
       html+=ttAct("download","⬇️","Video buufadhu","Bilbila keetti olkaa'i");
     html+=ttAct("not-interested","🙈","Hin barbaadu","Video kana dhoksi");
-    html+=ttAct("report","🚩","Report godhi","Rakkoo qaba jedhii gabaasi");
+    html+=ttAct("report","🚩","Report godhi",
+      "Video salqunnamtii · Racism · Amantii arrabsuu — Barakaaf gabaasi");
     html+=ttAct("block","🚫",(card.dataset.authorHandle||"@Baraka")+
       " block godhi","Video isaa siif hin mul'atu",true);
   }
@@ -11474,11 +11828,12 @@ function openCardActions(card){
   openTT("Dabalata",html);
 }
 function openReport(){
-  var reasons=["Spam / soba","Arrabsoo / miidhaa","Suuraa nama biraa (copyright)",
-    "Odeeffannoo dogoggoraa","Kan biraa"];
-  openTT("🚩 Report godhi",'<div class="tt-actions">'+
-    '<p class="hint" style="margin:4px 8px 8px">Sababaa filadhu. Gabaasni abbaa Barakaaf server irratti ergama, video kun siif ni dhokata.</p>'+
-    reasons.map(function(r,i){return ttAct("report-"+i,"🚩",r,"")}).join("")+'</div>');
+  var card=currentCard;if(!card)return;
+  openReportSheet({type:"video",card:card,
+    ownerId:card.dataset.ownerId||"",
+    label:card.dataset.authorHandle||"@Baraka",
+    reelId:card.dataset.reelId||"",
+    detail:"Video: "+(card.dataset.title||"")});
 }
 function openPlaylistPicker(){
   var names=Object.keys(playlists);
@@ -11542,6 +11897,36 @@ $("ttBody").addEventListener("click",async function(e){
     if(typeof sbSaveProfile==="function")sbSaveProfile();
     toast("✅ Profile kee haaromeera");return;
   }
+  if(act==="report-general"){
+    openTT("🚩 Report ergi — Mohamedawel dhaqqaba",
+      '<div class="tt-form">'+
+      '<label class="f" for="ttReportTarget">Account / video report gootu</label>'+
+      '<input class="field" id="ttReportTarget" maxlength="80" '+
+      'placeholder="Fakkeenya: @maqaa ykn mata duree video">'+
+      '<label class="f" for="ttReportDetail">Ibsa gabaabaa (yoo barbaadde)</label>'+
+      '<input class="field" id="ttReportDetail" maxlength="200" '+
+      'placeholder="Maal argite?">'+
+      '<p class="hint">Report kee Mohamedawel (abbaa Baraka) qofa '+
+      'dhaqqaba. Eenyummaan kee nama report godhameef hin mul\'atu.</p>'+
+      '<button class="btn big" type="button" data-tt="report-general-next" '+
+      'style="margin-top:12px">Itti fufi — sababaa filadhu →</button></div>');
+    return}
+  if(act==="report-general-next"){
+    var rt=$("ttReportTarget").value.trim();
+    if(!rt){toast("🚩 Dura account ykn video report gootu barreessi");return}
+    openReportSheet({type:"general",ownerId:"",label:rt.slice(0,80),
+      detail:($("ttReportDetail").value.trim()||
+        "Settings irraa report").slice(0,240)});
+    return}
+  if(act.indexOf("report-cat-")===0){
+    handleReportCategory(act.slice(11));return}
+  if(act==="warn-ack"){
+    closeTT();
+    if(typeof sb!=="undefined"&&sb&&typeof sbUser!=="undefined"&&sbUser){
+      sb.from("profiles").update({warning_reason:"",warned_at:null})
+        .eq("id",sbUser.id).then(function(){},function(){});
+    }
+    return}
   if(act==="edit-photo"){closeTT();openPhotoSheet();return}
   if(act==="qr-share"){closeTT();shareMyProfile();return}
   if(act==="qr-copy"){
@@ -11620,24 +12005,6 @@ $("ttBody").addEventListener("click",async function(e){
     toast("🙈 Dhokfameera — video akkanaa siif hin mul'atu (session qofa)");return;
   }
   if(act==="report"){openReport();return}
-  if(act.indexOf("report-")===0){
-    var reasons=["Spam / soba","Arrabsoo / miidhaa",
-      "Suuraa nama biraa (copyright)","Odeeffannoo dogoggoraa","Kan biraa"];
-    var reason=reasons[Number(act.slice(7))]||"Kan biraa";
-    card.style.display="none";closeTT();
-    if(typeof syncFeedEmpty==="function")syncFeedEmpty();
-    var repRes=(typeof secSendReport==="function")
-      ?await secSendReport(card,reason):{ok:false,why:"server"};
-    if(repRes.ok)
-      toast("🚩 Gabaasni abbaa Barakaaf ergameera, video dhokfameera");
-    else if(repRes.why==="duplicate")
-      toast("🚩 Video kana duraan report gooteetta — video dhokfameera");
-    else if(repRes.why==="login")
-      toast("🚩 Video dhokfameera. Gabaasa erguuf dura seeni (login)");
-    else
-      toast("🚩 Video dhokfameera, garuu gabaasni server hin geenye — booda irra deebi'i yaali");
-    return;
-  }
   if(act==="block"){
     openTT("🚫 Block godhi",'<div class="tt-actions">'+
       '<p class="hint" style="margin:4px 8px 8px">'+
@@ -12057,6 +12424,11 @@ function renderSettings(){
       :"")+
     setRow("sec-info","🛡","Account kee akkam eegama",
       "Maqaa + bilbila/email qofa — iccitiin bilbila kana qofa jira")+
+    '<div class="set-group">🚩 Report / Gabaasa</div>'+
+    setRow("report-info","🚩","Report naaf godhi — seera Baraka",
+      "1 Video salqunnamtii · 2 Racism (sanyiin wal arrabsuu) · "+
+      "3 Amantii wal arrabsuu — report Baraka platform dhaqqaba, "+
+      "account ni adabama")+
     '<div class="set-group">🔒 Privacy</div>'+
     toggleRow("private","🔒","Account dhuunfaa (private)",
       "Hordoftoota qofaatu video kee argu",ttSettings.private)+
@@ -12217,6 +12589,7 @@ $("settingsBody").addEventListener("click",function(e){
     return;
   }
   if(act==="backup-mine"){secBackupMine();return}
+  if(act==="report-info"){openReportInfo();return}
   if(act==="sec-info"){
     openTT("🛡 Eegumsa Account",
       '<div class="tt-actions">'+
@@ -13341,6 +13714,20 @@ async function sbLoadProfile(user){
       showLogin("⛔ Account kun abbaa Barakaatiin dhorkameera. "+
         "Dogoggora yoo ta'e abbaa Baraka qunnami.");
       return false;
+    }
+    if(!res.error&&res.data&&res.data.warning_reason){
+      /* Akeekkachiisa abbaa Baraka — namni akeekkachiifame ni arga,
+         eenyu akka report godhe garuu hin argu */
+      var warnText=String(res.data.warning_reason);
+      setTimeout(function(){
+        openTT("⚠️ Akeekkachiisa Baraka",
+          '<div class="tt-actions">'+
+          '<p class="hint" style="margin:4px 8px 8px">'+esc(warnText)+
+          '<br>Seera Baraka: video salqunnamtii, racism (sanyiin wal '+
+          'arrabsuu) fi amantii wal arrabsuun dhorkameera. Irra '+
+          'deddeebi\'ee yoo ta\'e account kee ni dhorkama (ban).</p>'+
+          ttAct("warn-ack","✅","Hubadheera","")+'</div>');
+      },700);
     }
     if(!res.error&&res.data){
       if(sbPendingName&&sbPendingName!==res.data.name){
