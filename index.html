@@ -411,8 +411,10 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
   background:radial-gradient(520px 380px at 50% 28%,rgba(13,122,92,.5),transparent 68%),#07120e}
 .reels-frame video{width:100%;height:100%;object-fit:cover;display:none;background:#000}
 .reels-frame video.live{display:block}
-.reels-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:11px;text-align:center;padding:22px 24px 24px;color:#e8f2ed;line-height:1.5}
+.reels-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:11px;text-align:center;padding:22px 24px 24px;color:#e8f2ed;line-height:1.5;overflow-y:auto}
+.reels-empty>*:first-child{margin-top:auto}
+.reels-empty>*:last-child{margin-bottom:auto}
 .reels-empty .reels-ic{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;color:#fff;
   background:linear-gradient(145deg,#17a374,#073f34);border:3px solid var(--amber);
   box-shadow:0 18px 40px rgba(13,122,92,.5)}
@@ -476,6 +478,15 @@ button#roomCodeBtn{border:0;background:#fff;border-radius:12px;padding:13px 10px
 .reels-status:empty{display:none}
 .reels-session{margin:0 0 14px;background:#2b2110;border:1px solid #6b4d16;color:#ffe3ae;
   border-radius:13px;padding:11px 14px;font-weight:750;line-height:1.55;font-size:.9rem}
+/* Seera uffata mataa — waraabuu/maxxansuu dura akeekkachiisa + Hubadheera */
+.reels-rule{display:block;width:min(400px,100%);margin-top:4px;background:rgba(43,33,16,.94);
+  border:1.5px solid #6b4d16;color:#ffe3ae;border-radius:14px;padding:12px 14px;
+  font-weight:750;line-height:1.55;font-size:.92rem;text-align:start;cursor:pointer}
+.reels-rule.panel{width:auto;margin:14px 0 12px;background:#2b2110}
+.reels-rule.need{border-color:#fe2c55;box-shadow:0 0 0 3px rgba(254,44,85,.35)}
+.reels-rule-ack{display:flex;align-items:center;gap:10px;margin-top:10px;
+  font-weight:900;color:#fff;font-size:1rem}
+.reels-rule-ack input{width:26px;height:26px;flex:none;accent-color:#17a374;cursor:pointer}
 .reels-panel .field{background:#1e1e1e;border-color:#333;color:#fff;margin-bottom:10px}
 .reels-panel label.f{color:#e8f2ed}
 .reels-publish{width:100%;min-height:62px;border-radius:16px;font-size:1.08rem;margin-top:4px;
@@ -2814,6 +2825,10 @@ body.nav-light .nav-badge{border-color:#fff}
         <button class="reels-cam-btn" id="reelsCamBtn" type="button" data-i18n="reelsCamBtn">🤳 Kaameraadhaan Of Waraabi</button>
         <button class="reels-pick-btn" id="reelsPickBtn" type="button" data-i18n="reelsPickBtn">📁 Video Filadhuu Galchi</button>
         <small data-i18n="reelsCamNote">Waraabdee booda mata-duree barreessiitii “Reels Maxxansi” tuqi — upload ta'ee Home irratti mul'ata. Hanga daqiiqaa 5.</small>
+        <label class="reels-rule" id="reelsRuleEmpty">
+          <span>⚠️ Dubartiin video waraabdu mataa ishee uffachuu qabdi, rifeensi hin mul'atin. Video ofii delete yoo goote warning hin argattu; yoo hin delete goone warning account kee irratti galfama.</span>
+          <span class="reels-rule-ack"><input type="checkbox" id="reelsRuleCheckEmpty"> Hubadheera</span>
+        </label>
       </div>
       <div class="reels-cam" id="reelsCam" hidden>
         <video id="reelsCamPreview" class="mirror" playsinline muted autoplay></video>
@@ -2865,6 +2880,10 @@ body.nav-light .nav-badge{border-color:#fff}
       <p class="editor-label">📂 Playlist / Series</p>
       <input class="field" id="reelsPlaylistInput" placeholder="Fakkeenya: Geography Grade 9" autocomplete="off" maxlength="40">
       <div id="draftsBox"></div>
+      <label class="reels-rule panel" id="reelsRulePanel">
+        <span>⚠️ Dubartiin video waraabdu mataa ishee uffachuu qabdi, rifeensi hin mul'atin. Video ofii delete yoo goote warning hin argattu; yoo hin delete goone warning account kee irratti galfama.</span>
+        <span class="reels-rule-ack"><input type="checkbox" id="reelsRuleCheck"> Hubadheera</span>
+      </label>
       <button class="btn reels-publish" id="reelsPublish" type="button" disabled data-i18n="reelsPublish">🎬 Reels Maxxansi</button>
       <button class="btn" id="reelsDraftBtn" type="button" disabled
         style="width:100%;min-height:54px;border-radius:14px;margin-top:10px;background:#1e1e1e;color:#fff;border:1.5px solid #3a3a3a">📝 Draft Olkaa'i (session qofa)</button>
@@ -10804,6 +10823,10 @@ async function secRemoveBlock(blockedId){
    1) Video salqunnamtii
    2) Racism — sanyiin wal arrabsuu
    3) Amantii wal arrabsuu
+   4) Uffata mataa / rifeensa mul'ate — dubartiin mataa ishee
+      osoo hin uffatin video waraabdu/maxxansitu: video ofii
+      delete yoo goote warning hin argattu; yoo hin delete
+      goone warning account ishee irratti galfama (warn)
    (+ spam / arrabsoo biraa / kan biraa duraan jiru)
    Report video, profile, yaada, LIVE fi Chat irraa ergama.
    Gabaasni Website Koo > Eegumsa Baraka keessatti abbaa qofaaf
@@ -10819,6 +10842,8 @@ var REPORT_CATEGORIES=[
    sub:"Sanyii ykn ummata arrabsuu, tuffachuu"},
   {id:"religion",icon:"🕌",label:"Amantii wal arrabsuu",
    sub:"Amantii nama biraa arrabsuu, tuffachuu"},
+  {id:"hijab",icon:"🧕",label:"Uffata mataa / rifeensa mul'ate",
+   sub:"Dubartiin mataa ishee osoo hin uffatin, rifeensi mul'atee video waraabde ykn maxxansite. Video ofii delete yoo goote warning hin argattu; yoo hin delete goone warning account kee irratti galfama."},
   {id:"spam",icon:"📢",label:"Spam / soba",
    sub:"Beeksisa sobaa, linkii hamaa, irra deddeebi'uu"},
   {id:"abuse",icon:"⚠️",label:"Arrabsoo / miidhaa biraa",
@@ -10868,7 +10893,7 @@ function openReportInfo(){
     '<p class="hint" style="margin:4px 8px 8px">Wantoonni kun '+
     'Baraka irratti dhorkamaniiru. Yoo argite report godhi — '+
     'gabaasni Baraka platform dhaqqabee abbaan ilaala:</p>'+
-    REPORT_CATEGORIES.slice(0,3).map(function(c){
+    REPORT_CATEGORIES.slice(0,4).map(function(c){
       return '<div class="tt-act"><span class="ta-ic" aria-hidden="true">'+
         c.icon+'</span><span>'+esc(c.label)+'<small>'+esc(c.sub)+
         '</small></span></div>';
@@ -10876,7 +10901,8 @@ function openReportInfo(){
     '<p class="hint" style="margin:8px">🚩 <b>Report eessatti?</b> '+
     'Video irratti ⋯ → Report · Profile irratti 🚩 Report · '+
     'Yaada irratti 🚩 · LIVE keessatti ⚙️ → Report · Chat '+
-    'keessatti 🚩 Report.<br>⚖️ <b>Adabbii:</b> video ni haqama, '+
+    'keessatti 🚩 Report.<br>🧕 <b>Uffata mataa:</b> Video ofii delete yoo goote warning hin argattu; yoo hin delete goone warning account kee irratti galfama.<br>'+
+    '⚖️ <b>Adabbii:</b> video ni haqama, '+
     'account ni akeekkachiifama, irra deddeebi\'ee ykn cimaa yoo '+
     'ta\'e account ni dhorkama (ban).<br>🔒 Eenyummaan nama '+
     'report godhee nama report godhameef hin mul\'atu.</p>'+
@@ -11024,7 +11050,7 @@ async function secRunCheck(){
     "SQL app_events amma hin run taane.");
   stateRow(await probe("reports","id,status,category,target_type"),
     "🚩 Report (moderation)",
-    "Report namootaa (video salqunnamtii, racism, amantii arrabsuu) "+
+    "Report namootaa (video salqunnamtii, racism, amantii arrabsuu, uffata mataa) "+
     "Baraka platform siif dhufa — asitti ilaalttee adabda.",
     "SQL Report haaraa run godhi — category fi akeekkachiisni (warn) "+
     "amma hin kuufamu, report sababa qofaan dhufa.");
@@ -11202,8 +11228,12 @@ async function secReportAction(reportId,act){
          sobaan "akeekkachiifameera" hin jedhamu. */
       var catLabel=reportCategory(rep.category||"").label;
       if(!rep.category)catLabel=rep.reason||"Seera Baraka cabsuu";
+      var warnReason=(rep.category==="hijab"||
+          /uffata mataa/i.test(String(rep.reason||"")))
+        ?"⚠️ Video ofii delete yoo goote warning hin argattu; yoo hin delete goone warning account kee irratti galfama."
+        :("🚩 Report Baraka: "+catLabel);
       var wn=await client.from("profiles").update({
-        warning_reason:("🚩 Report Baraka: "+catLabel).slice(0,120),
+        warning_reason:warnReason.slice(0,120),
         warned_at:new Date().toISOString()}).eq("id",rep.target_owner);
       if(wn.error){
         toast("⚠️ Akeekkachiisni hin ergamne — SQL Report haaraa copy godhiitii Supabase keessatti run godhi");
@@ -11212,7 +11242,7 @@ async function secReportAction(reportId,act){
           .eq("id",rep.id);
         if(ws.error)await client.from("reports")
           .update({status:"reviewed"}).eq("id",rep.id);
-        toast("⚠️ Account akeekkachiifameera — yeroo seenu ni arga");
+        toast("⚠️ Warning account irratti galfameera — yeroo seenu ni arga");
       }
     }else if(act==="ban"&&rep.target_owner){
       var bannedOk=await secSetBanned(rep.target_owner,true);
@@ -11335,7 +11365,7 @@ function secReportsHtml(){
           ((r.target_owner||String(r.target_label||"").charAt(0)==="@")
             ?'<button class="btn ghost" type="button" '+
               'data-sec-report="warn" data-sec-id="'+esc(r.id)+
-              '">⚠️ Akeekkachiisi</button>'+
+              '">⚠️ Warning account irratti galchi</button>'+
               '<button class="btn ghost" type="button" '+
               'data-sec-report="ban" data-sec-id="'+esc(r.id)+
               '">⛔ Account dhorki</button>'
@@ -11607,7 +11637,37 @@ function reelsSetButtons(){
   $("reelsDraftBtn").disabled=!reelsFile||reelsPublished;
   $("reelsAfter").hidden=!reelsFile;
 }
+/* Seera uffata mataa: waraabuu, video filachuu fi maxxansuu dura
+   akeekkachiisni mul'atee “Hubadheera” tuqamuu qaba. Rifeensa
+   ofumaan adda baasuun (auto-detection) hin jiru — seerri asitti
+   ifatti himama, cabsinaan report + akeekkachiisa abbaa dhaqqaba. */
+var reelsRuleAck=false;
+function reelsRuleSync(){
+  ["reelsRuleCheckEmpty","reelsRuleCheck"].forEach(function(id){
+    var el=$(id);if(el)el.checked=reelsRuleAck;});
+  ["reelsRuleEmpty","reelsRulePanel"].forEach(function(id){
+    var el=$(id);
+    if(el)el.classList.toggle("need",
+      !reelsRuleAck&&el.classList.contains("need"));});
+}
+function reelsRuleGate(){
+  if(reelsRuleAck)return true;
+  ["reelsRuleEmpty","reelsRulePanel"].forEach(function(id){
+    var el=$(id);if(el)el.classList.add("need");});
+  toast("⚠️ Dura seera Baraka dubbisii “Hubadheera” tuqi — sana booda waraabi ykn maxxansi");
+  var target=($("reelsEmpty").style.display!=="none")
+    ?$("reelsRuleEmpty"):$("reelsRulePanel");
+  if(target&&target.scrollIntoView)
+    target.scrollIntoView({behavior:"smooth",block:"center"});
+  return false;
+}
+["reelsRuleCheckEmpty","reelsRuleCheck"].forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.addEventListener("change",function(){
+    reelsRuleAck=!!el.checked;reelsRuleSync();});
+});
 function openReelsUpload(){
+  reelsRuleAck=false;reelsRuleSync();
   if(reelsPublished){
     /* Reels maxxanfame feed/profile irratti jiraata — fuula haaraa qulqulluu bani */
     reelsFile=null;reelsUrl="";reelsPublished=false;reelsUrlPublished=false;
@@ -11646,7 +11706,7 @@ document.addEventListener("keydown",function(e){
     $("installWrap").classList.remove("on");
   }
 });
-function pickReelsVideo(){$("reelsFileInput").click()}
+function pickReelsVideo(){if(!reelsRuleGate())return;$("reelsFileInput").click()}
 $("reelsPickBtn").addEventListener("click",pickReelsVideo);
 $("reelsChange").addEventListener("click",pickReelsVideo);
 function reelsFileSize(bytes){
@@ -11859,6 +11919,7 @@ async function camStartStream(){
 }
 async function openReelsCamera(){
   if(camStarting||camRecording)return;
+  if(!reelsRuleGate())return;
   if(camUseNativeNext){camNativeFallback();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
      typeof MediaRecorder==="undefined"){
@@ -12117,6 +12178,7 @@ function reelsTusUpload(file,path,token,contentType,onProgress){
 }
 async function publishReel(){
   if(!reelsFile||reelsUploading)return false;
+  if(!reelsRuleGate())return false;
   var title=$("reelsTitleInput").value.trim();
   if(!title){toast("Dura mata-duree Reels barreessi");$("reelsTitleInput").focus();return false}
   var caption=$("reelsCaptionInput").value.trim()||"Reels — Baraka. 🌍";
@@ -13455,7 +13517,8 @@ function renderSettings(){
     '<div class="set-group">🚩 Report / Gabaasa</div>'+
     setRow("report-info","🚩","Report naaf godhi — seera Baraka",
       "1 Video salqunnamtii · 2 Racism (sanyiin wal arrabsuu) · "+
-      "3 Amantii wal arrabsuu — report Baraka platform dhaqqaba, "+
+      "3 Amantii wal arrabsuu · 4 🧕 Uffata mataa / rifeensa mul'ate — "+
+      "report Baraka platform dhaqqaba, "+
       "account ni adabama")+
     '<div class="set-group">🔒 Privacy</div>'+
     toggleRow("private","🔒","Account dhuunfaa (private)",
@@ -14754,7 +14817,8 @@ async function sbLoadProfile(user){
           '<div class="tt-actions">'+
           '<p class="hint" style="margin:4px 8px 8px">'+esc(warnText)+
           '<br>Seera Baraka: video salqunnamtii, racism (sanyiin wal '+
-          'arrabsuu) fi amantii wal arrabsuun dhorkameera. Irra '+
+          'arrabsuu), amantii wal arrabsuu fi dubartiin mataa ishee '+
+          'osoo hin uffatin rifeensa mul\'isuun dhorkameera. Irra '+
           'deddeebi\'ee yoo ta\'e account kee ni dhorkama (ban).</p>'+
           ttAct("warn-ack","✅","Hubadheera","")+'</div>');
       },700);
