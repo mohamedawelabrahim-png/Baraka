@@ -1,4 +1,4 @@
-/* Baraka SW v2 */
+/* Baraka SW v3 */
 /* Baraka service worker — bilbilli Baraka cufamee jiraatus haa ga'u.
    GitHub irratti file kun "sw.js" jedhamee index.html bira (root)
    olkaa'ama. Push yeroo dhufu notification "Baraka — [maqaa] siif
@@ -37,7 +37,7 @@ self.addEventListener("push", function (event) {
     tag: data.tag || "baraka-call",
     renotify: true,
     requireInteraction: true,
-    vibrate: [300, 150, 300, 150, 300],
+    vibrate: [500, 200, 500, 200, 500, 200, 500], silent: false,
     timestamp: Date.now(),
     actions: [{ action: "answer", title: "📞 Simi" }],
     data: { url: data.url || barakaOpenUrl() }
