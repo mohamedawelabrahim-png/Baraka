@@ -2484,6 +2484,10 @@ body.baraka-dark .login-wrap input{background:#262626;color:#fff;border-color:#3
 .lib-card{background:#fff;border:1.5px solid #e2ece5;border-radius:18px;padding:16px;
   display:flex;flex-direction:column;gap:5px}
 .app.app-dark .lib-card{background:#1e1e1e;border-color:#2e2e2e}
+.lib-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lib-card .lib-pdf{background:#b91c1c;color:#fff;border:1px solid #f4c95d;
+  border-radius:999px;padding:4px 11px;font-weight:900;font-size:.76rem}
+.app.app-dark .lib-card .lib-pdf{background:#dc2626;color:#fff}
 .lib-card .lib-cat{align-self:flex-start;background:#eef7f1;color:#073f34;
   border:1px solid #cfe3d6;border-radius:999px;padding:4px 11px;
   font-weight:900;font-size:.76rem}
@@ -14320,7 +14324,7 @@ var LIB_BOOKS=[
   {t:"OpenStax Science Books",a:"OpenStax · Rice University · Bilisa",c:"science",
    d:"Kitaabota sayinsii yuunivarsiitii bilisaa hunda — dubbisi, PDF buufadhu.",
    u:"https://openstax.org/subjects/science",
-   dl:"https://openstax.org/subjects/science"},
+   dl:"https://openstax.org/subjects/science",pdf:1},
   {t:"Project Gutenberg — Kitaabota Bilisaa",a:"Project Gutenberg · Bilisa",c:"science",
    d:"Kitaabota durii 70,000 ol bilisa — sayinsii, seenaa, ogbarruu.",
    u:"https://www.gutenberg.org"},
@@ -14331,43 +14335,43 @@ var LIB_BOOKS=[
   {t:"Biology 2e",a:"OpenStax · Bilisa",c:"natural",
    d:"Biology guutuu: seelii, jenetikii, evolution, ecology — kitaaba yuunivarsiitii bilisaa.",
    u:"https://openstax.org/details/books/biology-2e",
-   dl:"https://openstax.org/details/books/biology-2e"},
+   dl:"https://assets.openstax.org/oscms-prodcms/media/documents/Biology2e-WEB_ICOFkGu.pdf",pdf:1},
   {t:"Chemistry 2e",a:"OpenStax · Bilisa",c:"natural",
    d:"Chemistry guutuu: atom, bond, reaction, organic — fakkeenya shaakalaa waliin.",
    u:"https://openstax.org/details/books/chemistry-2e",
-   dl:"https://openstax.org/details/books/chemistry-2e"},
+   dl:"https://openstax.org/details/books/chemistry-2e",pdf:1},
   {t:"University Physics Volume 1",a:"OpenStax · Bilisa",c:"natural",
    d:"Physics: mechanics, waves, thermodynamics — barnoota yuunivarsiitii bilisaa.",
    u:"https://openstax.org/details/books/university-physics-volume-1",
-   dl:"https://openstax.org/details/books/university-physics-volume-1"},
+   dl:"https://openstax.org/details/books/university-physics-volume-1",pdf:1},
   {t:"Astronomy 2e",a:"OpenStax · Bilisa",c:"natural",
    d:"Astronomy: aduu, ji'a, urjiiwwan fi universe — suuraa bareedaa waliin.",
    u:"https://openstax.org/details/books/astronomy-2e",
-   dl:"https://openstax.org/details/books/astronomy-2e"},
+   dl:"https://openstax.org/details/books/astronomy-2e",pdf:1},
   /* 🌍 Social Science */
   {t:"Introduction to Sociology 3e",a:"OpenStax · Bilisa",c:"social",
    d:"Sociology: hawaasa, aadaa, maatii, barnoota fi amantii — kitaaba bilisaa.",
    u:"https://openstax.org/details/books/introduction-sociology-3e",
-   dl:"https://openstax.org/details/books/introduction-sociology-3e"},
+   dl:"https://assets.openstax.org/oscms-prodcms/media/documents/IntroductiontoSociology3e-WEB_9QTqRGQ.pdf",pdf:1},
   {t:"Psychology 2e",a:"OpenStax · Bilisa",c:"social",
    d:"Psychology: sammuu namaa, amala, yaadannoo fi barachuu — kitaaba bilisaa.",
    u:"https://openstax.org/details/books/psychology-2e",
-   dl:"https://openstax.org/details/books/psychology-2e"},
+   dl:"https://openstax.org/details/books/psychology-2e",pdf:1},
   {t:"Principles of Economics 3e",a:"OpenStax · Bilisa",c:"social",
    d:"Economics: gabaa, maallaqa, daldala fi guddina biyyaa — kitaaba bilisaa.",
    u:"https://openstax.org/details/books/principles-economics-3e",
-   dl:"https://openstax.org/details/books/principles-economics-3e"},
+   dl:"https://openstax.org/details/books/principles-economics-3e",pdf:1},
   {t:"U.S. History",a:"OpenStax · Bilisa",c:"social",
    d:"Seenaa Ameerikaa guutuu — kitaaba seenaa bilisaa yuunivarsiitii.",
    u:"https://openstax.org/details/books/us-history",
-   dl:"https://openstax.org/details/books/us-history"},
+   dl:"https://openstax.org/details/books/us-history",pdf:1},
   {t:"Humanities — Khan Academy",a:"Khan Academy · Bilisa",c:"social",
    d:"Seenaa addunyaa, ogbarruu, art fi philosophy — barnoota bilisaa.",
    u:"https://www.khanacademy.org/humanities"},
   {t:"OpenStax Social Sciences",a:"OpenStax · Bilisa",c:"social",
    d:"Kitaabota Social Science bilisaa hunda bakka tokkotti.",
    u:"https://openstax.org/subjects/social-sciences",
-   dl:"https://openstax.org/subjects/social-sciences"},
+   dl:"https://openstax.org/subjects/social-sciences",pdf:1},
   /* 🕌 Barnoota Amantii Islaamaa */
   {t:"Sunnah.com — Hadiisa Hunda",a:"Sunnah.com · Bilisa",c:"islam",
    d:"Kitaabota hadiisaa gurguddoo hunda bakka tokkotti — Arabiffaa fi Ingiliffaa.",
@@ -14448,9 +14452,80 @@ var LIB_BOOKS=[
    u:"https://sunnah.com/adab"},
   {t:"Hisn al-Muslim — حصن المسلم",a:"Sa'id al-Qahtani",c:"hadith",
    d:"Du'aa fi zikrii Qur'aanaa fi Sunnah irraa — guyyaa guyyaa.",
-   u:"https://sunnah.com/hisn"}
+   u:"https://sunnah.com/hisn"},
+  /* 🌍📄 Kitaabota addunyaa beekamoo — Natural Science PDF bilisaa
+     (public domain / OpenStax CC) */
+  {t:"On the Origin of Species (1859)",a:"Charles Darwin · Project Gutenberg · Public Domain",c:"natural",
+   d:"Kitaaba addunyaa beekamaa — evolution fi natural selection jalqaba ibsa. PDF bilisaa.",
+   u:"https://www.gutenberg.org/files/22764/22764-h/22764-h.htm",
+   dl:"https://github.com/GITenberg/On-the-Origin-of-Species-By-Means-of-Natural-Selection--13-Or-the-Preservation-of-Favoured-Rac__1228/releases/download/0.2.1/book.pdf",pdf:1},
+  {t:"Relativity: The Special and General Theory",a:"Albert Einstein · Project Gutenberg · Public Domain",c:"natural",
+   d:"Einstein relativity salphaatti ibsa — yeroo, bakka fi gravity. PDF bilisaa.",
+   u:"https://www.gutenberg.org/ebooks/30155",
+   dl:"https://ia800106.us.archive.org/29/items/bookstoread/RELATIVITY%20THE%20SPECIAL%20AND%20GENERAL%20THEORY.pdf",pdf:1},
+  {t:"Anatomy and Physiology — Qaama Namaa",a:"OpenStax · Bilisa · PDF",c:"natural",
+   d:"Qaama namaa guutuu: lafee, maashaa, onnee, sammuu — kitaaba fayyaa beekamaa PDF bilisaa.",
+   u:"https://openstax.org/books/anatomy-and-physiology/pages/preface",
+   dl:"https://openstax.org/books/anatomy-and-physiology/pages/preface",pdf:1},
+  /* 🌍📄 Kitaabota addunyaa beekamoo — Social Science PDF bilisaa */
+  {t:"The Wealth of Nations (1776)",a:"Adam Smith · Internet Archive · Public Domain",c:"social",
+   d:"Kitaaba economics addunyaa beekamaa jalqabaa — gabaa fi qabeenya biyyaa. PDF bilisaa archive.org irraa.",
+   u:"https://archive.org/details/inquiryintonatu00smit",
+   dl:"https://archive.org/details/inquiryintonatu00smit",pdf:1},
+  {t:"World History Volume 2: from 1400",a:"OpenStax · Bilisa · PDF",c:"social",
+   d:"Seenaa addunyaa 1400 irraa hanga ammaatti — kitaaba yuunivarsiitii PDF bilisaa.",
+   u:"https://openstax.org/details/books/world-history-volume-2",
+   dl:"https://openstax.org/details/books/world-history-volume-2",pdf:1},
+  {t:"Introduction to Anthropology",a:"OpenStax · Bilisa · PDF",c:"social",
+   d:"Anthropology: aadaa, hawaasa fi seenaa namaa — PDF bilisaa.",
+   u:"https://openstax.org/details/books/introduction-anthropology",
+   dl:"https://openstax.org/details/books/introduction-anthropology",pdf:1},
+  {t:"The Republic — Plato",a:"Plato · Project Gutenberg · Public Domain",c:"social",
+   d:"Kitaaba philosophy fi siyaasaa addunyaa beekamaa — haqaa fi mootummaa gaarii.",
+   u:"https://www.gutenberg.org/ebooks/1497"},
+  {t:"On Liberty (1859)",a:"John Stuart Mill · Project Gutenberg · Public Domain",c:"social",
+   d:"Bilisummaa yaadaa fi dubbii — kitaaba siyaasaa addunyaa beekamaa.",
+   u:"https://www.gutenberg.org/ebooks/34901"},
+  /* 🕌📄 Kitaabota Muslimaa hunda — PDF bilisaa seera qabeessa
+     (IslamHouse, Quran.com, Sunnah.com; hiikni bilisaan raabsamu) */
+  {t:"Qur'aana — English PDF (Saheeh International)",a:"Saheeh International · PDF Bilisaa",c:"quran",
+   d:"Hiika Qur'aanaa Ingiliffaa guutuu PDF — bilisaan raabsamu, buufadhu dubbisi.",
+   u:"https://ia801409.us.archive.org/31/items/SaheehInternationalTranslation/Saheeh%20International%20Translation.pdf",
+   dl:"https://ia801409.us.archive.org/31/items/SaheehInternationalTranslation/Saheeh%20International%20Translation.pdf",pdf:1},
+  {t:"The Noble Qur'an — Hilali & Khan English PDF",a:"Dr. Hilali & Dr. Muhsin Khan · King Fahd Complex · Free Distribution",c:"quran",
+   d:"Hiika beekamaa Madinaa irraa — 'For Free Distribution, Not for Sale' PDF bilisaa.",
+   u:"https://ia801609.us.archive.org/4/items/quran-english_202305/Quran%20-%20English%20.pdf",
+   dl:"https://ia801609.us.archive.org/4/items/quran-english_202305/Quran%20-%20English%20.pdf",pdf:1},
+  {t:"Sahih al-Bukhari — English (IslamHouse)",a:"Imam al-Bukhari · IslamHouse · Bilisa",c:"hadith",
+   d:"Sahih Bukhari hiika Ingiliffaa guutuu — IslamHouse irraa bilisa buufadhu.",
+   u:"https://islamhouse.com/en/books/70510/",
+   dl:"https://islamhouse.com/en/books/70510/",pdf:1},
+  {t:"Sahih Muslim — English (IslamHouse)",a:"Imam Muslim · IslamHouse · Bilisa",c:"hadith",
+   d:"Sahih Muslim hiika Ingiliffaa guutuu — IslamHouse irraa bilisa buufadhu.",
+   u:"https://islamhouse.com/en/books/70896/",
+   dl:"https://islamhouse.com/en/books/70896/",pdf:1},
+  {t:"Riyad as-Salihin — PDF (Gardens of the Righteous)",a:"Imam an-Nawawi · IslamHouse · PDF Bilisaa",c:"hadith",
+   d:"Riyad as-Salihin Arabiffaa + Ingiliffaa PDF guutuu (5.1 MB) — amala gaarii fi ibaadaa.",
+   u:"https://islamhouse.com/en/books/290639/",
+   dl:"https://d1.islamhouse.com/data/en/ih_books/single/en_Riyad_us_Saliheen.pdf",pdf:1},
+  {t:"Al-Adab Al-Mufrad — PDF English",a:"Imam al-Bukhari · IslamHouse · PDF Bilisaa",c:"hadith",
+   d:"Kitaaba amalaa Bukhari PDF Ingiliffaa — maatii, ollaa, hawaasa.",
+   u:"https://islamhouse.com/en/books/291069/",
+   dl:"https://d1.islamhouse.com/data/en/ih_books/single/en_Adab_Al-Mufrad.pdf",pdf:1},
+  {t:"Hisn al-Muslim — Afaan Oromoo PDF",a:"Sa'id al-Qahtani · IslamHouse Oromoo · PDF Bilisaa",c:"islam",
+   d:"Hisnul Muslim Afaan Oromootiin! Du'aa guyyaa guyyaa — IslamHouse irraa PDF bilisaa buufadhu.",
+   u:"https://islamhouse.com/en/category/889549/showall/om/1",
+   dl:"https://islamhouse.com/en/category/889549/showall/om/1",pdf:1},
+  {t:"Seerah — The Prophet of Islam Muhammad ﷺ PDF",a:"Osoul Center · IslamHouse · PDF Bilisaa",c:"islam",
+   d:"Seenaa Nabiyyii Muhammad ﷺ guutuu suuraa waliin — kitaaba seerah beekamaa PDF bilisaa.",
+   u:"https://islamhouse.com/en/books/384326/",
+   dl:"https://islamhouse.com/en/books/384326/",pdf:1},
+  {t:"IslamHouse — Kitaabota Hadiisaa PDF Hunda",a:"IslamHouse.com · Bilisa",c:"islam",
+   d:"Bukhari, Muslim, Riyad, 40 Hadith fi kan biroo — PDF bilisaa bakka tokkotti.",
+   u:"https://islamhouse.com/en/category/144409/books/en/1",
+   dl:"https://islamhouse.com/en/category/144409/books/en/1",pdf:1}
 ];
-var LIB_KEY="baraka-library-v1",libCat="all",libQuery="",
+var LIB_KEY="baraka-library-v1",libCat="all",libQuery="",libPdfOnly=false,
     libMine=[],libRemote=[],libRemoteTried=false;
 function libLoadMine(){
   try{
@@ -14463,6 +14538,9 @@ function libSaveMine(){
   try{localStorage.setItem(LIB_KEY,JSON.stringify(libMine))}catch(e){}
 }
 libLoadMine();
+function libIsPdf(b){
+  return !!(b&&(b.pdf||/\.pdf(\?|#|$)/i.test(b.dl||b.u||"")));
+}
 function libAllBooks(){
   var seen={},out=[];
   libRemote.concat(libMine).concat(LIB_BOOKS).forEach(function(b){
@@ -14527,19 +14605,26 @@ function renderLibrary(){
   var q=libQuery.trim().toLowerCase();
   var books=libAllBooks().filter(function(b){
     if(libCat!=="all"&&b.c!==libCat)return false;
+    if(libPdfOnly&&!libIsPdf(b))return false;
     if(!q)return true;
-    return (b.t+" "+(b.a||"")+" "+(b.d||"")+" "+libCatLabel(b.c))
+    return (b.t+" "+(b.a||"")+" "+(b.d||"")+" "+libCatLabel(b.c)+
+      (libIsPdf(b)?" pdf":""))
       .toLowerCase().indexOf(q)>=0;
   });
   var owner=isBarakaOwner();
+  var pdfCount=libAllBooks().filter(libIsPdf).length;
   var cats=LIB_CATS.map(function(c){
     return '<button type="button" data-lib-cat="'+c.id+'"'+
       (libCat===c.id?' class="sel"':'')+'>'+esc(c.label)+'</button>';
-  }).join("");
+  }).join("")+
+  '<button type="button" data-lib-pdf aria-pressed="'+libPdfOnly+'"'+
+    (libPdfOnly?' class="sel"':'')+'>📄 PDF qofa ('+pdfCount+')</button>';
   var cards=books.length?books.map(function(b){
     var mine=owner&&b.mine;
     return '<article class="lib-card">'+
-      '<span class="lib-cat">'+esc(libCatLabel(b.c))+'</span>'+
+      '<span class="lib-badges"><span class="lib-cat">'+
+        esc(libCatLabel(b.c))+'</span>'+
+        (libIsPdf(b)?'<span class="lib-pdf">📄 PDF</span>':"")+'</span>'+
       '<h4>'+esc(b.t)+'</h4>'+
       (b.a?'<span class="lib-author">'+esc(b.a)+'</span>':"")+
       (b.d?'<p>'+esc(b.d)+'</p>':'<p></p>')+
@@ -14547,7 +14632,8 @@ function renderLibrary(){
         '<a class="lib-read" href="'+esc(b.u)+'" target="_blank" '+
           'rel="noopener noreferrer">📖 Dubbisi</a>'+
         (b.dl?'<a class="lib-dl" href="'+esc(b.dl)+'" target="_blank" '+
-          'rel="noopener noreferrer">⬇ Buufadhu</a>':"")+
+          'rel="noopener noreferrer">'+
+          (libIsPdf(b)?'⬇ PDF Buufadhu':'⬇ Buufadhu')+'</a>':"")+
         (mine?'<button class="lib-del" type="button" data-lib-del="'+
           esc(b.u)+'" aria-label="Kitaaba kana haqi">🗑 Haqi</button>':"")+
       '</div></article>';
@@ -14588,7 +14674,8 @@ function renderLibrary(){
     '<p>Barnoota Sayinsii · Natural Science · Social Science · '+
       'Barnoota Amantii Islaamaa · Qur\'aana · Kitaabota Hadiisaa hunda — '+
       'hundi bilisa, linkii tuqiitii dubbisi.</p>'+
-    '<span class="lib-count">📖 Kitaabota '+libAllBooks().length+'</span></div>'+
+    '<span class="lib-count">📖 Kitaabota '+libAllBooks().length+
+      ' · 📄 PDF '+pdfCount+'</span></div>'+
   '<div class="lib-search"><input id="libSearch" type="search" '+
     'placeholder="🔎 Kitaaba barbaadi… (Bukhari, Biology, Qur\'aana)" '+
     'value="'+esc(libQuery)+'" autocomplete="off" '+
@@ -14596,10 +14683,10 @@ function renderLibrary(){
   '<div class="lib-cats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
   '<div class="lib-grid">'+cards+'</div>'+
   addForm+
-  '<p class="lib-note">📚 Kitaabonni kun linkii bilisaa Quran.com, Sunnah.com, '+
-    'OpenStax fi Khan Academy irratti banamu — barreeffamni isaanii Baraka '+
-    'keessa hin kuufamu. ⬇ Buufadhu yoo tuqte fuula kitaabaa irratti PDF '+
-    'buufachuu dandeessa (OpenStax).</p>';
+  '<p class="lib-note">📚 Kitaabonni kun madda bilisaa seera qabeessa irraa: '+
+    'OpenStax (CC), Project Gutenberg (public domain), Internet Archive, '+
+    'Quran.com, Sunnah.com fi IslamHouse. 📄 PDF mallattoo qabu PDF bilisaa '+
+    'buufachuu dandeessa — 📄 PDF qofa tuqiitii PDF qofa ilaali.</p>';
   var inp=$("libSearch");
   if(inp)inp.addEventListener("input",function(){
     libQuery=inp.value;
@@ -14617,6 +14704,8 @@ function openLibrary(){
 }
 $("libraryBody").addEventListener("click",async function(e){
   if(e.target.closest("[data-lib-back]")){openProfile("me");return}
+  if(e.target.closest("[data-lib-pdf]")){
+    libPdfOnly=!libPdfOnly;renderLibrary();return}
   var cat=e.target.closest("[data-lib-cat]");
   if(cat){libCat=cat.dataset.libCat;renderLibrary();return}
   if(e.target.closest("[data-lib-sql]")){
@@ -14651,7 +14740,8 @@ $("libraryBody").addEventListener("click",async function(e){
     if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url2)){
       toast("🔗 Linkii sirrii galchi — https://...");return}
     var book={t:title,a:author||"Baraka Library",c:category,
-      d:desc,u:url2,dl:url2,mine:true};
+      d:desc,u:url2,dl:url2,mine:true,
+      pdf:/\.pdf(\?|#|$)/i.test(url2)?1:0};
     libMine=[book].concat(libMine.filter(function(b){return b.u!==url2}));
     libSaveMine();
     libCat=category;libQuery="";
