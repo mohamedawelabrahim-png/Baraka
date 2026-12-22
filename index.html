@@ -2449,6 +2449,85 @@ body.baraka-dark .login-wrap input{background:#262626;color:#fff;border-color:#3
 .app.app-dark .page-empty b{color:#f2f2f2}
 .app.app-dark .trend-row b,.app.app-dark .person-row b,
 .app.app-dark .inbox-row b,.app.app-dark .set-row b{color:#f2f2f2}
+
+/* ===== 📚 DIGITAL LIBRARY — kitaabota sayinsii, Qur'aana, hadiisa =====
+   Green fi gold Baraka. Kitaabni linkii bilisaa (Quran.com, Sunnah.com,
+   OpenStax, Khan Academy) irratti banama — barreeffamni kitaabaa
+   Baraka keessa hin kuufamu. Halkan (dark) fi Guyyaa (light) lamaanuu. */
+#viewLibrary{background:#f6f9f7;overflow-y:auto;color:#13231e}
+.app.app-light #viewLibrary{background:#ffffff;color:#13231e}
+.app.app-dark #viewLibrary{background:#121212;color:#f2f2f2}
+.lib-hero{margin:14px 16px 4px;border-radius:20px;padding:20px 18px;color:#fff;
+  background:linear-gradient(145deg,#073f34,#0d7a5c);
+  box-shadow:inset 0 0 0 2px rgba(227,154,45,.75)}
+.lib-hero .lib-ic{font-size:2.4rem;line-height:1.1;display:block}
+.lib-hero h3{font-family:Sora,sans-serif;font-size:1.35rem;margin:6px 0 4px}
+.lib-hero p{margin:0;color:#d8f3e4;font-weight:700;line-height:1.55;font-size:.93rem}
+.lib-hero .lib-count{display:inline-block;margin-top:11px;background:rgba(255,255,255,.14);
+  border:1.5px solid rgba(244,201,93,.8);color:#ffe9b0;border-radius:999px;
+  padding:6px 13px;font-weight:900;font-size:.84rem}
+.lib-search{display:flex;gap:8px;margin:14px 16px 0}
+.lib-search input{flex:1;min-width:0;border:2px solid #d9e6de;background:#fff;
+  border-radius:999px;padding:13px 18px;font-weight:700;font-size:1rem;color:#13231e}
+.lib-search input:focus{outline:2px solid #e39a2d;border-color:#0d7a5c}
+.app.app-dark .lib-search input{background:#262626;border-color:#383838;color:#fff}
+.lib-cats{display:flex;gap:8px;flex-wrap:wrap;margin:13px 16px 0}
+.lib-cats button{border:1.5px solid #cfe3d6;background:#eef7f1;color:#073f34;
+  border-radius:999px;padding:10px 15px;font-weight:900;font-size:.88rem;min-height:44px}
+.lib-cats button.sel{background:#0d7a5c;border-color:#e39a2d;color:#fff;
+  box-shadow:inset 0 0 0 1.5px rgba(244,201,93,.85)}
+.lib-cats button:active{transform:scale(.96)}
+.app.app-dark .lib-cats button{background:#1e1e1e;border-color:#333;color:#eee}
+.app.app-dark .lib-cats button.sel{background:#0d7a5c;color:#fff}
+.lib-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:16px}
+@media(min-width:520px){.lib-grid{grid-template-columns:1fr 1fr}}
+.lib-card{background:#fff;border:1.5px solid #e2ece5;border-radius:18px;padding:16px;
+  display:flex;flex-direction:column;gap:5px}
+.app.app-dark .lib-card{background:#1e1e1e;border-color:#2e2e2e}
+.lib-card .lib-cat{align-self:flex-start;background:#eef7f1;color:#073f34;
+  border:1px solid #cfe3d6;border-radius:999px;padding:4px 11px;
+  font-weight:900;font-size:.76rem}
+.app.app-dark .lib-card .lib-cat{background:#123528;color:#9fe8c0;border-color:#1f4d3a}
+.lib-card h4{font-family:Sora,sans-serif;font-size:1.06rem;line-height:1.35;margin:2px 0 0;
+  overflow-wrap:anywhere}
+.lib-card .lib-author{color:#8a6a1d;font-weight:850;font-size:.88rem}
+.app.app-dark .lib-card .lib-author{color:#f4c95d}
+.lib-card p{margin:0;color:#5d6470;font-weight:650;line-height:1.55;font-size:.9rem;flex:1}
+.app.app-dark .lib-card p{color:#a8adb5}
+.lib-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.lib-actions a,.lib-actions button{flex:1 1 auto;text-align:center;text-decoration:none;
+  border-radius:999px;padding:12px 14px;font-weight:900;font-size:.92rem;min-height:48px;
+  display:inline-flex;align-items:center;justify-content:center}
+.lib-read{background:#0d7a5c;color:#fff;border:1.5px solid #e39a2d}
+.lib-dl{background:#fff7e6;color:#7a5510;border:1.5px solid #ecd9b8}
+.app.app-dark .lib-dl{background:#2a2110;color:#ffd98a;border-color:#4d3d17}
+.lib-del{background:transparent;color:#e5484d;border:1.5px solid #f3c2c4;flex:0 0 auto}
+.lib-actions a:active,.lib-actions button:active{transform:scale(.97)}
+.lib-empty{padding:34px 22px;text-align:center;color:#5d6470;font-weight:750;line-height:1.6}
+.lib-empty .lib-ic{font-size:2.6rem;display:block;margin-bottom:8px}
+.lib-add{margin:4px 16px 8px;background:#fff;border:2px solid #e39a2d;border-radius:20px;
+  padding:18px}
+.app.app-dark .lib-add{background:#1e1e1e}
+.lib-add h4{font-family:Sora,sans-serif;font-size:1.08rem;margin:0 0 4px}
+.lib-add p{margin:0 0 12px;color:#5d6470;font-weight:650;line-height:1.55;font-size:.9rem}
+.app.app-dark .lib-add p{color:#a8adb5}
+.lib-add label{display:block;font-weight:850;margin:11px 0 5px;font-size:.92rem}
+.lib-add input,.lib-add select,.lib-add textarea{width:100%;box-sizing:border-box;
+  border:2px solid #e3e5e8;border-radius:13px;padding:13px 15px;font-weight:750;
+  font-size:1rem;color:#13231e;background:#fff;font-family:inherit}
+.app.app-dark .lib-add input,.app.app-dark .lib-add select,
+.app.app-dark .lib-add textarea{background:#262626;color:#fff;border-color:#383838}
+.lib-add .lib-add-btn{width:100%;border:0;border-radius:999px;background:#0d7a5c;color:#fff;
+  font-weight:900;padding:15px;margin-top:16px;min-height:54px;font-size:1rem;
+  box-shadow:inset 0 0 0 2px rgba(244,201,93,.8)}
+.lib-add .lib-sql-btn{width:100%;border:1.5px solid #cfe3d6;border-radius:999px;
+  background:#eef7f1;color:#073f34;font-weight:900;padding:13px;margin-top:10px;
+  min-height:50px;font-size:.93rem}
+.app.app-dark .lib-add .lib-sql-btn{background:#123528;color:#9fe8c0;border-color:#1f4d3a}
+.lib-note{margin:2px 16px 26px;color:#5d6470;font-weight:650;line-height:1.6;font-size:.88rem}
+.app.app-dark .lib-note{color:#a8adb5}
+.p-quick button.p-library-btn{background:linear-gradient(145deg,#073f34,#0d7a5c);
+  border-color:#e39a2d;color:#ffe9b0}
 </style>
 </head>
 <body>
@@ -2868,6 +2947,11 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
   <!-- ===== SETTINGS akka TikTok ===== -->
   <section class="view" id="viewSettings" aria-label="Settings Baraka">
     <div id="settingsBody"></div>
+  </section>
+
+  <!-- ===== 📚 DIGITAL LIBRARY: sayinsii, Qur'aana, hadiisa ===== -->
+  <section class="view" id="viewLibrary" aria-label="Digital Library Baraka">
+    <div id="libraryBody"></div>
   </section>
 </div>
 
@@ -4032,6 +4116,7 @@ function showView(name){
   $("viewOwner").classList.toggle("on",name==="owner");
   $("viewDiscover").classList.toggle("on",name==="discover");
   $("viewSettings").classList.toggle("on",name==="settings");
+  $("viewLibrary").classList.toggle("on",name==="library");
   document.body.classList.toggle("nav-light",name!=="shorts");
   var navFor={shorts:"home",friends:"friends",inbox:"inbox",profile:"profile"};
   document.querySelectorAll(".app-nav button").forEach(function(b){
@@ -5096,6 +5181,8 @@ function renderProfile(){
       '<button type="button" data-p-call="audio"><svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
       '<button type="button" data-p-discover>🔎 Discover</button>'+
+      '<button class="p-library-btn" type="button" data-p-library '
+        +'aria-label="Digital Library — kitaabota sayinsii, Qur\'aana, hadiisa">📚 Library</button>'+
       '<button type="button" data-p-qr>▦ QR Code</button>'+
       '<button type="button" data-p-wallet>👛 Wallet · 🪙 '+
         (typeof coins!=="undefined"?fmtNum(coins):0)+'</button>'+
@@ -5139,6 +5226,7 @@ $("profileBody").addEventListener("click",function(e){
   var gd=e.target.closest("[data-grid-draft]");
   if(gd){openReelsUpload();openDraft(Number(gd.dataset.gridDraft));return}
   if(e.target.closest("[data-p-discover]")){openDiscover();return}
+  if(e.target.closest("[data-p-library]")){openLibrary();return}
   if(e.target.closest("[data-p-settings]")){openSettings();return}
   if(e.target.closest("[data-p-report-info]")){openReportInfo();return}
   var prep=e.target.closest("[data-p-report]");
@@ -12030,6 +12118,7 @@ $("ownerBody").addEventListener("click",async function(e){
     if(await copyText(BARAKA_WEBSITE))toast(ot("webCopied"));
     return;
   }
+  if(act==="library"){openLibrary();return}
   if(act==="wallet"){openWallet();return}
   if(act==="inbox"){openInbox();return}
   if(act==="discover"){openDiscover();return}
@@ -13989,6 +14078,10 @@ function renderSettings(){
       "3 Amantii wal arrabsuu · 4 🧕 Uffata mataa / rifeensa mul'ate — "+
       "report Baraka platform dhaqqaba, "+
       "account ni adabama")+
+    '<div class="set-group">📚 Digital Library</div>'+
+    setRow("library","📚","Digital Library",
+      "Barnoota sayinsii · Natural Science · Social Science · " +
+      "Amantii Islaamaa · Qur'aana · Kitaabota Hadiisaa hunda")+
     '<div class="set-group">🔒 Privacy</div>'+
     toggleRow("private","🔒","Account dhuunfaa (private)",
       "Hordoftoota qofaatu video kee argu",ttSettings.private)+
@@ -14190,6 +14283,393 @@ $("settingsBody").addEventListener("click",function(e){
       " — seensi kee yaadatameera, Home kallattiin banama");return}
   if(act==="about"){
     toast("B Baraka — Reels, Guest LIVE, Video/Audio Call, Beeksisa 🌍");return}
+});
+
+
+/* ---------- 📚 DIGITAL LIBRARY ----------
+   Kitaabota bilisaa: Barnoota Sayinsii, Natural Science, Social
+   Science, Barnoota Amantii Islaamaa, Qur'aana, Kitaabota Hadiisaa
+   hunda (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah,
+   Muwatta, Musnad Ahmad, Darimi...). Kitaabni hundi linkii bilisaa
+   amansiisaa (Quran.com, Sunnah.com, OpenStax, Khan Academy)
+   irratti banama — barreeffamni kitaabaa Baraka keessa hin
+   kuufamu, copyright hin tuqamu.
+   Abbaan Baraka (Mohamedawel qofa) kitaaba haaraa dabaluu
+   danda'a: jalqaba bilbila kana irratti (localStorage) kuufama;
+   table Supabase "library_books" yoo jiraate server irrattis
+   kuufamee namoota hundaaf mul'ata. Table sun yoo hin jirre
+   app hin citu — bilbila qofaan hojjeta. */
+var LIB_CATS=[
+  {id:"all",label:"📚 Hunda"},
+  {id:"science",label:"🔬 Barnoota Sayinsii"},
+  {id:"natural",label:"🌿 Natural Science"},
+  {id:"social",label:"🌍 Social Science"},
+  {id:"islam",label:"🕌 Amantii Islaamaa"},
+  {id:"quran",label:"📖 Qur'aana"},
+  {id:"hadith",label:"📜 Kitaabota Hadiisaa"}];
+function libCatLabel(id){
+  for(var i=0;i<LIB_CATS.length;i++)
+    if(LIB_CATS[i].id===id)return LIB_CATS[i].label;
+  return "📚 Library";
+}
+var LIB_BOOKS=[
+  /* 🔬 Barnoota Sayinsii — Science Lessons */
+  {t:"Science Lessons — Khan Academy",a:"Khan Academy · Bilisa",c:"science",
+   d:"Barnoota sayinsii bilisaa: Biology, Chemistry, Physics, Earth Science — video fi shaakala waliin.",
+   u:"https://www.khanacademy.org/science"},
+  {t:"OpenStax Science Books",a:"OpenStax · Rice University · Bilisa",c:"science",
+   d:"Kitaabota sayinsii yuunivarsiitii bilisaa hunda — dubbisi, PDF buufadhu.",
+   u:"https://openstax.org/subjects/science",
+   dl:"https://openstax.org/subjects/science"},
+  {t:"Project Gutenberg — Kitaabota Bilisaa",a:"Project Gutenberg · Bilisa",c:"science",
+   d:"Kitaabota durii 70,000 ol bilisa — sayinsii, seenaa, ogbarruu.",
+   u:"https://www.gutenberg.org"},
+  {t:"Internet Archive — Library Guddaa",a:"archive.org · Bilisa",c:"science",
+   d:"Kitaabota, barreeffama fi sagalee miliyoonaan bilisa argamu.",
+   u:"https://archive.org"},
+  /* 🌿 Natural Science */
+  {t:"Biology 2e",a:"OpenStax · Bilisa",c:"natural",
+   d:"Biology guutuu: seelii, jenetikii, evolution, ecology — kitaaba yuunivarsiitii bilisaa.",
+   u:"https://openstax.org/details/books/biology-2e",
+   dl:"https://openstax.org/details/books/biology-2e"},
+  {t:"Chemistry 2e",a:"OpenStax · Bilisa",c:"natural",
+   d:"Chemistry guutuu: atom, bond, reaction, organic — fakkeenya shaakalaa waliin.",
+   u:"https://openstax.org/details/books/chemistry-2e",
+   dl:"https://openstax.org/details/books/chemistry-2e"},
+  {t:"University Physics Volume 1",a:"OpenStax · Bilisa",c:"natural",
+   d:"Physics: mechanics, waves, thermodynamics — barnoota yuunivarsiitii bilisaa.",
+   u:"https://openstax.org/details/books/university-physics-volume-1",
+   dl:"https://openstax.org/details/books/university-physics-volume-1"},
+  {t:"Astronomy 2e",a:"OpenStax · Bilisa",c:"natural",
+   d:"Astronomy: aduu, ji'a, urjiiwwan fi universe — suuraa bareedaa waliin.",
+   u:"https://openstax.org/details/books/astronomy-2e",
+   dl:"https://openstax.org/details/books/astronomy-2e"},
+  /* 🌍 Social Science */
+  {t:"Introduction to Sociology 3e",a:"OpenStax · Bilisa",c:"social",
+   d:"Sociology: hawaasa, aadaa, maatii, barnoota fi amantii — kitaaba bilisaa.",
+   u:"https://openstax.org/details/books/introduction-sociology-3e",
+   dl:"https://openstax.org/details/books/introduction-sociology-3e"},
+  {t:"Psychology 2e",a:"OpenStax · Bilisa",c:"social",
+   d:"Psychology: sammuu namaa, amala, yaadannoo fi barachuu — kitaaba bilisaa.",
+   u:"https://openstax.org/details/books/psychology-2e",
+   dl:"https://openstax.org/details/books/psychology-2e"},
+  {t:"Principles of Economics 3e",a:"OpenStax · Bilisa",c:"social",
+   d:"Economics: gabaa, maallaqa, daldala fi guddina biyyaa — kitaaba bilisaa.",
+   u:"https://openstax.org/details/books/principles-economics-3e",
+   dl:"https://openstax.org/details/books/principles-economics-3e"},
+  {t:"U.S. History",a:"OpenStax · Bilisa",c:"social",
+   d:"Seenaa Ameerikaa guutuu — kitaaba seenaa bilisaa yuunivarsiitii.",
+   u:"https://openstax.org/details/books/us-history",
+   dl:"https://openstax.org/details/books/us-history"},
+  {t:"Humanities — Khan Academy",a:"Khan Academy · Bilisa",c:"social",
+   d:"Seenaa addunyaa, ogbarruu, art fi philosophy — barnoota bilisaa.",
+   u:"https://www.khanacademy.org/humanities"},
+  {t:"OpenStax Social Sciences",a:"OpenStax · Bilisa",c:"social",
+   d:"Kitaabota Social Science bilisaa hunda bakka tokkotti.",
+   u:"https://openstax.org/subjects/social-sciences",
+   dl:"https://openstax.org/subjects/social-sciences"},
+  /* 🕌 Barnoota Amantii Islaamaa */
+  {t:"Sunnah.com — Hadiisa Hunda",a:"Sunnah.com · Bilisa",c:"islam",
+   d:"Kitaabota hadiisaa gurguddoo hunda bakka tokkotti — Arabiffaa fi Ingiliffaa.",
+   u:"https://sunnah.com"},
+  {t:"Riyad as-Salihin — رياض الصالحين",a:"Imam an-Nawawi",c:"islam",
+   d:"Kitaaba amala gaarii fi ibaadaa — hadiisa filatamaa beekamaa.",
+   u:"https://sunnah.com/riyadussalihin"},
+  {t:"40 Hadith an-Nawawi — الأربعون النووية",a:"Imam an-Nawawi",c:"islam",
+   d:"Hadiisa 42 bu'uura Islaamaa — barattoota hundaaf jalqaba gaarii.",
+   u:"https://sunnah.com/nawawi40"},
+  {t:"Hisn al-Muslim — حصن المسلم (Du'aa)",a:"Sa'id al-Qahtani",c:"islam",
+   d:"Du'aa guyyaa guyyaa: ganama, galgala, nyaata, imala fi kan biroo.",
+   u:"https://sunnah.com/hisn"},
+  {t:"Al-Adab Al-Mufrad — الأدب المفرد",a:"Imam al-Bukhari",c:"islam",
+   d:"Kitaaba amala (akhlaaq) — maatii, ollaa fi hawaasa waliin jiraachuu.",
+   u:"https://sunnah.com/adab"},
+  /* 📖 Qur'aana */
+  {t:"Qur'aana Guutuu — القرآن الكريم",a:"Quran.com · Bilisa",c:"quran",
+   d:"Suuraa 114 hunda dubbisi, dhaggeeffadhu, hiika afaan hedduu waliin.",
+   u:"https://quran.com"},
+  {t:"Suuraa Al-Fatiha (1) — الفاتحة",a:"Quran.com",c:"quran",
+   d:"Suuraa jalqabaa Qur'aanaa — salaata hunda keessatti dubbifama.",
+   u:"https://quran.com/1"},
+  {t:"Suuraa Al-Baqarah (2) — البقرة",a:"Quran.com",c:"quran",
+   d:"Suuraa dheeraa Qur'aanaa — seeraa fi qajeelfama jireenyaa.",
+   u:"https://quran.com/2"},
+  {t:"Suuraa Al-Kahf (18) — الكهف",a:"Quran.com",c:"quran",
+   d:"Suuraa Jimaataa — seenaa dargaggoota Kahf fi qormaata afur.",
+   u:"https://quran.com/18"},
+  {t:"Suuraa Ya-Sin (36) — يس",a:"Quran.com",c:"quran",
+   d:"Onnee Qur'aanaa jedhama — suuraa jaallatamaa.",
+   u:"https://quran.com/36"},
+  {t:"Suuraa Al-Mulk (67) — الملك",a:"Quran.com",c:"quran",
+   d:"Suuraa halkan halkan dubbifamu — eegumsa qabrriif.",
+   u:"https://quran.com/67"},
+  {t:"Suuraa Al-Ikhlas (112) — الإخلاص",a:"Quran.com",c:"quran",
+   d:"Tokkummaa Rabbii (Tawhiid) — sadarkaa Qur'aana sadaffaa tokko.",
+   u:"https://quran.com/112"},
+  /* 📜 Kitaabota Hadiisaa hunda — major collections */
+  {t:"Sahih al-Bukhari — صحيح البخاري",a:"Imam Muhammad al-Bukhari",c:"hadith",
+   d:"Kitaaba hadiisaa sirrii ta'e hunda caalaa — Kutub as-Sittah keessaa isa jalqabaa.",
+   u:"https://sunnah.com/bukhari"},
+  {t:"Sahih Muslim — صحيح مسلم",a:"Imam Muslim ibn al-Hajjaj",c:"hadith",
+   d:"Kitaaba hadiisaa sirrii lammaffaa — Bukhari waliin Sahihayn jedhamu.",
+   u:"https://sunnah.com/muslim"},
+  {t:"Sunan an-Nasa'i — سنن النسائي",a:"Imam an-Nasa'i",c:"hadith",
+   d:"Kutub as-Sittah keessaa — hadiisa seeraa (fiqh) irratti xiyyeeffata.",
+   u:"https://sunnah.com/nasai"},
+  {t:"Sunan Abi Dawud — سنن أبي داود",a:"Imam Abu Dawud",c:"hadith",
+   d:"Kutub as-Sittah keessaa — hadiisa ahkaama (seera) baay'ee qaba.",
+   u:"https://sunnah.com/abudawud"},
+  {t:"Jami' at-Tirmidhi — جامع الترمذي",a:"Imam at-Tirmidhi",c:"hadith",
+   d:"Kutub as-Sittah keessaa — sadarkaa hadiisaa (sahih/hasan) ibsa waliin.",
+   u:"https://sunnah.com/tirmidhi"},
+  {t:"Sunan Ibn Majah — سنن ابن ماجه",a:"Imam Ibn Majah",c:"hadith",
+   d:"Kutub as-Sittah keessaa isa dhumaa — kitaabota ja'an guuta.",
+   u:"https://sunnah.com/ibnmajah"},
+  {t:"Muwatta Malik — موطأ مالك",a:"Imam Malik ibn Anas",c:"hadith",
+   d:"Kitaaba hadiisaa fi fiqh durii beekamaa — Madiinaa irraa.",
+   u:"https://sunnah.com/malik"},
+  {t:"Musnad Ahmad — مسند أحمد",a:"Imam Ahmad ibn Hanbal",c:"hadith",
+   d:"Kuusaa hadiisaa guddaa — hadiisa kumaatamaan lakkaa'amu.",
+   u:"https://sunnah.com/ahmad"},
+  {t:"Sunan ad-Darimi — سنن الدارمي",a:"Imam ad-Darimi",c:"hadith",
+   d:"Kuusaa hadiisaa durii — Kutub at-Tis'ah (kitaabota sagal) keessaa.",
+   u:"https://sunnah.com/darimi"},
+  {t:"Riyad as-Salihin — رياض الصالحين",a:"Imam an-Nawawi",c:"hadith",
+   d:"Hadiisa amala gaarii fi ibaadaa — kitaaba barnootaa jaallatamaa.",
+   u:"https://sunnah.com/riyadussalihin"},
+  {t:"40 Hadith an-Nawawi — الأربعون النووية",a:"Imam an-Nawawi",c:"hadith",
+   d:"Hadiisa 42 bu'uura amantii — ibsa waliin baradhu.",
+   u:"https://sunnah.com/nawawi40"},
+  {t:"Bulugh al-Maram — بلوغ المرام",a:"Ibn Hajar al-Asqalani",c:"hadith",
+   d:"Hadiisa ahkaama fiqh — kitaaba barnootaa beekamaa.",
+   u:"https://sunnah.com/bulugh"},
+  {t:"Al-Adab Al-Mufrad — الأدب المفرد",a:"Imam al-Bukhari",c:"hadith",
+   d:"Hadiisa amala (akhlaaq) qofaaf — Bukhari barreesse.",
+   u:"https://sunnah.com/adab"},
+  {t:"Hisn al-Muslim — حصن المسلم",a:"Sa'id al-Qahtani",c:"hadith",
+   d:"Du'aa fi zikrii Qur'aanaa fi Sunnah irraa — guyyaa guyyaa.",
+   u:"https://sunnah.com/hisn"}
+];
+var LIB_KEY="baraka-library-v1",libCat="all",libQuery="",
+    libMine=[],libRemote=[],libRemoteTried=false;
+function libLoadMine(){
+  try{
+    var d=JSON.parse(localStorage.getItem(LIB_KEY)||"[]");
+    libMine=Array.isArray(d)?d.filter(function(b){
+      return b&&b.t&&b.u&&/^https?:\/\//i.test(b.u)}):[];
+  }catch(e){libMine=[]}
+}
+function libSaveMine(){
+  try{localStorage.setItem(LIB_KEY,JSON.stringify(libMine))}catch(e){}
+}
+libLoadMine();
+function libAllBooks(){
+  var seen={},out=[];
+  libRemote.concat(libMine).concat(LIB_BOOKS).forEach(function(b){
+    var k=String(b.u||"").toLowerCase();
+    if(!k||seen[k])return;seen[k]=1;out.push(b);
+  });
+  return out;
+}
+async function libLoadRemote(){
+  if(libRemoteTried)return;libRemoteTried=true;
+  if(typeof sb==="undefined"||!sb||!sb.from)return;
+  try{
+    var res=await sb.from("library_books")
+      .select("id,title,author,category,url,description")
+      .order("created_at",{ascending:false}).limit(200);
+    if(res&&!res.error&&Array.isArray(res.data)&&res.data.length){
+      libRemote=res.data.filter(function(r){
+        return r&&r.title&&r.url&&/^https?:\/\//i.test(r.url)
+      }).map(function(r){
+        return {t:r.title,a:r.author||"Baraka Library",
+          c:r.category||"science",d:r.description||"",
+          u:r.url,dl:r.url,remoteId:r.id,mine:true};
+      });
+      if($("viewLibrary").classList.contains("on"))renderLibrary();
+    }
+  }catch(e){/* table hin jiru — bilbila qofaan hojjeta */}
+}
+var LIB_SQL=[
+"-- 📚 Baraka Digital Library: kitaabota abbaan dabalu",
+"-- namoota hundaaf server irratti mul'atu.",
+"-- Supabase -> SQL Editor keessatti yeroo tokko Run godhi.",
+"create table if not exists public.library_books (",
+"  id uuid primary key default gen_random_uuid(),",
+"  title text not null check (char_length(title) between 1 and 200),",
+"  author text not null default '' check (char_length(author) <= 120),",
+"  category text not null default 'science'",
+"    check (category in ('science','natural','social','islam','quran','hadith')),",
+"  url text not null check (url ~ '^https?://'),",
+"  description text not null default ''",
+"    check (char_length(description) <= 400),",
+"  created_at timestamptz not null default now());",
+"alter table public.library_books enable row level security;",
+"drop policy if exists \"baraka library read\" on public.library_books;",
+"create policy \"baraka library read\" on public.library_books",
+"  for select to anon, authenticated using (true);",
+"drop policy if exists \"baraka library add\" on public.library_books;",
+"create policy \"baraka library add\" on public.library_books",
+"  for insert to authenticated with check (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"drop policy if exists \"baraka library delete\" on public.library_books;",
+"create policy \"baraka library delete\" on public.library_books",
+"  for delete to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"grant select on public.library_books to anon, authenticated;",
+"grant insert, delete on public.library_books to authenticated;"
+].join("\n");
+function renderLibrary(){
+  var q=libQuery.trim().toLowerCase();
+  var books=libAllBooks().filter(function(b){
+    if(libCat!=="all"&&b.c!==libCat)return false;
+    if(!q)return true;
+    return (b.t+" "+(b.a||"")+" "+(b.d||"")+" "+libCatLabel(b.c))
+      .toLowerCase().indexOf(q)>=0;
+  });
+  var owner=isBarakaOwner();
+  var cats=LIB_CATS.map(function(c){
+    return '<button type="button" data-lib-cat="'+c.id+'"'+
+      (libCat===c.id?' class="sel"':'')+'>'+esc(c.label)+'</button>';
+  }).join("");
+  var cards=books.length?books.map(function(b){
+    var mine=owner&&b.mine;
+    return '<article class="lib-card">'+
+      '<span class="lib-cat">'+esc(libCatLabel(b.c))+'</span>'+
+      '<h4>'+esc(b.t)+'</h4>'+
+      (b.a?'<span class="lib-author">'+esc(b.a)+'</span>':"")+
+      (b.d?'<p>'+esc(b.d)+'</p>':'<p></p>')+
+      '<div class="lib-actions">'+
+        '<a class="lib-read" href="'+esc(b.u)+'" target="_blank" '+
+          'rel="noopener noreferrer">📖 Dubbisi</a>'+
+        (b.dl?'<a class="lib-dl" href="'+esc(b.dl)+'" target="_blank" '+
+          'rel="noopener noreferrer">⬇ Buufadhu</a>':"")+
+        (mine?'<button class="lib-del" type="button" data-lib-del="'+
+          esc(b.u)+'" aria-label="Kitaaba kana haqi">🗑 Haqi</button>':"")+
+      '</div></article>';
+  }).join("")
+  :'<div class="lib-empty"><span class="lib-ic" aria-hidden="true">📚</span>'+
+    'Kitaabni barbaadde hin argamne.<br>Maqaa biraa yaali, ykn category jijjiiri.</div>';
+  var addForm=owner?
+    '<section class="lib-add" aria-label="Kitaaba dabali">'+
+      '<h4>➕ Kitaaba Dabali (Abbaa Baraka qofa)</h4>'+
+      '<p>Linkii kitaaba bilisaa galchi — Library keessatti mul\'ata. '+
+        'Jalqaba bilbila kana irratti kuufama; SQL Library Supabase '+
+        'keessatti yoo run goote namoota hundaaf server irratti mul\'ata.</p>'+
+      '<label for="libAddTitle">Mata duree kitaabaa *</label>'+
+      '<input id="libAddTitle" placeholder="Fakkeenya: Kitaaba Geography Grade 12" autocomplete="off">'+
+      '<label for="libAddAuthor">Barreessaa / Maddaa</label>'+
+      '<input id="libAddAuthor" placeholder="Fakkeenya: Mohamedawel / OpenStax" autocomplete="off">'+
+      '<label for="libAddCat">Category</label>'+
+      '<select id="libAddCat">'+
+        LIB_CATS.filter(function(c){return c.id!=="all"}).map(function(c){
+          return '<option value="'+c.id+'">'+esc(c.label)+'</option>';
+        }).join("")+
+      '</select>'+
+      '<label for="libAddUrl">Linkii kitaabaa (URL) *</label>'+
+      '<input id="libAddUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="off">'+
+      '<label for="libAddDesc">Ibsa gabaabaa</label>'+
+      '<textarea id="libAddDesc" rows="2" placeholder="Kitaabni kun waa\'ee maalii?"></textarea>'+
+      '<button class="lib-add-btn" type="button" data-lib-add>📚 Kitaaba Dabali</button>'+
+      '<button class="lib-sql-btn" type="button" data-lib-sql>📋 SQL Library Kopii Godhi (Supabase)</button>'+
+    '</section>'
+    :"";
+  $("libraryBody").innerHTML=
+  '<div class="page-head"><div class="page-head-row">'+
+    '<button class="head-act" type="button" data-lib-back>← Deebi\'i</button>'+
+    '<h2 style="text-align:center">📚 Digital Library</h2>'+
+    '<span style="width:86px"></span></div></div>'+
+  '<div class="lib-hero"><span class="lib-ic" aria-hidden="true">📚</span>'+
+    '<h3>Digital Library Baraka</h3>'+
+    '<p>Barnoota Sayinsii · Natural Science · Social Science · '+
+      'Barnoota Amantii Islaamaa · Qur\'aana · Kitaabota Hadiisaa hunda — '+
+      'hundi bilisa, linkii tuqiitii dubbisi.</p>'+
+    '<span class="lib-count">📖 Kitaabota '+libAllBooks().length+'</span></div>'+
+  '<div class="lib-search"><input id="libSearch" type="search" '+
+    'placeholder="🔎 Kitaaba barbaadi… (Bukhari, Biology, Qur\'aana)" '+
+    'value="'+esc(libQuery)+'" autocomplete="off" '+
+    'aria-label="Kitaaba barbaadi"></div>'+
+  '<div class="lib-cats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
+  '<div class="lib-grid">'+cards+'</div>'+
+  addForm+
+  '<p class="lib-note">📚 Kitaabonni kun linkii bilisaa Quran.com, Sunnah.com, '+
+    'OpenStax fi Khan Academy irratti banamu — barreeffamni isaanii Baraka '+
+    'keessa hin kuufamu. ⬇ Buufadhu yoo tuqte fuula kitaabaa irratti PDF '+
+    'buufachuu dandeessa (OpenStax).</p>';
+  var inp=$("libSearch");
+  if(inp)inp.addEventListener("input",function(){
+    libQuery=inp.value;
+    var pos=inp.selectionStart;
+    renderLibrary();
+    var n=$("libSearch");
+    if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
+  });
+}
+function openLibrary(){
+  renderLibrary();
+  showView("library");selectNav("profile");
+  $("viewLibrary").scrollTop=0;
+  libLoadRemote();
+}
+$("libraryBody").addEventListener("click",async function(e){
+  if(e.target.closest("[data-lib-back]")){openProfile("me");return}
+  var cat=e.target.closest("[data-lib-cat]");
+  if(cat){libCat=cat.dataset.libCat;renderLibrary();return}
+  if(e.target.closest("[data-lib-sql]")){
+    var btn=e.target.closest("[data-lib-sql]");
+    if(await copyText(LIB_SQL)){
+      flashCopied(btn,"✅ Kopii ta'eera — Supabase SQL Editor keessatti paste godhi");
+      toast("📋 SQL Library kopii ta'eera — Supabase → SQL Editor → Run");
+    }else toast("SQL kopii hin taane — irra deebi'ii yaali");
+    return;
+  }
+  var del=e.target.closest("[data-lib-del]");
+  if(del&&isBarakaOwner()){
+    var url=del.dataset.libDel;
+    var remote=libRemote.filter(function(b){return b.u===url})[0];
+    libMine=libMine.filter(function(b){return b.u!==url});
+    libRemote=libRemote.filter(function(b){return b.u!==url});
+    libSaveMine();renderLibrary();
+    toast("🗑 Kitaabni haqameera");
+    if(remote&&remote.remoteId&&typeof sb!=="undefined"&&sb&&sb.from){
+      try{await sb.from("library_books").delete().eq("id",remote.remoteId)}
+      catch(err){}
+    }
+    return;
+  }
+  if(e.target.closest("[data-lib-add]")&&isBarakaOwner()){
+    var title=($("libAddTitle").value||"").trim();
+    var author=($("libAddAuthor").value||"").trim();
+    var category=$("libAddCat").value;
+    var url2=($("libAddUrl").value||"").trim();
+    var desc=($("libAddDesc").value||"").trim();
+    if(!title){toast("📚 Mata duree kitaabaa galchi");return}
+    if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url2)){
+      toast("🔗 Linkii sirrii galchi — https://...");return}
+    var book={t:title,a:author||"Baraka Library",c:category,
+      d:desc,u:url2,dl:url2,mine:true};
+    libMine=[book].concat(libMine.filter(function(b){return b.u!==url2}));
+    libSaveMine();
+    libCat=category;libQuery="";
+    renderLibrary();
+    toast("📚 Kitaabni dabalameera ✓");
+    if(typeof sb!=="undefined"&&sb&&sb.from){
+      try{
+        var res=await sb.from("library_books").insert({
+          title:title,author:book.a,category:category,
+          url:url2,description:desc});
+        if(res&&!res.error){
+          libRemoteTried=false;libLoadRemote();
+          toast("📚 Kitaabni server Baraka irrattis kuufameera — namoonni hundi argu ✓");
+        }
+      }catch(err){/* table hin jiru — bilbila qofaan kuufame */}
+    }
+    return;
+  }
 });
 
 /* --- Edit profile + QR akka TikTok --- */
