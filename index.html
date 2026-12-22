@@ -1428,6 +1428,17 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
   display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .home-actions button svg{width:17px;height:17px}
 .home-actions button:active{transform:scale(.96)}
+.push-banner{position:absolute;z-index:20;top:calc(112px + env(safe-area-inset-top,0px));
+  left:12px;right:12px;display:block;width:calc(100% - 24px);text-align:start;
+  border:2px solid rgba(227,154,45,.95);border-radius:16px;cursor:pointer;
+  background:linear-gradient(145deg,#0d7a5c,#073f34);color:#fff;
+  padding:13px 16px;font-size:1rem;line-height:1.35;
+  box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.push-banner[hidden]{display:none}
+.push-banner b{font-weight:900}
+.push-banner span{display:block;margin-top:3px;font-size:.86rem;font-weight:700;
+  color:rgba(255,255,255,.92)}
+.push-banner:active{transform:scale(.98)}
 #viewFriends,#viewInbox{background:#fff;overflow-y:auto;color:#161823}
 .page-head{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
   padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid #eee}
@@ -2389,6 +2400,7 @@ body.nav-light .nav-badge{border-color:#fff}
       <button class="feed-tab sel" id="tabForYou" type="button" data-i18n="foryou">Siif</button>
       <button type="button" data-home-go="discover">🔎<span>Discover</span></button>
     </div>
+    <button class="push-banner" id="pushBanner" type="button" hidden></button>
   </section>
 
   <!-- ===== FRIENDS akka TikTok: hordofaa / hordoftoota ===== -->
@@ -9080,6 +9092,7 @@ function requestNotify(showResult){
   }catch(e){}
 }
 $("notifyBtn").addEventListener("click",function(){enablePush(true)});
+$("pushBanner").addEventListener("click",function(){enablePush(true)});
 /* ---------- Push notification: bilbilli Baraka cufamees haa ga'u ----------
    Namni "🔔 Bilbila dhaga'uu bani" tuqee hayyama kennee, push
    subscription isaa Supabase public.push_subscriptions keessatti
@@ -9115,7 +9128,43 @@ var PUSH_SQL=[
 "create policy \"baraka push delete own\" on public.push_subscriptions",
 "  for delete to authenticated using (user_id = auth.uid());",
 "grant select, insert, update, delete",
-"  on public.push_subscriptions to authenticated;"
+"  on public.push_subscriptions to authenticated;",
+"-- Endpoint bilbila tokkoo account biraa irratti kuufamee yoo jiraate,",
+"-- gara account ammaa seenee jiruutti dabarsi (bilbila tokko, account",
+"-- lama). Function kun qofa row nama biraa tuqa; endpoint iccitii",
+"-- bilbila sanaa qofa beeka, kanaaf namni endpoint mataa isaa qofa",
+"-- claim godhuu danda'a.",
+"create or replace function public.baraka_claim_push_subscription(",
+"  p_endpoint text, p_p256dh text, p_auth text)",
+"returns boolean",
+"language plpgsql security definer set search_path = public",
+"as $$",
+"begin",
+"  if auth.uid() is null then",
+"    raise exception 'not signed in';",
+"  end if;",
+"  if p_endpoint is null or char_length(p_endpoint) > 1000",
+"     or p_endpoint not like 'https://%'",
+"     or p_p256dh is null or char_length(p_p256dh) > 200",
+"     or p_auth is null or char_length(p_auth) > 100 then",
+"    raise exception 'bad subscription';",
+"  end if;",
+"  insert into public.push_subscriptions",
+"    (user_id, endpoint, p256dh, auth, updated_at)",
+"  values (auth.uid(), p_endpoint, p_p256dh, p_auth, now())",
+"  on conflict (endpoint) do update set",
+"    user_id = excluded.user_id,",
+"    p256dh = excluded.p256dh,",
+"    auth = excluded.auth,",
+"    updated_at = now();",
+"  return true;",
+"end;",
+"$$;",
+"revoke all on function",
+"  public.baraka_claim_push_subscription(text, text, text) from public;",
+"grant execute on function",
+"  public.baraka_claim_push_subscription(text, text, text)",
+"  to authenticated;"
 ].join("\n");
 /* Code Edge Function "baraka_push" — abbaan Website Koo >
    Eegumsa Baraka keessaa copy godhee Supabase keessatti paste
@@ -9123,7 +9172,8 @@ var PUSH_SQL=[
    Supabase env (secrets) irraa dubbisa. */
 var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\n// Secrets paste godhaman keessa mallattoo dabalataa (</...>) yoo\n// jiraate, key qulqulluu qofa baasi — secrets deebisanii galchuu\n// hin barbaachisu, Code Push qofa deploy godhaa.\nfunction cleanKey(raw: string | undefined, min: number, max: number) {\n  const tokens = String(raw || \"\").match(/[A-Za-z0-9_-]+/g) || [];\n  const inRange = tokens.filter((t) => t.length >= min && t.length <= max);\n  if (inRange.length) {\n    return inRange.sort((a, b) => b.length - a.length)[0];\n  }\n  // Key mallattoo waliin walitti maxxanee dheerate yoo ta'e,\n  // jalqaba isaa dheerina sirrii (87 / 43) qabu baasi.\n  for (const t of tokens) {\n    if (t.length > max) return t.slice(0, max === 90 ? 87 : 43);\n  }\n  return \"\";\n}\nfunction cleanSubject(raw: string | undefined) {\n  const m = String(raw || \"\").match(/(?:https?:\\/\\/|mailto:)[^\\s\"'<>]+/);\n  const s = m ? m[0].replace(/[<>'\"].*$/, \"\").replace(/[.,;]+$/, \"\") : \"\";\n  return s || \"https://mohamedawelabrahim-png.github.io/Baraka/\";\n}\n\n// Push ergi; result dhugaa deebisi: sent / total / failed / reason.\n// Callisi hin badu — caller fi Settings result kana argu.\nasync function sendPush(\n  admin: ReturnType<typeof createClient>,\n  userId: string,\n  payload: string,\n) {\n  const { data: subs, error } = await admin\n    .from(\"push_subscriptions\")\n    .select(\"endpoint, p256dh, auth\")\n    .eq(\"user_id\", userId);\n  if (error) {\n    return { sent: 0, total: 0, failed: [], reason: \"db: \" + error.message };\n  }\n  if (!subs || subs.length === 0) {\n    return { sent: 0, total: 0, failed: [], reason: \"no-subscription\" };\n  }\n  const pub = cleanKey(Deno.env.get(\"VAPID_PUBLIC_KEY\"), 80, 90);\n  const priv = cleanKey(Deno.env.get(\"VAPID_PRIVATE_KEY\"), 40, 50);\n  const subject = cleanSubject(Deno.env.get(\"VAPID_SUBJECT\"));\n  if (!pub || !priv) {\n    return { sent: 0, total: subs.length, failed: [], reason: \"vapid-missing\" };\n  }\n  try {\n    webpush.setVapidDetails(subject, pub, priv);\n  } catch (e) {\n    return {\n      sent: 0,\n      total: subs.length,\n      failed: [],\n      reason: \"vapid: \" + String(e).slice(0, 140),\n    };\n  }\n  let sent = 0;\n  const failed: unknown[] = [];\n  await Promise.all(subs.map(async (s) => {\n    try {\n      await webpush.sendNotification(\n        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },\n        payload,\n        { TTL: 60, urgency: \"high\" },\n      );\n      sent++;\n    } catch (e) {\n      const status = (e as { statusCode?: number })?.statusCode;\n      failed.push(status || String(e).slice(0, 100));\n      if (status === 404 || status === 410) {\n        await admin.from(\"push_subscriptions\")\n          .delete().eq(\"endpoint\", s.endpoint);\n      }\n    }\n  }));\n  return {\n    sent,\n    total: subs.length,\n    failed,\n    reason: sent > 0 ? \"ok\" : \"send-failed\",\n  };\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const admin = createClient(supabaseUrl, serviceKey);\n\n    // Yaalii: Settings \"Bilbila dhaga'uu bani\" push dhugaa ofiif erga.\n    if (body.action === \"test\") {\n      const payload = JSON.stringify({\n        title: \"Baraka — Yaalii bilbilaa ✓\",\n        body: \"Push hojjetaa jira ✓ Baraka cufamees, data yoo jiraate bilbilli si ga'a.\",\n        tag: \"baraka-test\",\n        type: \"test\",\n      });\n      return json(await sendPush(admin, user.id, payload));\n    }\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    // Invite odeeffannoo qofa — push hin dhaabu. Simataan client\n    // dulloomaa invite row battalumatti haquu danda\'a, yookiin\n    // insert/check wal hin simne; kanaaf \"no-invite\" jedhee push\n    // dhaabuun bilbila cufa ture. Caller authenticated + to_id +\n    // call_id gahaadha; invite yoo argame video/audio qofa fudhanna,\n    // yoo hin argamne body.video fayyadamna.\n    let inviteVideo = body.video === true;\n    try {\n      const since = new Date(Date.now() - 180000).toISOString();\n      const { data: invites } = await admin\n        .from(\"call_signals\")\n        .select(\"id, video\")\n        .eq(\"from_id\", user.id)\n        .eq(\"to_id\", toId)\n        .eq(\"call_id\", callId)\n        .eq(\"type\", \"invite\")\n        .gte(\"created_at\", since)\n        .limit(1);\n      if (invites && invites.length > 0) {\n        inviteVideo = !!invites[0].video;\n      }\n    } catch (_e) {\n      // Invite hin argamne — push itti fufa, hin dhaabatu.\n    }\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const payload = JSON.stringify({\n      title: `Baraka — ${name} siif bilbilaa jira`,\n      body: inviteVideo\n        ? \"🎥 Video Call — tuqiitii simi\"\n        : \"📞 Audio Call — tuqiitii simi\",\n      tag: \"baraka-call\",\n      type: \"call\",\n      call_id: callId,\n    });\n    return json(await sendPush(admin, toId, payload));\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
 var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null,
-  pushTestOk=null;
+  pushTestOk=null,pushSavedState=null,pushSaveError="",pushTestMsg="",
+  pushEnsuring=null,pushEnsureFor="",pushLastEnsureAt=0;
 function pushSupported(){
   return "serviceWorker" in navigator&&"PushManager" in window&&
     "Notification" in window;
@@ -9175,55 +9225,156 @@ function subKeyMatches(sub){
     return true;
   }catch(e){return false}
 }
-/* Yeroo Baraka banamu hunda (account seene, hayyamni jira) subscription
-   haaromsiitii server irratti upsert godhi — endpoint dulloomaa yookiin
-   account biraa irratti kuufame bilbila hin dhaabu. */
+/* Haala push dhugaa: Home banner + Settings irratti mul'ata.
+   Hayyamni hin kennamne (default) yoo ta'e banner guddaan Home
+   irratti jiraata hanga banamutti; cufamee (denied) yoo ta'e
+   tarkaanfii Chrome agarsiisa; kuufamuu yoo kufe dogoggora
+   agarsiisee deebi'ii yaaluuf tuqama. */
+function syncPushBanner(){
+  var b=$("pushBanner");if(!b)return;
+  var show=false,html="";
+  if(myCallId()&&pushSupported()){
+    var perm=Notification.permission;
+    if(perm==="default"){
+      show=true;
+      html="🔔 <b>Bilbila dhaga'uu bani</b>"+
+        "<span>Baraka cufamee jiraatus bilbilli akka si ga'u — "+
+        "tuqiitii Allow godhi</span>";
+    }else if(perm==="denied"){
+      show=true;
+      html="🔔 <b>Notification cufameera</b>"+
+        "<span>Chrome ⋮ → Site controls → Permissions → "+
+        "Notifications → Allow godhi, booda as tuqi</span>";
+    }else if(pushSavedState===false){
+      show=true;
+      html="⚠️ <b>Bilbila dhaga'uun hin kuufamne</b>"+
+        "<span>"+esc(pushSaveError||"Server irratti hin kuufamne")+
+        " — deebi'ii yaaluuf tuqi</span>";
+    }
+  }
+  b.hidden=!show;
+  if(show)b.innerHTML=html;
+}
+function refreshPushUI(){
+  syncPushBanner();
+  try{if($("viewSettings").classList.contains("on"))renderSettings()}catch(e){}
+}
+async function verifyPushRow(endpoint){
+  var v=await sb.from("push_subscriptions")
+    .select("user_id,endpoint")
+    .eq("endpoint",endpoint).eq("user_id",myCallId()).maybeSingle();
+  if(v.error)throw v.error;
+  if(!v.data)
+    throw new Error("subscription server irratti hin argamne (row hin jiru)");
+}
+/* Subscription kuusiitii mirkaneessi. Dura RPC
+   baraka_claim_push_subscription: endpoint bilbila kanaa account
+   biraa irratti kuufamee yoo jiraate gara account ammaatti
+   dabarsa (RLS upsert qofaan row nama biraa tuquu hin danda'u —
+   rakkoon "Allow godheera garuu no-subscription" kana ture).
+   RPC hin jiru yoo ta'e (SQL Push haaraan hin run taane) upsert
+   duriitti deebi'a. */
+async function savePushSubscription(sub){
+  var keys=(sub.toJSON&&sub.toJSON().keys)||{};
+  if(!sub.endpoint||!keys.p256dh||!keys.auth)
+    throw new Error("subscription hin guutne");
+  if(sb.rpc){
+    var rr=await sb.rpc("baraka_claim_push_subscription",{
+      p_endpoint:sub.endpoint,p_p256dh:keys.p256dh,p_auth:keys.auth});
+    if(!rr.error){await verifyPushRow(sub.endpoint);return}
+    try{console.warn("Baraka push claim RPC",rr.error)}catch(e){}
+  }
+  var res=await sb.from("push_subscriptions").upsert({
+    user_id:myCallId(),endpoint:sub.endpoint,
+    p256dh:keys.p256dh,auth:keys.auth,
+    updated_at:new Date().toISOString()
+  },{onConflict:"endpoint"});
+  if(res&&res.error){
+    var m=String((res.error&&res.error.message)||res.error);
+    if(/row-level security|violates|duplicate|conflict/i.test(m))
+      throw new Error("endpoint bilbila kanaa account biraa irratti "+
+        "kuufameera — abbaan SQL Push haaraa (Website Koo → "+
+        "🛡 Eegumsa Baraka) yeroo tokko run godhuu qaba");
+    throw res.error;
+  }
+  await verifyPushRow(sub.endpoint);
+}
+/* Yeroo Baraka banamu hunda (account seene, hayyamni jira)
+   subscription (re)subscribe godhii server irratti upsert +
+   mirkaneessi — kuufamuun yoo kufe irra deebi'ii yaali (yeroo 3),
+   dogoggorri Settings fi Home banner irratti mul'ata, callisaan
+   hin badu. Daqiiqaa 10 keessatti irra deebi'ee hin ergu
+   (navigation hunda irratti server hin tuqu). */
 async function ensurePushSubscription(showResult,force){
-  if(!pushSupported()||!myCallId()||
-     typeof sb==="undefined"||!sb||!sb.from)return false;
-  if(Notification.permission!=="granted")return false;
-  if(!force&&pushSavedFor===myCallId())return true;
-  try{
-    var reg=await registerPushSW();
-    var sub=await reg.pushManager.getSubscription();
-    if(sub&&!subKeyMatches(sub)){
-      try{await sub.unsubscribe()}catch(e2){}
-      sub=null;
+  var uid=myCallId();
+  if(!uid||typeof sb==="undefined"||!sb||!sb.from||!pushSupported()){
+    syncPushBanner();return false}
+  if(Notification.permission!=="granted"){
+    pushSavedState=false;pushSaveError="";refreshPushUI();return false}
+  if(!force&&pushSavedFor===uid&&pushSavedState===true&&
+     Date.now()-pushLastEnsureAt<600000){
+    syncPushBanner();return true}
+  if(pushEnsuring&&pushEnsureFor===uid)return pushEnsuring;
+  pushEnsureFor=uid;
+  pushEnsuring=(async function(){
+    var lastErr=null;
+    for(var attempt=0;attempt<3;attempt++){
+      if(attempt>0)
+        await new Promise(function(r){
+          setTimeout(r,attempt===1?2000:5000)});
+      if(myCallId()!==uid)return false;
+      try{
+        var reg=await registerPushSW();
+        var sub=await reg.pushManager.getSubscription();
+        if(sub&&!subKeyMatches(sub)){
+          try{await sub.unsubscribe()}catch(e2){}
+          sub=null;
+        }
+        if(!sub)sub=await reg.pushManager.subscribe({
+          userVisibleOnly:true,
+          applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+        try{
+          await savePushSubscription(sub);
+        }catch(saveErr){
+          var sm=String((saveErr&&saveErr.message)||saveErr);
+          if(!/row-level|violates|duplicate|conflict|account biraa/i
+               .test(sm))throw saveErr;
+          /* Endpoint account biraa irratti jira, RPC hin jiru:
+             subscription haaraa uumi. Endpoint wal fakkaataan
+             yoo deebi'e SQL Push haaraan barbaachisa. */
+          var oldEndpoint=sub.endpoint;
+          try{await sub.unsubscribe()}catch(e2){}
+          sub=await reg.pushManager.subscribe({
+            userVisibleOnly:true,
+            applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+          if(sub.endpoint===oldEndpoint)throw saveErr;
+          await savePushSubscription(sub);
+        }
+        if(myCallId()!==uid)return false;
+        pushSavedFor=uid;pushSavedState=true;pushSaveError="";
+        pushLastEnsureAt=Date.now();
+        refreshPushUI();
+        return true;
+      }catch(e){
+        lastErr=e;
+        try{console.warn("Baraka push save",e)}catch(e2){}
+      }
     }
-    if(!sub)sub=await reg.pushManager.subscribe({
-      userVisibleOnly:true,
-      applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
-    async function saveSub(s2){
-      var keys=(s2.toJSON&&s2.toJSON().keys)||{};
-      if(!s2.endpoint||!keys.p256dh||!keys.auth)
-        throw new Error("subscription hin guutne");
-      return sb.from("push_subscriptions").upsert({
-        user_id:myCallId(),endpoint:s2.endpoint,
-        p256dh:keys.p256dh,auth:keys.auth,
-        updated_at:new Date().toISOString()
-      },{onConflict:"endpoint"});
-    }
-    var res=await saveSub(sub);
-    if(res&&res.error){
-      /* Endpoint kun account biraa bilbila kana irratti kuufamee
-         jiraachuu danda'a — subscription haaraa uumiitii kuusi.
-         Row nama biraa tuquun hin danda'amu (RLS). */
-      try{await sub.unsubscribe()}catch(e2){}
-      sub=await reg.pushManager.subscribe({
-        userVisibleOnly:true,
-        applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
-      res=await saveSub(sub);
-      if(res&&res.error)throw res.error;
-    }
-    pushSavedFor=myCallId();
-    return true;
-  }catch(e){
-    if(showResult)toast("⚠️ Bilbila dhaga'uun hin banamne: "+
-      String((e&&e.message)||e).slice(0,120)+
-      " — SQL push Supabase keessatti run ta'uu isaa mirkaneessi",7000);
+    pushSavedFor="";pushSavedState=false;
+    pushSaveError=String((lastErr&&lastErr.message)||lastErr||
+      "hin kuufamne").slice(0,160);
+    refreshPushUI();
+    if(showResult)
+      toast("⚠️ Bilbila dhaga'uun hin kuufamne: "+pushSaveError+
+        " — haalli isaa Settings keessatti mul'ata",9000);
     return false;
+  })();
+  try{return await pushEnsuring}
+  finally{
+    if(pushEnsureFor===uid){pushEnsuring=null;pushEnsureFor=""}
   }
 }
+
 async function pushInvoke(body){
   var res=await sb.functions.invoke("baraka_push",{body:body});
   if(res&&res.error){
@@ -9246,44 +9397,60 @@ async function pingPushServer(){
   }catch(e){pushServerOk=false}
   return pushServerOk;
 }
-/* Yaalii push dhugaa ofiif ergi — "banameera" jechuun dura mirkaneessi. */
-async function testPush(){
+/* Yaalii push dhugaa ofiif ergi — "banameera" jechuun dura mirkaneessi.
+   Result isaa Settings irratti kuufama. Server "no-subscription"
+   yoo jedhe, subscription deebi'ii kuusiitii yeroo tokko irra
+   deebi'ii yaali. */
+async function testPush(retried){
   try{
     var r=await pushInvoke({action:"test"});
     if(r.error){
       pushTestOk=false;pushServerOk=false;
+      pushTestMsg="hin ergamne ✗ ("+r.error.slice(0,90)+")";
       if(/bad request/i.test(r.error))
         toast("⚠️ Server push code durii dha — abbaan Website Koo → "+
           "🛡 Eegumsa Baraka → 📋 Code Push haaraa copy godhee "+
           "Supabase baraka_push keessatti deploy godhuu qaba",9000);
       else
         toast("⚠️ Yaalii push hin ergamne: "+r.error.slice(0,120),8000);
+      refreshPushUI();
       return r;
     }
     var d=r.data;
     if(d.sent>0){
       pushTestOk=true;pushServerOk=true;
+      pushTestMsg="milkaa'eera ✓ (ergame "+d.sent+"/"+(d.total||d.sent)+")";
       toast("🔔 Yaalii push ergamera ✓ — notification amma si ga'uu "+
         "qaba. Baraka cufii, TikTok/Facebook seeniitii ilaali",7000);
+    }else if(d.reason==="no-subscription"&&!retried){
+      var ok=await ensurePushSubscription(false,true);
+      if(ok)return testPush(true);
+      pushTestOk=false;
+      pushTestMsg="hin milkoofne ✗ (subscription server irratti hin jiru)";
+      toast("⚠️ Subscription server irratti hin kuufamne — "+
+        (pushSaveError||"deebi'ii tuqi"),9000);
     }else{
       pushTestOk=false;
-      if(d.reason==="no-subscription")
-        toast("⚠️ Subscription server irratti hin jiru — deebi'ii "+
-          "tuqi; yoo hin taane SQL push run ta'uu mirkaneessi",8000);
-      else
-        toast("⚠️ Yaalii push hin ga'u ("+(d.reason||"sent 0")+
-          (d.failed&&d.failed.length?" · "+d.failed.join(","):"")+
-          ") — VAPID secrets fi Code Push haaraa deploy ta'uu "+
-          "mirkaneessi",9000);
+      pushTestMsg="hin milkoofne ✗ ("+(d.reason||"sent 0")+
+        (d.failed&&d.failed.length?" · "+d.failed.join(","):"")+")";
+      toast("⚠️ Yaalii push hin ga'u ("+(d.reason||"sent 0")+
+        (d.failed&&d.failed.length?" · "+d.failed.join(","):"")+
+        ") — VAPID secrets fi Code Push haaraa deploy ta'uu "+
+        "mirkaneessi",9000);
     }
+    refreshPushUI();
     return r;
   }catch(e){
     pushTestOk=false;
+    pushTestMsg="hin ergamne ✗ ("+
+      String((e&&e.message)||e).slice(0,90)+")";
     toast("⚠️ Yaalii push hin ergamne: "+
       String((e&&e.message)||e).slice(0,120),8000);
+    refreshPushUI();
     return {error:String(e)};
   }
 }
+
 async function enablePush(showResult){
   if(pushBusy)return;
   if(!pushSupported()){
@@ -9302,6 +9469,7 @@ async function enablePush(showResult){
     var perm=Notification.permission;
     if(perm==="default")perm=await Notification.requestPermission();
     if(perm!=="granted"){
+      pushSavedState=false;pushSaveError="";
       toast("🔔 Hayyamni cufameera. Chrome keessatti: ⋮ tuqi → "+
         "Site controls → Permissions → Notifications → Allow godhi, "+
         "booda Baraka deebi'ii 🔔 Bilbila dhaga'uu bani tuqi",10000);
@@ -9311,29 +9479,37 @@ async function enablePush(showResult){
     if(ok)await testPush();
   }finally{
     pushBusy=false;
-    try{if($("viewSettings").classList.contains("on"))
-      renderSettings()}catch(e){}
+    refreshPushUI();
   }
 }
+
 function pushStatusText(){
   if(!pushSupported())
     return "Dura Baraka install godhi (iPhone: Home Screen irratti dabali)";
-  if(Notification.permission==="granted"){
-    if(myCallId()&&pushSavedFor===myCallId()){
-      if(pushTestOk===true)
-        return "Banameera ✓ — yaalii push milkaa'eera; Baraka cufamees bilbilli si ga'a";
-      if(pushTestOk===false)
-        return "Kuufameera, garuu yaalii push hin milkoofne — tuqiitii deebi'ii ilaali";
-      return "Banameera — tuqiitii yaalii push ergi, notification dhufuu isaa ilaali";
-    }
-    return "Hayyamni jira — tuqiitii mirkaneessi, yaalii push ni ergama";
-  }
-  if(Notification.permission==="denied")
-    return "Cufameera — Chrome ⋮ → Site controls → Permissions → Notifications → Allow";
-  return "Baraka cufamee jiraatus, data/Internet yoo jiraate bilbilli akka si ga'u bani";
+  var perm=Notification.permission;
+  var permTxt=perm==="granted"?"Hayyama: banameera ✓"
+    :perm==="denied"
+      ?"Hayyama: cufameera ✗ — Chrome ⋮ → Site controls → "+
+       "Permissions → Notifications → Allow"
+      :"Hayyama: hin kennamne ✗ — tuqiitii Allow godhi";
+  var savedTxt=!myCallId()
+    ?"Subscription server: dura seeni"
+    :(pushSavedState===true&&pushSavedFor===myCallId())
+      ?"Subscription server: kuufameera ✓"
+      :(perm==="granted"&&pushSavedState===false)
+        ?"Subscription server: hin kuufamne ✗"+
+         (pushSaveError?" ("+pushSaveError+")":" — tuqiitii deebi'ii yaali")
+        :"Subscription server: hin mirkanaa'in — tuqiitii mirkaneessi";
+  var testTxt=pushTestMsg
+    ?"Yaalii push: "+pushTestMsg
+    :"Yaalii push: hin ergamne — tuqiitii ergi";
+  return permTxt+" · "+savedTxt+" · "+testTxt+
+    " · Baraka cufamees, data yoo jiraate bilbilli si ga'a";
 }
+
 async function removePushSubscription(){
-  pushSavedFor="";pushTestOk=null;
+  pushSavedFor="";pushTestOk=null;pushSavedState=null;
+  pushSaveError="";pushTestMsg="";pushLastEnsureAt=0;
   try{
     if(!pushSupported()||typeof sb==="undefined"||!sb||!sb.from)return;
     var reg=pushReg||await navigator.serviceWorker.getRegistration();
@@ -9343,7 +9519,9 @@ async function removePushSubscription(){
       await sb.from("push_subscriptions").delete()
         .eq("endpoint",sub.endpoint);
   }catch(e){}
+  syncPushBanner();
 }
+
 /* Bilbila ergameef push server irraa ergi — audio fi video lamaanuu.
    Result isaa caller toast dhaan arga: ergamera / subscription hin
    jiru / dogoggora. Yoo kufe irra deebi'ii yaali (yeroo 3). Server
@@ -9391,10 +9569,11 @@ async function sendCallPush(toId,callId,video,showToast,name,repeat){
       toast("🔔 Push ergamera ✓ — bilbilli "+(name||peerName)+
         " ga'a; notification akka ring ta'u irra deebi'a",5000);
     else if(data.reason==="no-subscription")
-      toast("⚠️ "+(name||peerName)+" Bilbila dhaga'uu hin banne — "+
-        "inni Settings → 🔔 Bilbila dhaga'uu bani tuqee Allow "+
-        "godhuu qaba; yoo hin taane Baraka banee yoo jiraate qofa "+
-        "bilbila arga",9000);
+      toast("⚠️ "+(name||peerName)+" subscription isaa server "+
+        "irratti hin jiru — inni Baraka haaraa haa banu (ofumaan "+
+        "kuufama), yookiin Home banner / Settings → 🔔 Bilbila "+
+        "dhaga'uu bani tuqee Allow haa godhu; yoo hin taane "+
+        "Baraka banee yoo jiraate qofa bilbila arga",10000);
     else if(last.error)
       toast("⚠️ Push hin ergamne: "+last.error.slice(0,110)+
         " — Code Push haaraa deploy ta'uu mirkaneessi",9000);
@@ -9413,17 +9592,21 @@ if("serviceWorker" in navigator){
       setTimeout(function(){
         if(myCallId())fetchRecentSignals(myCallId())},1500);
     }else if(e.data.type==="baraka-push-refresh"){
-      pushSavedFor="";ensurePushSubscription(false);
+      pushSavedFor="";pushSavedState=null;pushLastEnsureAt=0;
+      ensurePushSubscription(false,true);
     }
   });
 }
-/* Baraka deebi'ee yoo mul'ate subscription haaromsi (hayyamni yoo jiraate). */
+/* Baraka deebi'ee yoo mul'ate banner haaromsi, subscription
+   haaromsi (hayyamni yoo jiraate; daqiiqaa 10 throttle jira). */
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&myCallId()&&pushSupported()&&
-     Notification.permission==="granted"&&
-     pushSavedFor!==myCallId())
+  if(document.hidden)return;
+  syncPushBanner();
+  if(myCallId()&&pushSupported()&&
+     Notification.permission==="granted")
     ensurePushSubscription(false);
 });
+syncPushBanner();
 
 function beep(){
   try{
@@ -11196,7 +11379,7 @@ function secSectionHtml(){
       '<button class="btn ghost wide" type="button" data-sec-act="msg-sql">'+
         '📋 SQL Chat (Sagalee + Suuraa + Location) Copy Godhi</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="push-sql">'+
-        '📋 SQL Push (Bilbila Dhaga\'uu) Copy Godhi</button>'+
+        '📋 SQL Push Haaraa (Bilbila Dhaga\'uu) Copy Godhi — yeroo tokko run godhi</button>'+
       '<button class="btn ghost wide" type="button" data-sec-act="push-code">'+
         '📋 Code Push (baraka_push) Copy Godhi</button>'+
     '</div>'+
@@ -11207,9 +11390,15 @@ function secSectionHtml(){
     'keessan irratti Settings → 🔔 Bilbila dhaga\'uu bani tuqaa — '+
     'yaalii push dhugaa ergama. <b>VAPID secrets deebisanii galchuu '+
     'hin barbaachisu</b> — code haaraan secrets jiran qulqulleessee '+
-    'fayyadama. <b>Sirreeffama "no-invite" kanaaf Code Push qofa</b> '+
-    'deebisanii deploy godhaa — SQL haaraa hin jiru, VAPID secrets '+
-    'hin tuqinaa, sw.js haaraas hin barbaachisu.</p>'+
+    'fayyadama. <b>SQL Push haaraa yeroo tokko run godhaa</b> '+
+    '(button armaan olii) — endpoint bilbila tokko account biraa '+
+    'irratti kuufame gara account ammaatti dabarsa, kanaaf namni '+
+    'Allow godhee subscription isaa hin kuufamne rakkoon sun ni '+
+    'fura. VAPID secrets hin tuqinaa, sw.js haaraas hin '+
+    'barbaachisu. Sana booda namni hundi Baraka haaraa al tokko '+
+    'haa banu — subscription isaa ofumaan server irratti '+
+    'kuufamee mirkanaa\'a; Settings keessatti haalli isaa '+
+    '(hayyama / kuufameera ✓-✗ / yaalii) mul\'ata.</p>'+
     secCheckHtml()+
     secReportsHtml()+
     secEventsHtml()+
