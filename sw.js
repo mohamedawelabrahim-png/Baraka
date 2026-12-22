@@ -1,3 +1,4 @@
+/* Baraka SW v2 */
 /* Baraka service worker — bilbilli Baraka cufamee jiraatus haa ga'u.
    GitHub irratti file kun "sw.js" jedhamee index.html bira (root)
    olkaa'ama. Push yeroo dhufu notification "Baraka — [maqaa] siif
