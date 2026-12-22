@@ -2938,6 +2938,11 @@ body.nav-light .nav-badge{border-color:#fff}
       <button class="share-opt" id="shareLive" type="button">
         <span class="so-ic live">🔴</span><span>Guest LIVE</span></button>
     </div>
+    <div id="shareVideoRow" hidden style="padding:0 18px 20px">
+      <button class="btn big" id="shareDownloadVideo" type="button" style="width:100%">⬇️ Video buufadhu — watermark Baraka waliin</button>
+      <button class="btn big ghost" id="shareVideoFile" type="button" style="width:100%;margin-top:10px">↗️ Video qoodi — watermark waliin</button>
+      <p class="hint" style="margin:10px 2px 0">Video buufame/qoodame keessa <b>Baraka</b> fi maqaa account abbaa video ni jiraata — akka TikTok.</p>
+    </div>
   </div>
 </div>
 
@@ -4270,10 +4275,10 @@ $("feed").addEventListener("click",async function(e){
     var mine=card.dataset.owner==="me";
     openShareSheet("Baraka — "+card.dataset.title,
       "🎬 Baraka Reels: "+card.dataset.title+
-      "\n"+(mine?"👤 "+myDisplayName+" — Baraka irratti warabe.":"🌍 Baraka Media — addunyaa guutuuf.")+
+      "\n👤 "+(card.dataset.authorName||myDisplayName)+
+      " ("+(card.dataset.authorHandle||"@Baraka")+") — Baraka irratti"+
       " #Baraka"+
-      "\n❤️ Like godhi, 👥 Follow godhi, 🔴 Guest LIVE seeni."+
-      "\n📲 Baraka buufachuuf linkii Baraka bani, ⋮ / Share tuqiitii “Install app / Add to Home screen” filadhu.");
+      "\n❤️ Like godhi, 👥 Follow godhi, 🔴 Guest LIVE seeni.",card);
     return;
   }
   if(e.target.closest(".short-play")){
@@ -4993,13 +4998,29 @@ $("photoSave").addEventListener("click",function(){
 });
 
 /* share sheet akka TikTok */
-function openShareSheet(title,text){
+var shareCard=null;
+function openShareSheet(title,text,card){
   if(text.indexOf("Baraka\n")!==0)text="Baraka\n"+text;
+  /* Qooduun hundi linkii Baraka qaba — namni video arge Baraka
+     argatee seena, hordoftoonni ni dabalu. */
+  if(text.indexOf("mohamedawelabrahim-png.github.io")<0)
+    text+="\n👉 Baraka bani: https://mohamedawelabrahim-png.github.io/Baraka/";
   sharePayload={title:"Baraka",text:text};
+  shareCard=card||null;
+  var canDl=!!(shareCard&&shareCard.dataset.videoUrl&&
+    (shareCard.dataset.owner==="me"||
+     typeof ttSettings==="undefined"||ttSettings.download));
+  $("shareVideoRow").hidden=!canDl;
   $("shareTitle").textContent="Baraka";
   $("shareWa").href="https://wa.me/?text="+encodeURIComponent(text);
   $("shareWrap").classList.add("on");
 }
+$("shareDownloadVideo").addEventListener("click",function(){
+  var card=shareCard;$("shareWrap").classList.remove("on");
+  if(card)downloadWatermarkedCard(card);});
+$("shareVideoFile").addEventListener("click",function(){
+  var card=shareCard;$("shareWrap").classList.remove("on");
+  if(card)shareWatermarkedCard(card);});
 $("shareClose").addEventListener("click",function(){$("shareWrap").classList.remove("on")});
 $("shareWrap").addEventListener("click",function(e){
   if(e.target===this)this.classList.remove("on")});
@@ -12240,10 +12261,25 @@ async function publishReel(){
 $("reelsPublish").addEventListener("click",publishReel);
 $("reelsShareFile").addEventListener("click",async function(){
   if(!reelsFile)return;
+  var text="Baraka\n🎬 "+$("reelsTitleInput").value.trim()+
+    "\n👤 "+myDisplayName+" ("+myHandle()+") — Baraka irratti #Baraka #Reels"+
+    "\n👉 Baraka bani: https://mohamedawelabrahim-png.github.io/Baraka/";
+  try{
+    var res=await makeWatermarkedVideo(reelsFile,myDisplayName,myHandle());
+    var file=new File([res.blob],wmFileName(myHandle(),res.ext),
+      {type:res.blob.type||"video/mp4"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      await navigator.share({files:[file],title:"Baraka",text:text});return}
+    saveBlobFile(res.blob,file.name);
+    toast("⬇️ Video watermark Baraka + "+myHandle()+" waliin buufameera — WhatsApp/TikTok irratti qoodi");
+    return;
+  }catch(e){
+    if(e&&e.cancelled){toast("Watermark dhaabameera");return}
+    toast("⚠️ Watermark galchuu hin dandeenye — video original qoodamaa jira");
+  }
   if(navigator.canShare&&navigator.canShare({files:[reelsFile]})&&navigator.share){
     try{await navigator.share({files:[reelsFile],
-      title:"Baraka",
-      text:"Baraka\n🎬 "+$("reelsTitleInput").value.trim()+" 🌍 #Baraka #Reels"});return}catch(e){}
+      title:"Baraka",text:text});return}catch(e){}
   }
   toast("Video kun bilbila kee keessa jira — WhatsApp dhaan addunyaaf qoodi");
 });
@@ -12511,6 +12547,274 @@ function ttAct(act,icon,title,sub,danger){
     (sub?"<small>"+esc(sub)+"</small>":"")+'</span></button>';
 }
 
+/* ===== Watermark Baraka — video buufame/qoodame keessatti =====
+   Namni video Baraka irraa buufate yookiin qoode, video sana
+   keessa "Baraka" + maqaa account abbaa video (@handle) ni
+   jiraata, akka TikTok — corner jijjiiramaa (sekondii 4n).
+   Canvas + MediaRecorder dhaan irra deebi'ee waraabama
+   (re-encode); yoo dide video original buufama, toast ni hima.
+   Settings → "Video buufachuu hayyami" cufame download hin jiru. */
+var BARAKA_PUBLIC_LINK="https://mohamedawelabrahim-png.github.io/Baraka/";
+var wmBusy=false,wmCancelFn=null;
+function wmHandleOf(card){
+  var h=(card&&card.dataset.authorHandle)||"";
+  if(card&&card.dataset.owner==="me"&&typeof myHandle==="function")
+    h=myHandle();
+  h=String(h||"@Baraka").trim();
+  if(h.charAt(0)!=="@")h="@"+h;
+  return h.slice(0,40);
+}
+function wmNameOf(card){
+  var n=(card&&card.dataset.authorName)||"";
+  if(card&&card.dataset.owner==="me")n=myDisplayName;
+  return String(n||"Baraka").trim().slice(0,40);
+}
+function wmFileName(handle,ext){
+  var h=String(handle||"@Baraka").replace(/[\\/:*?"<>|\s]+/g,"");
+  if(h.charAt(0)!=="@")h="@"+h;
+  return "Baraka-"+h+"."+(ext||"mp4");
+}
+function wmShareText(card){
+  return "Baraka\n🎬 "+(card?card.dataset.title:"Reels")+
+    "\n👤 "+wmNameOf(card)+" ("+wmHandleOf(card)+") — Baraka irratti #Baraka"+
+    "\n❤️ Like godhi, 👥 Follow godhi, 🔴 Guest LIVE seeni."+
+    "\n👉 Baraka bani: "+BARAKA_PUBLIC_LINK;
+}
+function saveBlobFile(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function wmOverlay(show,pct,handle){
+  var ov=document.getElementById("wmOverlay");
+  if(!ov){
+    ov=document.createElement("div");ov.id="wmOverlay";
+    ov.style.cssText="position:fixed;inset:0;z-index:9999;display:none;"+
+      "align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:22px";
+    ov.innerHTML='<div style="background:#fff;color:#111;border-radius:18px;'+
+      'padding:22px;max-width:340px;width:100%;text-align:center;'+
+      'box-shadow:0 18px 50px rgba(0,0,0,.35)">'+
+      '<div style="font-size:2rem">🎬</div>'+
+      '<b id="wmTitle" style="display:block;margin:8px 0 4px">Watermark Baraka galchaa jira…</b>'+
+      '<p id="wmSub" style="margin:0 0 14px;color:#555;font-size:.92rem"></p>'+
+      '<div style="height:10px;border-radius:99px;background:#e6e6e6;overflow:hidden">'+
+      '<div id="wmBar" style="height:100%;width:0%;background:#0a7a3d;transition:width .3s"></div></div>'+
+      '<b id="wmPct" style="display:block;margin-top:10px">0%</b>'+
+      '<button id="wmCancel" type="button" style="margin-top:14px;border:0;'+
+      'background:#f1f1f1;border-radius:99px;padding:11px 26px;font-weight:800">Dhaabi</button></div>';
+    document.body.appendChild(ov);
+    document.getElementById("wmCancel").addEventListener("click",function(){
+      if(wmCancelFn)wmCancelFn();});
+  }
+  ov.style.display=show?"flex":"none";
+  if(show){
+    document.getElementById("wmSub").textContent=
+      "Baraka + "+(handle||"@Baraka")+" video keessa galchaa jira — xiqqoo eegi";
+    document.getElementById("wmBar").style.width=(pct||0)+"%";
+    document.getElementById("wmPct").textContent=Math.round(pct||0)+"%";
+  }
+}
+function drawBarakaWatermark(ctx,w,h,t,name,handle){
+  var s=Math.max(20,Math.min(56,w*0.052));
+  var nameLine=(name&&handle.toLowerCase().indexOf(
+    name.replace(/\s+/g,"").toLowerCase())<0)?name:"";
+  ctx.save();
+  ctx.font="900 "+s+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+  var wBrand=ctx.measureText("Baraka").width;
+  ctx.font="700 "+(s*0.76)+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+  var wHandle=ctx.measureText(handle).width;
+  var wName=nameLine?ctx.measureText(nameLine).width:0;
+  var badge=s*1.05,pad=s*0.42,gap=s*0.34;
+  var lines=nameLine?3:2;
+  var boxW=Math.max(badge+gap+wBrand,wHandle,wName)+pad*2;
+  var boxH=pad*2+s+(lines-1)*(s*0.98);
+  /* Corner jijjiiramaa akka TikTok: sekondii 4n bakka jijjiira */
+  var corners=[[0,0],[1,1],[1,0],[0,1]];
+  var c=corners[Math.floor(Math.max(0,t)/4)%4];
+  var mx=w*0.035,my=h*0.04;
+  var x=c[0]?w-mx-boxW:mx;
+  var y=c[1]?h-my-boxH:my;
+  ctx.fillStyle="rgba(0,0,0,.42)";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,boxW,boxH,s*0.36);
+  else ctx.rect(x,y,boxW,boxH);
+  ctx.fill();
+  /* Mallattoo B magariisa + warqee */
+  ctx.fillStyle="#0a7a3d";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x+pad,y+pad,badge,badge,s*0.24);
+  else ctx.rect(x+pad,y+pad,badge,badge);
+  ctx.fill();
+  ctx.fillStyle="#ffd34d";
+  ctx.font="900 "+(s*0.78)+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("B",x+pad+badge/2,y+pad+badge/2+s*0.03);
+  ctx.textAlign="left";
+  ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=s*0.16;
+  ctx.shadowOffsetY=2;
+  ctx.fillStyle="#fff";
+  ctx.font="900 "+s+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+  ctx.fillText("Baraka",x+pad+badge+gap,y+pad+s*0.52);
+  ctx.font="700 "+(s*0.76)+"px system-ui,-apple-system,'Segoe UI',sans-serif";
+  ctx.fillText(handle,x+pad,y+pad+s+s*0.5);
+  if(nameLine){
+    ctx.fillStyle="rgba(255,255,255,.88)";
+    ctx.fillText(nameLine,x+pad,y+pad+s+s*1.48);
+  }
+  ctx.restore();
+}
+async function makeWatermarkedVideo(src,name,handle){
+  if(wmBusy)throw new Error("busy");
+  if(!window.MediaRecorder||!document.createElement("canvas").captureStream)
+    throw new Error("unsupported");
+  wmBusy=true;
+  var objUrl="",audioCtx=null,video=null,cancelled=false;
+  wmCancelFn=function(){cancelled=true;if(video)video.pause();};
+  try{
+    var blob;
+    if(src&&typeof src!=="string")blob=src;
+    else{
+      var resp=await fetch(src);
+      if(!resp.ok)throw new Error("fetch "+resp.status);
+      blob=await resp.blob();
+    }
+    if(!blob||blob.size<1000)throw new Error("empty");
+    objUrl=URL.createObjectURL(blob);
+    video=document.createElement("video");
+    video.src=objUrl;video.playsInline=true;video.preload="auto";
+    video.crossOrigin="anonymous";
+    await new Promise(function(resolve,reject){
+      var to=setTimeout(function(){reject(new Error("metadata timeout"))},20000);
+      video.addEventListener("loadedmetadata",function(){
+        clearTimeout(to);resolve();},{once:true});
+      video.addEventListener("error",function(){
+        clearTimeout(to);reject(new Error("video load"));},{once:true});
+    });
+    var dur=video.duration;
+    if(!isFinite(dur)||dur<=0||dur>900)throw new Error("duration");
+    var vw=video.videoWidth||720,vh=video.videoHeight||1280;
+    var scale=Math.min(1,720/vw,1280/vh);
+    var cw=Math.max(2,Math.round(vw*scale/2)*2);
+    var ch=Math.max(2,Math.round(vh*scale/2)*2);
+    var canvas=document.createElement("canvas");
+    canvas.width=cw;canvas.height=ch;
+    var ctx=canvas.getContext("2d");
+    var stream=canvas.captureStream(30);
+    /* Sagalee: WebAudio dhaan qabna — user hin dhaga'u, video
+       keessa jiraata. Yoo dide video captureStream yaalla. */
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){
+        audioCtx=new AC();
+        var srcNode=audioCtx.createMediaElementSource(video);
+        var dest=audioCtx.createMediaStreamDestination();
+        srcNode.connect(dest);
+        dest.stream.getAudioTracks().forEach(function(tr){
+          stream.addTrack(tr);});
+        if(audioCtx.state==="suspended")audioCtx.resume();
+      }
+    }catch(e){
+      try{
+        if(video.captureStream)
+          video.captureStream().getAudioTracks().forEach(function(tr){
+            stream.addTrack(tr);});
+      }catch(e2){}
+    }
+    var mimes=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4",
+      "video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+    var mime="";
+    for(var i=0;i<mimes.length;i++)
+      if(MediaRecorder.isTypeSupported(mimes[i])){mime=mimes[i];break}
+    var rec=new MediaRecorder(stream,mime?
+      {mimeType:mime,videoBitsPerSecond:5000000,audioBitsPerSecond:128000}:
+      {videoBitsPerSecond:5000000});
+    var chunks=[];
+    rec.addEventListener("dataavailable",function(e){
+      if(e.data&&e.data.size)chunks.push(e.data);});
+    var stopped=new Promise(function(resolve){
+      rec.addEventListener("stop",resolve,{once:true});});
+    wmOverlay(true,0,handle);
+    rec.start(250);
+    try{await video.play()}
+    catch(e){video.muted=true;await video.play()}
+    await new Promise(function(resolve,reject){
+      var deadline=Date.now()+dur*1000+30000;
+      function frame(){
+        if(cancelled){resolve();return}
+        if(video.ended||video.currentTime>=dur-0.05){resolve();return}
+        if(Date.now()>deadline){reject(new Error("timeout"));return}
+        try{
+          ctx.drawImage(video,0,0,cw,ch);
+          drawBarakaWatermark(ctx,cw,ch,video.currentTime,name,handle);
+        }catch(e){reject(e);return}
+        wmOverlay(true,Math.min(99,video.currentTime/dur*100),handle);
+        requestAnimationFrame(frame);
+      }
+      /* Frame jalqabaa battalumatti */
+      try{ctx.drawImage(video,0,0,cw,ch);
+        drawBarakaWatermark(ctx,cw,ch,0,name,handle);}catch(e){}
+      requestAnimationFrame(frame);
+    });
+    if(rec.state!=="inactive")rec.stop();
+    await stopped;
+    if(cancelled){var ce=new Error("cancelled");ce.cancelled=true;throw ce}
+    var type=(rec.mimeType||mime||"video/mp4").split(";")[0];
+    var out=new Blob(chunks,{type:type});
+    if(out.size<1000)throw new Error("record empty");
+    wmOverlay(true,100,handle);
+    return{blob:out,ext:type.indexOf("webm")>=0?"webm":"mp4"};
+  }finally{
+    wmBusy=false;wmCancelFn=null;
+    wmOverlay(false,0,handle);
+    if(video){try{video.pause();video.removeAttribute("src");
+      video.load();}catch(e){}}
+    if(objUrl)URL.revokeObjectURL(objUrl);
+    if(audioCtx)try{audioCtx.close()}catch(e){}
+  }
+}
+async function downloadWatermarkedCard(card){
+  if(!card||!card.dataset.videoUrl)return;
+  if(wmBusy){toast("⏳ Watermark hojjetamaa jira — xiqqoo eegi");return}
+  var handle=wmHandleOf(card),name=wmNameOf(card);
+  try{
+    var res=await makeWatermarkedVideo(card.dataset.videoUrl,name,handle);
+    saveBlobFile(res.blob,wmFileName(handle,res.ext));
+    toast("✅ Video buufameera — watermark Baraka + "+handle+" keessa jira 🎉");
+  }catch(e){
+    if(e&&e.cancelled){toast("Watermark dhaabameera — video hin buufamne");return}
+    var a=document.createElement("a");
+    a.href=card.dataset.videoUrl;a.download=wmFileName(handle,"mp4");
+    document.body.appendChild(a);a.click();a.remove();
+    toast("⚠️ Watermark galchuu hin dandeenye — video original buufamaa jira");
+  }
+}
+async function shareWatermarkedCard(card){
+  if(!card||!card.dataset.videoUrl)return;
+  if(wmBusy){toast("⏳ Watermark hojjetamaa jira — xiqqoo eegi");return}
+  var handle=wmHandleOf(card),name=wmNameOf(card),text=wmShareText(card);
+  try{
+    var res=await makeWatermarkedVideo(card.dataset.videoUrl,name,handle);
+    var file=new File([res.blob],wmFileName(handle,res.ext),
+      {type:res.blob.type||"video/mp4"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      await navigator.share({files:[file],title:"Baraka",text:text});
+      toast("✅ Video watermark Baraka + "+handle+" waliin qoodameera 🎉");
+      return;
+    }
+    saveBlobFile(res.blob,file.name);
+    if(await copyText(text))
+      toast("⬇️ Video watermark waliin buufameera, barreeffamni copy ta'eera — WhatsApp/TikTok irratti qoodi");
+    else
+      toast("⬇️ Video watermark Baraka + "+handle+" waliin buufameera — WhatsApp/TikTok irratti qoodi");
+  }catch(e){
+    if(e&&e.cancelled){toast("Watermark dhaabameera");return}
+    if(e&&e.name==="AbortError")return;
+    toast("⚠️ Watermark galchuu hin dandeenye — linkii Baraka waliin qoodi");
+    openShareSheet("Baraka — "+card.dataset.title,text,card);
+  }
+}
+
 /* --- menu video: Duet / Stitch / Report / Block / Pin / Playlist --- */
 function openCardActions(card){
   currentCard=card;
@@ -12533,14 +12837,19 @@ function openCardActions(card){
   html+=ttAct("save","🔖",saved?"Favorites keessaa baasi":"Favorites keessa kuusi","Profile → Favorites");
   html+=ttAct("repost","🔁",repostedTitles[card.dataset.title]?"Repost baasi":"Repost godhi","Profile → Repost");
   html+=ttAct("share","🔗","Qoodi","WhatsApp / copy / Guest LIVE");
+  if(card.dataset.videoUrl&&(mine||ttSettings.download)){
+    html+=ttAct("download","⬇️","Video buufadhu — watermark waliin",
+      "Baraka + "+(card.dataset.authorHandle||"@Baraka")+" video keessa jiraata");
+    html+=ttAct("share-video","↗️","Video qoodi — watermark waliin",
+      "WhatsApp / TikTok irratti qoodi — Baraka + "+
+      (card.dataset.authorHandle||"@Baraka")+" keessa jiraata");
+  }
   html+=ttAct("copy-caption","📋","Caption copy godhi",card.dataset.caption||"");
   if(mine){
     html+=ttAct("pin","📌",pinned?"Pin baasi":"Profile irratti pin godhi","Video kun gubbaa jiraata");
     html+=ttAct("playlist","📂","Playlist / Series tti dabali",card.dataset.playlist||"Series uumi");
     html+=ttAct("delete","🗑","Video kana haqi","Feed fi profile keessaa bada",true);
   }else{
-    if(ttSettings.download&&card.dataset.videoUrl)
-      html+=ttAct("download","⬇️","Video buufadhu","Bilbila keetti olkaa'i");
     html+=ttAct("not-interested","🙈","Hin barbaadu","Video kana dhoksi");
     html+=ttAct("report","🚩","Report godhi",
       "Video salqunnamtii · Racism · Amantii arrabsuu — Barakaaf gabaasi");
@@ -12717,12 +13026,8 @@ $("ttBody").addEventListener("click",async function(e){
     return;
   }
   if(act==="delete-no"){openCardActions(card);return}
-  if(act==="download"){
-    var a=document.createElement("a");
-    a.href=card.dataset.videoUrl;a.download=card.dataset.title+".mp4";
-    document.body.appendChild(a);a.click();a.remove();
-    closeTT();toast("⬇️ Video buufamaa jira");return;
-  }
+  if(act==="download"){closeTT();downloadWatermarkedCard(card);return}
+  if(act==="share-video"){closeTT();shareWatermarkedCard(card);return}
   if(act==="not-interested"){
     card.style.display="none";closeTT();
     toast("🙈 Dhokfameera — video akkanaa siif hin mul'atu (session qofa)");return;
@@ -13160,7 +13465,7 @@ function renderSettings(){
     toggleRow("duet","👥","Duet / Stitch hayyami",
       "Namoonni video kee waliin Duet/Stitch godhu",ttSettings.duet)+
     toggleRow("download","⬇️","Video buufachuu hayyami",
-      "Namoonni video buufachuu danda'u",ttSettings.download)+
+      "Namoonni video buufachuu danda'u — watermark Baraka + @handle kee video keessa jiraata; cufte namni hin buufatu",ttSettings.download)+
     '<div class="set-group">🔔 Notification</div>'+
     setRow("push-call","🔔","Bilbila dhaga'uu bani",pushStatusText())+
     toggleRow("notif-like","❤️","Like","Namni like yoo godhe",ttSettings.notif.like)+
