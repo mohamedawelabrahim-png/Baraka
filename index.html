@@ -3289,8 +3289,8 @@ function initials(n){return n.trim().split(/\s+/).map(function(w){
   var m=w.match(/[A-Za-z0-9]/);return m?m[0].toUpperCase():""}).filter(Boolean).slice(0,2).join("")||"?"}
 function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
 var toastTimer=null;
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400)}
+function toast(msg,ms){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},ms||3400)}
 async function copyText(text){
   try{if(navigator.clipboard&&navigator.clipboard.writeText){
     await navigator.clipboard.writeText(text);return true}}catch(e){}
@@ -6911,7 +6911,8 @@ var jitsiApi=null,inRoom=false,myParticipantId=null,
     callVideo=false,ringTimer=null,ringTicks=0,callStartAt=0,
     callTimerId=null,micMuted=false,camOff=false,peerName="",
     callPeer=null,outgoingCall=null,incomingCall=null,callRoomName="",
-    callConnected=false,outgoingTimer=null,incomingTimer=null;
+    callConnected=false,outgoingTimer=null,incomingTimer=null,
+    pushRepeatTimer=null;
 var CODE_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function normalizeCode(v){return (v||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
 function generateRoomCode(){
@@ -8456,6 +8457,23 @@ async function callContactByName(name,kind){
    namni eenyummaa nama biraa fakkeessuu hin danda'u. Simataan
    ergaa isaa qofa arga (to_id = auth.uid()). */
 var privateUnavailable=false,seenSignalIds={},signalPollTimer=null;
+/* Bilbila simatame/didame/cufe yaadadhu: invite row server irratti
+   hanga push check xumuramutti hin haqamu (durii: simataan battalumatti
+   haqe, Edge Function "no-invite" jedhee push hin ergu ture). */
+var seenCallIds={};
+try{seenCallIds=JSON.parse(localStorage.getItem("barakaSeenCalls")||"{}")}catch(e){}
+function markSeenCall(callId){
+  if(!callId)return;seenCallIds[callId]=Date.now();
+  var cut=Date.now()-600000;
+  Object.keys(seenCallIds).forEach(function(k){
+    if(seenCallIds[k]<cut)delete seenCallIds[k]});
+  try{localStorage.setItem("barakaSeenCalls",JSON.stringify(seenCallIds))}catch(e){}
+}
+function deleteInviteRow(callId){
+  try{sb.from("call_signals").delete().eq("to_id",myCallId())
+    .eq("call_id",callId).eq("type","invite")
+    .then(function(){},function(){})}catch(e){}
+}
 function startCallSignaling(){
   var id=myCallId();
   if(!id||typeof sb==="undefined"||!sb||!sb.channel)return;
@@ -8520,8 +8538,18 @@ function startCallSignaling(){
 function onSignalRow(row){
   if(!row||!row.id||seenSignalIds[row.id])return;
   seenSignalIds[row.id]=true;
-  try{sb.from("call_signals").delete().eq("id",row.id)
-    .then(function(){},function(){})}catch(e){}
+  /* Invite hin haqin: Edge Function push erguuf invite sana check
+     godha; simataan yoo battalumatti haqe push ni bada. Invite
+     simatame/didame booda haqama, kan hafe daqiiqaa 3 booda ofumaan
+     qulqullaa'a. Ergaa biraa (accept/decline/cancel...) battalumatti
+     haqama. */
+  if(row.type!=="invite"){
+    try{sb.from("call_signals").delete().eq("id",row.id)
+      .then(function(){},function(){})}catch(e){}
+  }else if(row.created_at&&
+      Date.now()-new Date(row.created_at).getTime()>70000){
+    return; /* invite dulloomaa — bilbilli xumurameera */
+  }
   handleCallSignal({from:row.from_id,type:row.type,
     callId:row.call_id,room:row.room,video:!!row.video});
 }
@@ -8534,7 +8562,11 @@ async function fetchRecentSignals(id){
       .order("created_at",{ascending:true}).limit(20);
     if(res.error)throw res.error;
     if(privateUnavailable){privateUnavailable=false;renderContacts()}
-    (res.data||[]).forEach(onSignalRow);
+    /* Cancel dura ilaali: bilbilli cufame invite isaa hin deebisu. */
+    var rows=(res.data||[]).slice().sort(function(a,b){
+      var rank=function(r){return r.type==="cancel"?0:1};
+      return rank(a)-rank(b)});
+    rows.forEach(onSignalRow);
     var stale=new Date(Date.now()-180000).toISOString();
     sb.from("call_signals").delete().eq("to_id",id)
       .lt("created_at",stale).then(function(){},function(){});
@@ -8624,7 +8656,8 @@ async function resolveIncomingCall(p){
   }
   if(inRoom||incomingCall||outgoingCall||
      (typeof liveApi!=="undefined"&&liveApi)){
-    logMissedCall(p.from,p.video);
+    logMissedCall(p.from,p.video);markSeenCall(p.callId);
+    deleteInviteRow(p.callId);
     sendCallSignal(p.from,{type:"busy",callId:p.callId});return}
   incomingCall={callId:p.callId,from:p.from,
     name:c?contactName(c):"Baraka",
@@ -8635,8 +8668,11 @@ function handleCallSignal(p){
   if(!p||!p.from||p.from===myCallId())return;
   if(p.type==="invite"){
     if(!/^BarakaCall-[A-Z0-9]{32}$/.test(String(p.room||"")))return;
+    if(seenCallIds[p.callId])return;
+    if(incomingCall&&incomingCall.callId===p.callId)return;
     if(inRoom||incomingCall||outgoingCall||
        (typeof liveApi!=="undefined"&&liveApi)){
+      markSeenCall(p.callId);deleteInviteRow(p.callId);
       sendCallSignal(p.from,{type:"busy",callId:p.callId});return}
     resolveIncomingCall(p);
   }else if(p.type==="accept"&&outgoingCall&&
@@ -8653,12 +8689,15 @@ function handleCallSignal(p){
            p.from===outgoingCall.to&&p.callId===outgoingCall.callId){
     toast("📞 "+peerName+" amma bilbila biraa keessa jira");
     endCall(true,true);
-  }else if(p.type==="cancel"&&incomingCall&&
+  }else if(p.type==="cancel"){
+    markSeenCall(p.callId);deleteInviteRow(p.callId);
+    if(incomingCall&&
            p.from===incomingCall.from&&p.callId===incomingCall.callId){
     var nm=incomingCall.name;
     logMissedCall(incomingCall.from,incomingCall.video);
     hideIncomingCall();
     toast("📴 "+nm+" bilbila dhaabeera");
+    }
   }else if(p.type==="end"&&callPeer&&p.from===callPeer.id&&
            (inRoom||outgoingCall)){
     toast("📴 "+peerName+" bilbila cufeera");
@@ -8687,6 +8726,7 @@ function showIncomingCall(){
   clearTimeout(incomingTimer);
   incomingTimer=setTimeout(function(){
     if(!incomingCall)return;
+    markSeenCall(incomingCall.callId);deleteInviteRow(incomingCall.callId);
     logMissedCall(incomingCall.from,incomingCall.video);
     sendCallSignal(incomingCall.from,
       {type:"decline",callId:incomingCall.callId});
@@ -8701,7 +8741,8 @@ function hideIncomingCall(){
 }
 $("joinAlertYes").addEventListener("click",function(){
   if(!incomingCall)return;
-  var inc=incomingCall;hideIncomingCall();
+  var inc=incomingCall;markSeenCall(inc.callId);deleteInviteRow(inc.callId);
+  hideIncomingCall();
   currentCallLog={peerId:inc.from,video:inc.video,dir:"in",
     startedAt:Date.now(),connectedAt:0};
   callPeer={id:inc.from,name:inc.name,handle:inc.handle};
@@ -8716,6 +8757,7 @@ $("joinAlertYes").addEventListener("click",function(){
 });
 $("joinAlertNo").addEventListener("click",function(){
   if(!incomingCall)return;
+  markSeenCall(incomingCall.callId);deleteInviteRow(incomingCall.callId);
   logMissedCall(incomingCall.from,incomingCall.video);
   sendCallSignal(incomingCall.from,
     {type:"decline",callId:incomingCall.callId});
@@ -8749,16 +8791,33 @@ function startContactCall(contact,kind){
   showView("calls");selectNav("");
   openThread(contact);
   showCallPanel(callVideo);
+  var oc=outgoingCall;
+  /* Invite + push dura ergi (room banuun hin dhaabu): audio fi video
+     lamaanuu, invite milkaa'uu booda push baraka_push waamama,
+     result isaa toast dhaan mul'ata. Invite yoo kufe irra deebi'ii
+     yaali (yeroo 3). */
+  (async function(){
+    var ok=false;
+    for(var i=0;i<3&&!ok;i++){
+      ok=await sendCallSignal(contact.id,{type:"invite",
+        callId:oc.callId,room:oc.room,video:oc.video});
+      if(!ok)await new Promise(function(r){
+        setTimeout(r,1500*(i+1))});
+    }
+    if(ok)await sendCallPush(contact.id,oc.callId,oc.video,true,
+      contactName(contact));
+    else if(outgoingCall&&outgoingCall.callId===oc.callId)
+      toast("⚠️ Bilbilli hin ergamne — interneetii kee ilaali; Supabase SQL call_signals hojjetamuu isaa mirkaneessi",6000);
+  })();
   joinRoomEmbedded(callRoomName,myDisplayName,callVideo);
   startRinging();
-  var oc=outgoingCall;
-  sendCallSignal(contact.id,{type:"invite",callId:oc.callId,
-    room:callRoomName,video:callVideo}).then(function(ok){
-    if(ok)sendCallPush(contact.id,oc.callId,oc.video);
-    else if(outgoingCall)
-      toast("⚠️ Bilbilli hin ergamne — interneetii kee ilaali; Supabase SQL call_signals hojjetamuu isaa mirkaneessi");
-  });
   clearOutgoingTimer();
+  /* Sekondii 20 booda deebii yoo hin jirre push lammaffaa ergi —
+     bilbilli rafuu (Doze) keessa yoo jiraate amma dammaqa. */
+  pushRepeatTimer=setTimeout(function(){
+    if(outgoingCall&&outgoingCall.callId===oc.callId&&!callConnected)
+      sendCallPush(oc.to,oc.callId,oc.video,false,peerName);
+  },20000);
   outgoingTimer=setTimeout(function(){
     if(outgoingCall&&!callConnected){
       sendCallSignal(outgoingCall.to,
@@ -8769,7 +8828,8 @@ function startContactCall(contact,kind){
   },45000);
 }
 function clearOutgoingTimer(){
-  if(outgoingTimer){clearTimeout(outgoingTimer);outgoingTimer=null}}
+  if(outgoingTimer){clearTimeout(outgoingTimer);outgoingTimer=null}
+  if(pushRepeatTimer){clearTimeout(pushRepeatTimer);pushRepeatTimer=null}}
 function showCallPanel(video){
   callVideo=!!video;$("callPanel").hidden=false;
   $("callTitle").textContent=(callVideo?"🎥 Video Call":"📞 Audio Call")+
@@ -8905,7 +8965,7 @@ $("notifyBtn").addEventListener("click",function(){enablePush(true)});
    (Supabase server irratti, VAPID private key achi qofa jira —
    as index.html keessa hin jiru) bilbila simataa dammaqsa.
    Service worker: GitHub irratti sw.js index.html bira jira;
-   asitti data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYS4gUHVzaCB5ZXJvbyBkaHVmdSBub3RpZmljYXRpb24gIkJhcmFrYSDigJQgW21hcWFhXSBzaWlmCiAgIGJpbGJpbGFhIGppcmEiIG11bCdhdGE7IHR1cW5hYW4gQmFyYWthIGJhbmFtZWUgZnV1bGxpIHNpbWFubmFhCiAgIGJpbGJpbGFhIGRodWZhLiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBzZWxmLnNraXBXYWl0aW5nKCk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CmZ1bmN0aW9uIGJhcmFrYUljb24oKSB7CiAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUgfHwgIiI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgImJhcmFrYS1pY29uLTE5Mi5wbmciCiAgICA6IHNjb3BlICsgImljb24tMTkyLnBuZyI7Cn0KZnVuY3Rpb24gYmFyYWthT3BlblVybCgpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiLi8iOwogIHJldHVybiBzY29wZS5lbmRzV2l0aCgiL2Fzc2V0cy8iKQogICAgPyBzY29wZSArICIuLi8/Y2FsbD0xIgogICAgOiBzY29wZSArICI/Y2FsbD0xIjsKfQpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoInB1c2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgZGF0YSA9IHt9OwogIHRyeSB7CiAgICBkYXRhID0gZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEuanNvbigpIDoge307CiAgfSBjYXRjaCAoZSkgewogICAgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEudGV4dCgpIDogIiIgfTsKICB9CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fCAiQmFyYWthIOKAlCBOYW1uaSBzaWlmIGJpbGJpbGFhIGppcmEiOwogIHZhciBvcHRpb25zID0gewogICAgYm9keTogZGF0YS5ib2R5IHx8ICLwn5OeIEJpbGJpbGEgQmFyYWthIGtlZXNzYWEgc2ltaSIsCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAiYmFyYWthLWNhbGwiLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246IHRydWUsCiAgICB2aWJyYXRlOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgYWN0aW9uczogW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1pIOKAlCBCYXJha2EgeWVyb28gaXR0aSBhYW51CiAgIGJhbmFtdSBzZXJ2ZXIgaXJyYXR0aSBvZnVtYWFuIGhhYXJvbWEuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaHN1YnNjcmlwdGlvbmNoYW5nZSIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBvcHRpb25zID0gZXZlbnQub2xkU3Vic2NyaXB0aW9uICYmIGV2ZW50Lm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zOwogIGlmICghb3B0aW9ucykgcmV0dXJuOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZShvcHRpb25zKS5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK fallback dha. */
+   asitti data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIHYyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYSwgc2NvcGUgaXNhYSAvQmFyYWthLyBkaGEuIFB1c2ggeWVyb28gZGh1ZnUgbm90aWZpY2F0aW9uCiAgICJCYXJha2Eg4oCUIFttYXFhYV0gc2lpZiBiaWxiaWxhYSBqaXJhIiBtdWwnYXRhOyB0dXFuYWFuIEJhcmFrYQogICBiYW5hbWVlIGZ1dWxsaSBzaW1hbm5hYSBiaWxiaWxhYSAoU2ltaSAvIEhpbiBzaW1hdGluKSBkaHVmYS4gKi8KdmFyIEJBUkFLQV9TV19WRVJTSU9OID0gImJhcmFrYS1zdy12MiI7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IEJBUkFLQV9TV19WRVJTSU9OID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gImJhcmFrYS1za2lwLXdhaXRpbmciKSB7CiAgICBzZWxmLnNraXBXYWl0aW5nKCk7CiAgfQp9KTsKZnVuY3Rpb24gYmFyYWthSWNvbigpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiIjsKICByZXR1cm4gc2NvcGUuZW5kc1dpdGgoIi9hc3NldHMvIikKICAgID8gc2NvcGUgKyAiYmFyYWthLWljb24tMTkyLnBuZyIKICAgIDogc2NvcGUgKyAiaWNvbi0xOTIucG5nIjsKfQpmdW5jdGlvbiBiYXJha2FPcGVuVXJsKCkgewogIHZhciBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlIHx8ICIuLyI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgIi4uLz9jYWxsPTEiCiAgICA6IHNjb3BlICsgIj9jYWxsPTEiOwp9CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsKICAgIGRhdGEgPSBldmVudC5kYXRhID8gZXZlbnQuZGF0YS5qc29uKCkgOiB7fTsKICB9IGNhdGNoIChlKSB7CiAgICBkYXRhID0geyBib2R5OiBldmVudC5kYXRhID8gZXZlbnQuZGF0YS50ZXh0KCkgOiAiIiB9OwogIH0KICB2YXIgaXNUZXN0ID0gZGF0YS50eXBlID09PSAidGVzdCI7CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fAogICAgKGlzVGVzdCA/ICJCYXJha2Eg4oCUIFlhYWxpaSBiaWxiaWxhYSDinJMiCiAgICAgICAgICAgIDogIkJhcmFrYSDigJQgTmFtbmkgc2lpZiBiaWxiaWxhYSBqaXJhIik7CiAgdmFyIG9wdGlvbnMgPSB7CiAgICBib2R5OiBkYXRhLmJvZHkgfHwKICAgICAgKGlzVGVzdCA/ICJQdXNoIGhvampldGFhIGppcmEg4pyTIgogICAgICAgICAgICAgIDogIvCfk54gQmlsYmlsYSBCYXJha2Ega2Vlc3NhYSBzaW1pIiksCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAoaXNUZXN0ID8gImJhcmFrYS10ZXN0IiA6ICJiYXJha2EtY2FsbCIpLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICFpc1Rlc3QsCiAgICB2aWJyYXRlOiBpc1Rlc3QgPyBbMjAwLCAxMDAsIDIwMF0gOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSwgdHlwZTogZGF0YS50eXBlIHx8ICJjYWxsIiB9CiAgfTsKICBpZiAoIWlzVGVzdCkgewogICAgb3B0aW9ucy5hY3Rpb25zID0gW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dOwogIH0KICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1paXRpaSBmdXVsYSBiYW5hbWVlIGppcnUKICAgaGFhcm9tc3V1ZiBiZWVrc2lzaTsgQmFyYWthIHllcm9vIGl0dGkgYWFudSBiYW5hbXVzIHNlcnZlciBpcnJhdHRpCiAgIG9mdW1hYW4gaGFhcm9tYS4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJwdXNoc3Vic2NyaXB0aW9uY2hhbmdlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIG9wdGlvbnMgPSBldmVudC5vbGRTdWJzY3JpcHRpb24gJiYgZXZlbnQub2xkU3Vic2NyaXB0aW9uLm9wdGlvbnM7CiAgaWYgKCFvcHRpb25zKSByZXR1cm47CiAgZXZlbnQud2FpdFVudGlsKAogICAgc2VsZi5yZWdpc3RyYXRpb24ucHVzaE1hbmFnZXIuc3Vic2NyaWJlKG9wdGlvbnMpCiAgICAgIC50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gc2VsZi5jbGllbnRzLm1hdGNoQWxsKHsgdHlwZTogIndpbmRvdyIgfSk7CiAgICAgIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsKICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtcHVzaC1yZWZyZXNoIiB9KTsKICAgICAgICAgIH0gY2F0Y2ggKGUpIHt9CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK fallback dha. */
 var VAPID_PUBLIC_KEY="BN6x1PRGcdSPsyVO_cgwcQTgYE_okqcxLc2FBB0KWFN1XUrJmK3Bu4HejGMP6HZgFFqrhIh0qRlAbhKZWgtoM4k";
 var PUSH_SQL=[
 "create table if not exists public.push_subscriptions (",
@@ -8939,8 +8999,9 @@ var PUSH_SQL=[
    Eegumsa Baraka keessaa copy godhee Supabase keessatti paste
    godha. VAPID private key as keessa hin jiru — code kun
    Supabase env (secrets) irraa dubbisa. */
-var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    const admin = createClient(supabaseUrl, serviceKey);\n    const since = new Date(Date.now() - 120000).toISOString();\n    const { data: invite } = await admin\n      .from(\"call_signals\")\n      .select(\"id, video\")\n      .eq(\"from_id\", user.id)\n      .eq(\"to_id\", toId)\n      .eq(\"call_id\", callId)\n      .eq(\"type\", \"invite\")\n      .gte(\"created_at\", since)\n      .maybeSingle();\n    if (!invite) return json({ sent: 0, reason: \"no-invite\" });\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const { data: subs } = await admin\n      .from(\"push_subscriptions\")\n      .select(\"endpoint, p256dh, auth\")\n      .eq(\"user_id\", toId);\n    if (!subs || subs.length === 0) return json({ sent: 0 });\n\n    webpush.setVapidDetails(\n      Deno.env.get(\"VAPID_SUBJECT\") ||\n        \"https://mohamedawelabrahim-png.github.io/Baraka/\",\n      Deno.env.get(\"VAPID_PUBLIC_KEY\")!,\n      Deno.env.get(\"VAPID_PRIVATE_KEY\")!,\n    );\n    const payload = JSON.stringify({\n      title: `Baraka — ${name} siif bilbilaa jira`,\n      body: invite.video\n        ? \"🎥 Video Call — tuqiitii simi\"\n        : \"📞 Audio Call — tuqiitii simi\",\n      tag: \"baraka-call\",\n    });\n\n    let sent = 0;\n    await Promise.all(subs.map(async (s) => {\n      try {\n        await webpush.sendNotification(\n          {\n            endpoint: s.endpoint,\n            keys: { p256dh: s.p256dh, auth: s.auth },\n          },\n          payload,\n          { TTL: 45, urgency: \"high\" },\n        );\n        sent++;\n      } catch (e) {\n        const status = (e as { statusCode?: number })?.statusCode;\n        if (status === 404 || status === 410) {\n          await admin.from(\"push_subscriptions\")\n            .delete().eq(\"endpoint\", s.endpoint);\n        }\n      }\n    }));\n    return json({ sent });\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
-var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null;
+var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\n// Push ergi; result dhugaa deebisi: sent / total / failed / reason.\n// Callisi hin badu — caller fi Settings result kana argu.\nasync function sendPush(\n  admin: ReturnType<typeof createClient>,\n  userId: string,\n  payload: string,\n) {\n  const { data: subs, error } = await admin\n    .from(\"push_subscriptions\")\n    .select(\"endpoint, p256dh, auth\")\n    .eq(\"user_id\", userId);\n  if (error) {\n    return { sent: 0, total: 0, failed: [], reason: \"db: \" + error.message };\n  }\n  if (!subs || subs.length === 0) {\n    return { sent: 0, total: 0, failed: [], reason: \"no-subscription\" };\n  }\n  const pub = Deno.env.get(\"VAPID_PUBLIC_KEY\");\n  const priv = Deno.env.get(\"VAPID_PRIVATE_KEY\");\n  const subject = Deno.env.get(\"VAPID_SUBJECT\") ||\n    \"https://mohamedawelabrahim-png.github.io/Baraka/\";\n  if (!pub || !priv) {\n    return { sent: 0, total: subs.length, failed: [], reason: \"vapid-missing\" };\n  }\n  try {\n    webpush.setVapidDetails(subject, pub, priv);\n  } catch (e) {\n    return {\n      sent: 0,\n      total: subs.length,\n      failed: [],\n      reason: \"vapid: \" + String(e).slice(0, 140),\n    };\n  }\n  let sent = 0;\n  const failed: unknown[] = [];\n  await Promise.all(subs.map(async (s) => {\n    try {\n      await webpush.sendNotification(\n        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },\n        payload,\n        { TTL: 60, urgency: \"high\" },\n      );\n      sent++;\n    } catch (e) {\n      const status = (e as { statusCode?: number })?.statusCode;\n      failed.push(status || String(e).slice(0, 100));\n      if (status === 404 || status === 410) {\n        await admin.from(\"push_subscriptions\")\n          .delete().eq(\"endpoint\", s.endpoint);\n      }\n    }\n  }));\n  return {\n    sent,\n    total: subs.length,\n    failed,\n    reason: sent > 0 ? \"ok\" : \"send-failed\",\n  };\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const admin = createClient(supabaseUrl, serviceKey);\n\n    // Yaalii: Settings \"Bilbila dhaga'uu bani\" push dhugaa ofiif erga.\n    if (body.action === \"test\") {\n      const payload = JSON.stringify({\n        title: \"Baraka — Yaalii bilbilaa ✓\",\n        body: \"Push hojjetaa jira ✓ Baraka cufamees, data yoo jiraate bilbilli si ga'a.\",\n        tag: \"baraka-test\",\n        type: \"test\",\n      });\n      return json(await sendPush(admin, user.id, payload));\n    }\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    // Invite dhugaa jiraachuu mirkaneessi (spam ittisuuf).\n    const since = new Date(Date.now() - 180000).toISOString();\n    const { data: invites } = await admin\n      .from(\"call_signals\")\n      .select(\"id, video\")\n      .eq(\"from_id\", user.id)\n      .eq(\"to_id\", toId)\n      .eq(\"call_id\", callId)\n      .eq(\"type\", \"invite\")\n      .gte(\"created_at\", since)\n      .limit(1);\n    if (!invites || invites.length === 0) {\n      return json({ sent: 0, total: 0, failed: [], reason: \"no-invite\" });\n    }\n    const invite = invites[0];\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const payload = JSON.stringify({\n      title: `Baraka — ${name} siif bilbilaa jira`,\n      body: invite.video\n        ? \"🎥 Video Call — tuqiitii simi\"\n        : \"📞 Audio Call — tuqiitii simi\",\n      tag: \"baraka-call\",\n      type: \"call\",\n      call_id: callId,\n    });\n    return json(await sendPush(admin, toId, payload));\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
+var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null,
+  pushTestOk=null;
 function pushSupported(){
   return "serviceWorker" in navigator&&"PushManager" in window&&
     "Notification" in window;
@@ -8952,26 +9013,59 @@ function urlB64ToUint8(base64String){
   for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
   return out;
 }
+function waitSWActive(reg){
+  return new Promise(function(res){
+    if(reg.active)return res(reg);
+    var w=reg.installing||reg.waiting;
+    if(!w)return res(reg);
+    var t=setTimeout(function(){res(reg)},4000);
+    w.addEventListener("statechange",function(){
+      if(w.state==="activated"||w.state==="redundant"){
+        clearTimeout(t);res(reg)}});
+  });
+}
 async function registerPushSW(){
   if(pushReg)return pushReg;
-  var paths=["sw.js","data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYS4gUHVzaCB5ZXJvbyBkaHVmdSBub3RpZmljYXRpb24gIkJhcmFrYSDigJQgW21hcWFhXSBzaWlmCiAgIGJpbGJpbGFhIGppcmEiIG11bCdhdGE7IHR1cW5hYW4gQmFyYWthIGJhbmFtZWUgZnV1bGxpIHNpbWFubmFhCiAgIGJpbGJpbGFhIGRodWZhLiAqLwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBzZWxmLnNraXBXYWl0aW5nKCk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKHNlbGYuY2xpZW50cy5jbGFpbSgpKTsKfSk7CmZ1bmN0aW9uIGJhcmFrYUljb24oKSB7CiAgdmFyIHNjb3BlID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUgfHwgIiI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgImJhcmFrYS1pY29uLTE5Mi5wbmciCiAgICA6IHNjb3BlICsgImljb24tMTkyLnBuZyI7Cn0KZnVuY3Rpb24gYmFyYWthT3BlblVybCgpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiLi8iOwogIHJldHVybiBzY29wZS5lbmRzV2l0aCgiL2Fzc2V0cy8iKQogICAgPyBzY29wZSArICIuLi8/Y2FsbD0xIgogICAgOiBzY29wZSArICI/Y2FsbD0xIjsKfQpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoInB1c2giLCBmdW5jdGlvbiAoZXZlbnQpIHsKICB2YXIgZGF0YSA9IHt9OwogIHRyeSB7CiAgICBkYXRhID0gZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEuanNvbigpIDoge307CiAgfSBjYXRjaCAoZSkgewogICAgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YSA/IGV2ZW50LmRhdGEudGV4dCgpIDogIiIgfTsKICB9CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fCAiQmFyYWthIOKAlCBOYW1uaSBzaWlmIGJpbGJpbGFhIGppcmEiOwogIHZhciBvcHRpb25zID0gewogICAgYm9keTogZGF0YS5ib2R5IHx8ICLwn5OeIEJpbGJpbGEgQmFyYWthIGtlZXNzYWEgc2ltaSIsCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAiYmFyYWthLWNhbGwiLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246IHRydWUsCiAgICB2aWJyYXRlOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgYWN0aW9uczogW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1pIOKAlCBCYXJha2EgeWVyb28gaXR0aSBhYW51CiAgIGJhbmFtdSBzZXJ2ZXIgaXJyYXR0aSBvZnVtYWFuIGhhYXJvbWEuICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaHN1YnNjcmlwdGlvbmNoYW5nZSIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBvcHRpb25zID0gZXZlbnQub2xkU3Vic2NyaXB0aW9uICYmIGV2ZW50Lm9sZFN1YnNjcmlwdGlvbi5vcHRpb25zOwogIGlmICghb3B0aW9ucykgcmV0dXJuOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYucmVnaXN0cmF0aW9uLnB1c2hNYW5hZ2VyLnN1YnNjcmliZShvcHRpb25zKS5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK"],lastErr=null;
+  /* GitHub Pages /Baraka/ irratti sw.js index.html bira jira, scope
+     isaa /Baraka/ dha. ?v=2: bilbilli sw.js haaraa akka fudhatu.
+     data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIHYyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYSwgc2NvcGUgaXNhYSAvQmFyYWthLyBkaGEuIFB1c2ggeWVyb28gZGh1ZnUgbm90aWZpY2F0aW9uCiAgICJCYXJha2Eg4oCUIFttYXFhYV0gc2lpZiBiaWxiaWxhYSBqaXJhIiBtdWwnYXRhOyB0dXFuYWFuIEJhcmFrYQogICBiYW5hbWVlIGZ1dWxsaSBzaW1hbm5hYSBiaWxiaWxhYSAoU2ltaSAvIEhpbiBzaW1hdGluKSBkaHVmYS4gKi8KdmFyIEJBUkFLQV9TV19WRVJTSU9OID0gImJhcmFrYS1zdy12MiI7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IEJBUkFLQV9TV19WRVJTSU9OID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gImJhcmFrYS1za2lwLXdhaXRpbmciKSB7CiAgICBzZWxmLnNraXBXYWl0aW5nKCk7CiAgfQp9KTsKZnVuY3Rpb24gYmFyYWthSWNvbigpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiIjsKICByZXR1cm4gc2NvcGUuZW5kc1dpdGgoIi9hc3NldHMvIikKICAgID8gc2NvcGUgKyAiYmFyYWthLWljb24tMTkyLnBuZyIKICAgIDogc2NvcGUgKyAiaWNvbi0xOTIucG5nIjsKfQpmdW5jdGlvbiBiYXJha2FPcGVuVXJsKCkgewogIHZhciBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlIHx8ICIuLyI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgIi4uLz9jYWxsPTEiCiAgICA6IHNjb3BlICsgIj9jYWxsPTEiOwp9CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsKICAgIGRhdGEgPSBldmVudC5kYXRhID8gZXZlbnQuZGF0YS5qc29uKCkgOiB7fTsKICB9IGNhdGNoIChlKSB7CiAgICBkYXRhID0geyBib2R5OiBldmVudC5kYXRhID8gZXZlbnQuZGF0YS50ZXh0KCkgOiAiIiB9OwogIH0KICB2YXIgaXNUZXN0ID0gZGF0YS50eXBlID09PSAidGVzdCI7CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fAogICAgKGlzVGVzdCA/ICJCYXJha2Eg4oCUIFlhYWxpaSBiaWxiaWxhYSDinJMiCiAgICAgICAgICAgIDogIkJhcmFrYSDigJQgTmFtbmkgc2lpZiBiaWxiaWxhYSBqaXJhIik7CiAgdmFyIG9wdGlvbnMgPSB7CiAgICBib2R5OiBkYXRhLmJvZHkgfHwKICAgICAgKGlzVGVzdCA/ICJQdXNoIGhvampldGFhIGppcmEg4pyTIgogICAgICAgICAgICAgIDogIvCfk54gQmlsYmlsYSBCYXJha2Ega2Vlc3NhYSBzaW1pIiksCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAoaXNUZXN0ID8gImJhcmFrYS10ZXN0IiA6ICJiYXJha2EtY2FsbCIpLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICFpc1Rlc3QsCiAgICB2aWJyYXRlOiBpc1Rlc3QgPyBbMjAwLCAxMDAsIDIwMF0gOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSwgdHlwZTogZGF0YS50eXBlIHx8ICJjYWxsIiB9CiAgfTsKICBpZiAoIWlzVGVzdCkgewogICAgb3B0aW9ucy5hY3Rpb25zID0gW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dOwogIH0KICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1paXRpaSBmdXVsYSBiYW5hbWVlIGppcnUKICAgaGFhcm9tc3V1ZiBiZWVrc2lzaTsgQmFyYWthIHllcm9vIGl0dGkgYWFudSBiYW5hbXVzIHNlcnZlciBpcnJhdHRpCiAgIG9mdW1hYW4gaGFhcm9tYS4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJwdXNoc3Vic2NyaXB0aW9uY2hhbmdlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIG9wdGlvbnMgPSBldmVudC5vbGRTdWJzY3JpcHRpb24gJiYgZXZlbnQub2xkU3Vic2NyaXB0aW9uLm9wdGlvbnM7CiAgaWYgKCFvcHRpb25zKSByZXR1cm47CiAgZXZlbnQud2FpdFVudGlsKAogICAgc2VsZi5yZWdpc3RyYXRpb24ucHVzaE1hbmFnZXIuc3Vic2NyaWJlKG9wdGlvbnMpCiAgICAgIC50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gc2VsZi5jbGllbnRzLm1hdGNoQWxsKHsgdHlwZTogIndpbmRvdyIgfSk7CiAgICAgIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsKICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtcHVzaC1yZWZyZXNoIiB9KTsKICAgICAgICAgIH0gY2F0Y2ggKGUpIHt9CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK fallback (Muse artifact) dha. */
+  var paths=["sw.js?v=2","data:application/javascript;base64,LyogQmFyYWthIHNlcnZpY2Ugd29ya2VyIHYyIOKAlCBiaWxiaWxsaSBCYXJha2EgY3VmYW1lZSBqaXJhYXR1cyBoYWEgZ2EndS4KICAgR2l0SHViIGlycmF0dGkgZmlsZSBrdW4gInN3LmpzIiBqZWRoYW1lZSBpbmRleC5odG1sIGJpcmEgKHJvb3QpCiAgIG9sa2FhJ2FtYSwgc2NvcGUgaXNhYSAvQmFyYWthLyBkaGEuIFB1c2ggeWVyb28gZGh1ZnUgbm90aWZpY2F0aW9uCiAgICJCYXJha2Eg4oCUIFttYXFhYV0gc2lpZiBiaWxiaWxhYSBqaXJhIiBtdWwnYXRhOyB0dXFuYWFuIEJhcmFrYQogICBiYW5hbWVlIGZ1dWxsaSBzaW1hbm5hYSBiaWxiaWxhYSAoU2ltaSAvIEhpbiBzaW1hdGluKSBkaHVmYS4gKi8KdmFyIEJBUkFLQV9TV19WRVJTSU9OID0gImJhcmFrYS1zdy12MiI7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChldmVudCkgewogIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IEJBUkFLQV9TV19WRVJTSU9OID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gImJhcmFrYS1za2lwLXdhaXRpbmciKSB7CiAgICBzZWxmLnNraXBXYWl0aW5nKCk7CiAgfQp9KTsKZnVuY3Rpb24gYmFyYWthSWNvbigpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSB8fCAiIjsKICByZXR1cm4gc2NvcGUuZW5kc1dpdGgoIi9hc3NldHMvIikKICAgID8gc2NvcGUgKyAiYmFyYWthLWljb24tMTkyLnBuZyIKICAgIDogc2NvcGUgKyAiaWNvbi0xOTIucG5nIjsKfQpmdW5jdGlvbiBiYXJha2FPcGVuVXJsKCkgewogIHZhciBzY29wZSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlIHx8ICIuLyI7CiAgcmV0dXJuIHNjb3BlLmVuZHNXaXRoKCIvYXNzZXRzLyIpCiAgICA/IHNjb3BlICsgIi4uLz9jYWxsPTEiCiAgICA6IHNjb3BlICsgIj9jYWxsPTEiOwp9CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsKICAgIGRhdGEgPSBldmVudC5kYXRhID8gZXZlbnQuZGF0YS5qc29uKCkgOiB7fTsKICB9IGNhdGNoIChlKSB7CiAgICBkYXRhID0geyBib2R5OiBldmVudC5kYXRhID8gZXZlbnQuZGF0YS50ZXh0KCkgOiAiIiB9OwogIH0KICB2YXIgaXNUZXN0ID0gZGF0YS50eXBlID09PSAidGVzdCI7CiAgdmFyIHRpdGxlID0gZGF0YS50aXRsZSB8fAogICAgKGlzVGVzdCA/ICJCYXJha2Eg4oCUIFlhYWxpaSBiaWxiaWxhYSDinJMiCiAgICAgICAgICAgIDogIkJhcmFrYSDigJQgTmFtbmkgc2lpZiBiaWxiaWxhYSBqaXJhIik7CiAgdmFyIG9wdGlvbnMgPSB7CiAgICBib2R5OiBkYXRhLmJvZHkgfHwKICAgICAgKGlzVGVzdCA/ICJQdXNoIGhvampldGFhIGppcmEg4pyTIgogICAgICAgICAgICAgIDogIvCfk54gQmlsYmlsYSBCYXJha2Ega2Vlc3NhYSBzaW1pIiksCiAgICBpY29uOiBiYXJha2FJY29uKCksCiAgICBiYWRnZTogYmFyYWthSWNvbigpLAogICAgdGFnOiBkYXRhLnRhZyB8fCAoaXNUZXN0ID8gImJhcmFrYS10ZXN0IiA6ICJiYXJha2EtY2FsbCIpLAogICAgcmVub3RpZnk6IHRydWUsCiAgICByZXF1aXJlSW50ZXJhY3Rpb246ICFpc1Rlc3QsCiAgICB2aWJyYXRlOiBpc1Rlc3QgPyBbMjAwLCAxMDAsIDIwMF0gOiBbMzAwLCAxNTAsIDMwMCwgMTUwLCAzMDBdLAogICAgdGltZXN0YW1wOiBEYXRlLm5vdygpLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8IGJhcmFrYU9wZW5VcmwoKSwgdHlwZTogZGF0YS50eXBlIHx8ICJjYWxsIiB9CiAgfTsKICBpZiAoIWlzVGVzdCkgewogICAgb3B0aW9ucy5hY3Rpb25zID0gW3sgYWN0aW9uOiAiYW5zd2VyIiwgdGl0bGU6ICLwn5OeIFNpbWkiIH1dOwogIH0KICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJub3RpZmljYXRpb25jbGljayIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogIHZhciB1cmwgPSAoZXZlbnQubm90aWZpY2F0aW9uLmRhdGEgJiYgZXZlbnQubm90aWZpY2F0aW9uLmRhdGEudXJsKSB8fAogICAgYmFyYWthT3BlblVybCgpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICB2YXIgY2xpZW50ID0gY2xpZW50c1tpXTsKICAgICAgICAgIGlmICgiZm9jdXMiIGluIGNsaWVudCkgewogICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtY2FsbC1vcGVuIiB9KTsKICAgICAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgICAgICAgcmV0dXJuIGNsaWVudC5mb2N1cygpOwogICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICB9KQogICk7Cn0pOwovKiBTdWJzY3JpcHRpb24geW9vIGppamppaXJhbWUsIGhhYXJhYSB1dW1paXRpaSBmdXVsYSBiYW5hbWVlIGppcnUKICAgaGFhcm9tc3V1ZiBiZWVrc2lzaTsgQmFyYWthIHllcm9vIGl0dGkgYWFudSBiYW5hbXVzIHNlcnZlciBpcnJhdHRpCiAgIG9mdW1hYW4gaGFhcm9tYS4gKi8Kc2VsZi5hZGRFdmVudExpc3RlbmVyKCJwdXNoc3Vic2NyaXB0aW9uY2hhbmdlIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIG9wdGlvbnMgPSBldmVudC5vbGRTdWJzY3JpcHRpb24gJiYgZXZlbnQub2xkU3Vic2NyaXB0aW9uLm9wdGlvbnM7CiAgaWYgKCFvcHRpb25zKSByZXR1cm47CiAgZXZlbnQud2FpdFVudGlsKAogICAgc2VsZi5yZWdpc3RyYXRpb24ucHVzaE1hbmFnZXIuc3Vic2NyaWJlKG9wdGlvbnMpCiAgICAgIC50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gc2VsZi5jbGllbnRzLm1hdGNoQWxsKHsgdHlwZTogIndpbmRvdyIgfSk7CiAgICAgIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsKICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgIGNsaWVudC5wb3N0TWVzc2FnZSh7IHR5cGU6ICJiYXJha2EtcHVzaC1yZWZyZXNoIiB9KTsKICAgICAgICAgIH0gY2F0Y2ggKGUpIHt9CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7fSkKICApOwp9KTsK"],lastErr=null;
   for(var i=0;i<paths.length;i++){
     try{
-      pushReg=await navigator.serviceWorker.register(paths[i]);
-      await navigator.serviceWorker.ready;
+      pushReg=await navigator.serviceWorker.register(paths[i],
+        {updateViaCache:"none"});
+      try{await pushReg.update()}catch(e){}
+      await waitSWActive(pushReg);
       return pushReg;
     }catch(e){lastErr=e}
   }
   throw lastErr||new Error("service worker hin argamne");
 }
-async function ensurePushSubscription(showResult){
+function subKeyMatches(sub){
+  try{
+    var k=sub&&sub.options&&sub.options.applicationServerKey;
+    if(!k)return false;
+    var a=new Uint8Array(k),b=urlB64ToUint8(VAPID_PUBLIC_KEY);
+    if(a.length!==b.length)return false;
+    for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+    return true;
+  }catch(e){return false}
+}
+/* Yeroo Baraka banamu hunda (account seene, hayyamni jira) subscription
+   haaromsiitii server irratti upsert godhi — endpoint dulloomaa yookiin
+   account biraa irratti kuufame bilbila hin dhaabu. */
+async function ensurePushSubscription(showResult,force){
   if(!pushSupported()||!myCallId()||
      typeof sb==="undefined"||!sb||!sb.from)return false;
   if(Notification.permission!=="granted")return false;
-  if(pushSavedFor===myCallId())return true;
+  if(!force&&pushSavedFor===myCallId())return true;
   try{
     var reg=await registerPushSW();
     var sub=await reg.pushManager.getSubscription();
+    if(sub&&!subKeyMatches(sub)){
+      try{await sub.unsubscribe()}catch(e2){}
+      sub=null;
+    }
     if(!sub)sub=await reg.pushManager.subscribe({
       userVisibleOnly:true,
       applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
@@ -8998,32 +9092,80 @@ async function ensurePushSubscription(showResult){
       if(res&&res.error)throw res.error;
     }
     pushSavedFor=myCallId();
-    pingPushServer();
     return true;
   }catch(e){
-    if(showResult)toast("⚠️ Bilbila dhaga'uun hin banamne — "+
-      "SQL push Supabase keessatti run ta'uu isaa mirkaneessi, "+
-      "sana booda deebi'ii yaali");
+    if(showResult)toast("⚠️ Bilbila dhaga'uun hin banamne: "+
+      String((e&&e.message)||e).slice(0,120)+
+      " — SQL push Supabase keessatti run ta'uu isaa mirkaneessi",7000);
     return false;
   }
+}
+async function pushInvoke(body){
+  var res=await sb.functions.invoke("baraka_push",{body:body});
+  if(res&&res.error){
+    var detail=String((res.error&&res.error.message)||res.error);
+    try{
+      if(res.error.context&&res.error.context.json){
+        var j=await res.error.context.json();
+        if(j&&j.error)detail=String(j.error);
+      }
+    }catch(e){}
+    return {error:detail};
+  }
+  return {data:(res&&res.data)||{}};
 }
 async function pingPushServer(){
   try{
     if(typeof sb==="undefined"||!sb||!sb.functions)return false;
-    var res=await sb.functions.invoke("baraka_push",
-      {body:{action:"ping"}});
-    pushServerOk=!(res&&res.error);
+    var r=await pushInvoke({action:"ping"});
+    pushServerOk=!r.error;
   }catch(e){pushServerOk=false}
-  try{if($("viewSettings").classList.contains("on"))
-    renderSettings()}catch(e){}
   return pushServerOk;
+}
+/* Yaalii push dhugaa ofiif ergi — "banameera" jechuun dura mirkaneessi. */
+async function testPush(){
+  try{
+    var r=await pushInvoke({action:"test"});
+    if(r.error){
+      pushTestOk=false;pushServerOk=false;
+      if(/bad request/i.test(r.error))
+        toast("⚠️ Server push code durii dha — abbaan Website Koo → "+
+          "🛡 Eegumsa Baraka → 📋 Code Push haaraa copy godhee "+
+          "Supabase baraka_push keessatti deploy godhuu qaba",9000);
+      else
+        toast("⚠️ Yaalii push hin ergamne: "+r.error.slice(0,120),8000);
+      return r;
+    }
+    var d=r.data;
+    if(d.sent>0){
+      pushTestOk=true;pushServerOk=true;
+      toast("🔔 Yaalii push ergamera ✓ — notification amma si ga'uu "+
+        "qaba. Baraka cufii, TikTok/Facebook seeniitii ilaali",7000);
+    }else{
+      pushTestOk=false;
+      if(d.reason==="no-subscription")
+        toast("⚠️ Subscription server irratti hin jiru — deebi'ii "+
+          "tuqi; yoo hin taane SQL push run ta'uu mirkaneessi",8000);
+      else
+        toast("⚠️ Yaalii push hin ga'u ("+(d.reason||"sent 0")+
+          (d.failed&&d.failed.length?" · "+d.failed.join(","):"")+
+          ") — VAPID secrets fi Code Push haaraa deploy ta'uu "+
+          "mirkaneessi",9000);
+    }
+    return r;
+  }catch(e){
+    pushTestOk=false;
+    toast("⚠️ Yaalii push hin ergamne: "+
+      String((e&&e.message)||e).slice(0,120),8000);
+    return {error:String(e)};
+  }
 }
 async function enablePush(showResult){
   if(pushBusy)return;
   if(!pushSupported()){
     if(showResult)toast("📲 Dura Baraka install godhi — iPhone "+
       "irratti Safari → Share → Add to Home Screen, sana booda "+
-      "Baraka banii deebi'ii yaali");
+      "Baraka banii deebi'ii yaali",7000);
     return;
   }
   if(!myCallId()){
@@ -9036,24 +9178,13 @@ async function enablePush(showResult){
     var perm=Notification.permission;
     if(perm==="default")perm=await Notification.requestPermission();
     if(perm!=="granted"){
-      toast("🔔 Hayyamni hin kennamne — browser settings keessatti "+
-        "Barakaaf notification hayyami");
+      toast("🔔 Hayyamni cufameera. Chrome keessatti: ⋮ tuqi → "+
+        "Site controls → Permissions → Notifications → Allow godhi, "+
+        "booda Baraka deebi'ii 🔔 Bilbila dhaga'uu bani tuqi",10000);
       return;
     }
-    var ok=await ensurePushSubscription(true);
-    if(ok){
-      await pingPushServer();
-      if(pushServerOk){
-        toast("🔔 Bilbila dhaga'uun banameera ✓ — Baraka cufamee "+
-          "jiraatus, data/Internet yoo jiraate bilbilli si ga'a");
-        barakaNotify("🔔 Bilbila dhaga'uun banameera",
-          "Namni siif yoo bilbile, Baraka cufamee jiraatus "+
-          "notification maqaa Baraka dhaan siif dhufa.","baraka-notify");
-      }else{
-        toast("🔔 Bilbila dhaga'uun kuufameera ✓ — server push "+
-          "xumuramee booda Baraka cufamees bilbilli si ga'a");
-      }
-    }
+    var ok=await ensurePushSubscription(true,true);
+    if(ok)await testPush();
   }finally{
     pushBusy=false;
     try{if($("viewSettings").classList.contains("on"))
@@ -9063,20 +9194,22 @@ async function enablePush(showResult){
 function pushStatusText(){
   if(!pushSupported())
     return "Dura Baraka install godhi (iPhone: Home Screen irratti dabali)";
-  if(Notification.permission==="granted")
-    if(myCallId()&&pushSavedFor===myCallId())
-      if(pushServerOk===true)
-        return "Banameera ✓ — Baraka cufamees, data yoo jiraate bilbilli si ga'a";
-      return pushServerOk===false
-        ?"Kuufameera ✓ — server push xumuramee booda cufamees si ga'a"
-        :"Kuufameera ✓ — server mirkaneessaa jira, tuqiitii ilaali";
-    return "Hayyamni jira — tuqiitii mirkaneessi";
+  if(Notification.permission==="granted"){
+    if(myCallId()&&pushSavedFor===myCallId()){
+      if(pushTestOk===true)
+        return "Banameera ✓ — yaalii push milkaa'eera; Baraka cufamees bilbilli si ga'a";
+      if(pushTestOk===false)
+        return "Kuufameera, garuu yaalii push hin milkoofne — tuqiitii deebi'ii ilaali";
+      return "Banameera — tuqiitii yaalii push ergi, notification dhufuu isaa ilaali";
+    }
+    return "Hayyamni jira — tuqiitii mirkaneessi, yaalii push ni ergama";
+  }
   if(Notification.permission==="denied")
-    return "Cufameera — browser settings keessatti Barakaaf hayyami";
+    return "Cufameera — Chrome ⋮ → Site controls → Permissions → Notifications → Allow";
   return "Baraka cufamee jiraatus, data/Internet yoo jiraate bilbilli akka si ga'u bani";
 }
 async function removePushSubscription(){
-  pushSavedFor="";
+  pushSavedFor="";pushTestOk=null;
   try{
     if(!pushSupported()||typeof sb==="undefined"||!sb||!sb.from)return;
     var reg=pushReg||await navigator.serviceWorker.getRegistration();
@@ -9087,26 +9220,70 @@ async function removePushSubscription(){
         .eq("endpoint",sub.endpoint);
   }catch(e){}
 }
-/* Bilbila ergameef push server irraa ergi — eenyummaan bilbilaa
-   JWT irraa mirkanaa'a, maqaan profiles server irraa dhufa. */
-async function sendCallPush(toId,callId,video){
-  try{
-    if(typeof sb==="undefined"||!sb||!sb.functions)return;
-    var res=await sb.functions.invoke("baraka_push",{body:{
-      to_id:toId,call_id:callId,video:!!video}});
-    if(res&&res.error){
-      pushServerOk=false;
-      toast("⚠️ Push bilbilaa hin ergamne — server push hin "+
-        "xumuramne; namni Baraka banee yoo jiraate bilbilli ni ga'a");
-    }else pushServerOk=true;
-  }catch(e){}
+/* Bilbila ergameef push server irraa ergi — audio fi video lamaanuu.
+   Result isaa caller toast dhaan arga: ergamera / subscription hin
+   jiru / dogoggora. Yoo kufe irra deebi'ii yaali (yeroo 3). */
+async function sendCallPush(toId,callId,video,showToast,name){
+  var last=null;
+  for(var attempt=0;attempt<3;attempt++){
+    if(attempt>0)await new Promise(function(r){
+      setTimeout(r,attempt===1?2500:6000)});
+    /* Bilbilli cufameera yoo ta'e push hin ergin. */
+    if(!outgoingCall||outgoingCall.callId!==callId)
+      return last||{skipped:true};
+    try{
+      if(typeof sb==="undefined"||!sb||!sb.functions)
+        last={error:"server hin jiru"};
+      else last=await pushInvoke({to_id:toId,call_id:callId,
+        video:!!video});
+    }catch(e){last={error:String((e&&e.message)||e)}}
+    var d=last&&last.data;
+    if(d&&d.sent>0)break;
+    if(d&&d.reason==="no-subscription")break;
+    if(outgoingCall&&outgoingCall.callId!==callId)break;
+    if(!outgoingCall&&attempt>0)break;
+  }
+  var data=(last&&last.data)||{};
+  pushServerOk=!last.error&&data.sent>0;
+  if(showToast&&outgoingCall&&outgoingCall.callId===callId&&
+     !callConnected){
+    if(data.sent>0)
+      toast("🔔 Push ergamera ✓ — bilbilli "+(name||peerName)+
+        " ga'a, Baraka cufamees",5000);
+    else if(data.reason==="no-subscription")
+      toast("⚠️ "+(name||peerName)+" Bilbila dhaga'uu hin banne — "+
+        "inni Settings → 🔔 Bilbila dhaga'uu bani tuqee Allow "+
+        "godhuu qaba; yoo hin taane Baraka banee yoo jiraate qofa "+
+        "bilbila arga",9000);
+    else if(last.error)
+      toast("⚠️ Push hin ergamne: "+last.error.slice(0,110)+
+        " — Code Push haaraa deploy ta'uu mirkaneessi",9000);
+    else
+      toast("⚠️ Push hin ergamne ("+(data.reason||"sent 0")+
+        (data.failed&&data.failed.length?" · "+data.failed.join(","):"")+
+        ") — deebi'ii bilbili; yoo itti fufe VAPID/Code Push ilaali",9000);
+  }
+  return last;
 }
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message",function(e){
-    if(e.data&&e.data.type==="baraka-call-open"&&myCallId())
+    if(!e.data)return;
+    if(e.data.type==="baraka-call-open"&&myCallId()){
       fetchRecentSignals(myCallId());
+      setTimeout(function(){
+        if(myCallId())fetchRecentSignals(myCallId())},1500);
+    }else if(e.data.type==="baraka-push-refresh"){
+      pushSavedFor="";ensurePushSubscription(false);
+    }
   });
 }
+/* Baraka deebi'ee yoo mul'ate subscription haaromsi (hayyamni yoo jiraate). */
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&myCallId()&&pushSupported()&&
+     Notification.permission==="granted"&&
+     pushSavedFor!==myCallId())
+    ensurePushSubscription(false);
+});
 
 function beep(){
   try{
@@ -9360,7 +9537,7 @@ var OT={
   g4:"Beeksisa: daldalaan form Beeksisaa guutee WhatsApp dhaan siif erga. Gatii walii galtu, kaffaltii kallattiin fudhatta, sana booda beeksisni maxxanfama.",
   g5:"Jijjiirama Baraka: waan haaraa yoo barbaadde Muse gaafadhu; linkii namoonni banan haaromsuu hayyamni si harka jira.",
   noteTitle:"🔒 Waan beekuu qabdu:",
-  note:"Website kee amma linkii GitHub armaan olii ti; maqaa domain mataa keetii (fakkeenya: baraka.com) bitachuu barbaada. Fuulli to'annoo kun account kee qofaan banama — namni app buufate hin argu, hin banus. Kanaaf koodii LIVE nama hin beekneef hin ergin. Call contact friend Baraka qofaan bilbilama; notification yoo ati Baraka bantee jirtu qofa dhufa; bilbilli cufamee yoo jiraate hin dhufu. Reels maxxanfame server Baraka irratti kuufamee addunyaa guutuuf mul'ata; follower fi like ammaaf fuula kana irratti qofa jira.",
+  note:"Website kee amma linkii GitHub armaan olii ti; maqaa domain mataa keetii (fakkeenya: baraka.com) bitachuu barbaada. Fuulli to'annoo kun account kee qofaan banama — namni app buufate hin argu, hin banus. Kanaaf koodii LIVE nama hin beekneef hin ergin. Call contact friend Baraka qofaan bilbilama; namni Settings keessatti 🔔 Bilbila dhaga'uu banee Allow yoo godhe, Baraka cufamees push notification dhaan bilbilli isa ga'a (data/Internet barbaada). Reels maxxanfame server Baraka irratti kuufamee addunyaa guutuuf mul'ata; follower fi like ammaaf fuula kana irratti qofa jira.",
   refreshed:"✓ Fuulli to'annoo website keetii haaromeera",codeCopied:"✓ Koodiin copy ta'eera",webOn:"🌐 Website: banameera",
   webTitle:"🌐 Website Kee — Baraka",
   webSub:"Kun website dhunfaa keetii ti, akka TikTok, Facebook, WhatsApp, imo fi YouTube website mataa isaanii qaban. Linkii kana namootaaf ergi — namni banuun Baraka seena, app bilbila isaa irratti buufata. Ati fuula kana keessaa Baraka to'atta.",
@@ -9411,7 +9588,7 @@ var OT={
   g4:"Advertising: a business fills the Ads form and sends it to you on WhatsApp. You agree on the price, receive payment directly, then the ad is published.",
   g5:"Changing Baraka: ask Muse for anything new; approving the refresh of the public link is in your hands.",
   noteTitle:"🔒 What you should know:",
-  note:"Your website is currently the GitHub link above; your own domain name (for example baraka.com) must be bought. This control page opens only with your own account — people who install Baraka cannot see or open it. So do not send the LIVE code to people you do not know. Calls ring Baraka friend contacts only; notifications arrive only while Baraka is open; a closed phone gets none. Published Reels are saved on the Baraka server for the whole world; followers and likes still live on this page only for now.",
+  note:"Your website is currently the GitHub link above; your own domain name (for example baraka.com) must be bought. This control page opens only with your own account — people who install Baraka cannot see or open it. So do not send the LIVE code to people you do not know. Calls ring Baraka friend contacts only; if a person enables 🔔 Bilbila dhaga'uu bani in Settings and allows notifications, the call reaches them by push even when Baraka is closed (data/Internet required). Published Reels are saved on the Baraka server for the whole world; followers and likes still live on this page only for now.",
   refreshed:"✓ Your website control page refreshed",codeCopied:"✓ Code copied",webOn:"🌐 Website: online",
   webTitle:"🌐 Your Website — Baraka",
   webSub:"This is your own website, like TikTok, Facebook, WhatsApp, imo and YouTube have their own websites. Send this link to people — whoever opens it enters Baraka and can install the app on their phone. You control Baraka from this page.",
@@ -10882,11 +11059,13 @@ function secSectionHtml(){
       '<button class="btn ghost wide" type="button" data-sec-act="push-code">'+
         '📋 Code Push (baraka_push) Copy Godhi</button>'+
     '</div>'+
-    '<p class="hint" style="margin:10px 0 0">Code Push: button kana '+
-    'tuqiitii copy godhi. Booda Supabase → <b>Edge Functions</b> → '+
-    '<b>Deploy a new function</b> → <b>Via Editor</b> bani, maqaa '+
-    '<b>baraka_push</b> barreessi (b xiqqaa dhaan), code duraan jiru '+
-    'hunda delete godhi, paste godhi, <b>Deploy function</b> tuqi.</p>'+
+    '<p class="hint" style="margin:10px 0 0">Code Push haaraa: button '+
+    'kana tuqiitii copy godhi. Booda Supabase → <b>Edge Functions</b> → '+
+    '<b>baraka_push</b> bani, code duraan jiru hunda delete godhi, '+
+    'paste godhi, <b>Deploy function</b> tuqi. Sana booda bilbila '+
+    'keessan irratti Settings → 🔔 Bilbila dhaga\'uu bani tuqaa — '+
+    'yaalii push dhugaa ergama. <b>sw.js</b> haaraas GitHub irratti '+
+    'index.html bira olkaa\'uu hin dagatin.</p>'+
     secCheckHtml()+
     secReportsHtml()+
     secEventsHtml()+
