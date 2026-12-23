@@ -987,6 +987,48 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-invite-sheet .invite-copy{background:#fff;color:#161823}
 .live-invite-sheet .invite-share{background:rgba(255,255,255,.16);color:#fff}
 .live-invite-sheet .invite-guests{background:linear-gradient(135deg,#fe2c55,#25c4ee);color:#fff}
+/* LIVE code malee akka TikTok: hiriyoota Baraka keessaa afeeri */
+.live-friend-search{width:100%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:13px 16px;
+  font-weight:750;font-size:.95rem;margin-top:10px}
+.live-friend-search::placeholder{color:rgba(255,255,255,.6)}
+.live-friend-list{margin-top:6px;max-height:38dvh;overflow-y:auto}
+.live-friend-row{display:flex;align-items:center;gap:11px;padding:10px 2px;
+  border-top:1px solid rgba(255,255,255,.1)}
+.live-friend-row .f-ava{width:44px;height:44px;border-radius:50%;flex:none;position:relative;
+  display:grid;place-items:center;background:var(--green);color:#fff;font-weight:900;overflow:visible}
+.live-friend-row .f-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.live-friend-row .f-dot{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;
+  background:#25d366;border:2px solid #16181d}
+.live-friend-row .grow{flex:1;min-width:0}
+.live-friend-row .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-friend-row .grow span{display:block;color:#aeb4bf;font-weight:650;font-size:.84rem;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live-friend-row .f-invite{border:0;border-radius:999px;background:#fe2c55;color:#fff;
+  font-weight:900;padding:11px 18px;flex:none;font-size:.92rem}
+.live-friend-row .f-invite:active{transform:scale(.95)}
+.live-friend-row .f-invite:disabled{background:rgba(255,255,255,.18);color:#c9c9ce}
+.live-friend-empty{color:#b9bec7;font-weight:650;line-height:1.55;padding:14px 2px}
+.live-pending{background:rgba(254,44,85,.15);border:1.5px solid rgba(254,44,85,.55);
+  border-radius:16px;padding:14px;margin:10px 0}
+.live-pending b{display:block;font-size:1.02rem;line-height:1.4}
+.live-pending span{display:block;color:#ffd7df;font-weight:650;line-height:1.5;margin-top:4px}
+.live-request-btn{width:100%;border:0;border-radius:999px;background:#fe2c55;color:#fff;
+  font-weight:900;padding:14px 16px;font-size:.98rem;margin:8px 0 4px}
+.live-request-btn:disabled{background:rgba(255,255,255,.18);color:#c9c9ce}
+/* Afeeraa LIVE dhufu: banner gubbaa — Seeni / Didi */
+.live-invite-banner{position:fixed;z-index:95;left:10px;right:10px;
+  top:calc(10px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;
+  background:rgba(18,18,21,.98);color:#fff;border:1.5px solid #fe2c55;border-radius:20px;
+  padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+.live-invite-banner[hidden]{display:none}
+.live-invite-banner b{display:block;line-height:1.4}
+.live-invite-banner span{display:block;color:#d8d8dc;font-weight:650;line-height:1.5;margin-top:3px}
+.live-invite-banner .lib-actions{display:flex;gap:9px;margin-top:12px}
+.live-invite-banner .lib-actions button{flex:1;border:0;border-radius:999px;
+  font-weight:900;padding:14px 10px;font-size:1rem}
+.live-invite-banner .lib-join{background:#fe2c55;color:#fff}
+.live-invite-banner .lib-no{background:rgba(255,255,255,.16);color:#fff}
 /* ===== GAMES 4 akka TikTok: PK / Play Together / Poll & Gift Vote / Interactive ===== */
 .live-games-btn{border:0;background:linear-gradient(135deg,#7c3aed,#fe2c55);color:#fff;
   border-radius:999px;font-weight:900;padding:9px 14px;font-size:.88rem;flex:none}
@@ -3320,6 +3362,17 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
   </div>
 </div>
 
+<!-- Afeeraa LIVE dhufu (host hiriyaa afeere) — Seeni / Didi -->
+<div class="live-invite-banner" id="liveInviteBanner" role="alertdialog"
+  aria-live="assertive" aria-label="Afeeraa LIVE Baraka" hidden>
+  <b id="liveInviteBannerTitle">🔴 LIVE afeeraa</b>
+  <span id="liveInviteBannerText">LIVE isaa seeniitii guest ta'i — koodiin hin jiru.</span>
+  <div class="lib-actions">
+    <button class="lib-no" id="liveInviteBannerNo" type="button">Didi</button>
+    <button class="lib-join" id="liveInviteBannerYes" type="button">🔴 Seeni</button>
+  </div>
+</div>
+
 <!-- ===== GUEST LIVE akka TikTok ===== -->
 <div class="live-overlay" id="liveOverlay" role="dialog" aria-modal="true" aria-label="Guest LIVE Baraka">
   <div class="live-inner">
@@ -3360,14 +3413,21 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
           data-i18n="liveStart">🔴 LIVE Jalqabi</button>
       </section>
       <section class="live-card">
-        <h3 data-i18n="liveGuestTitle">👥 Guest ta'ii LIVE seeni</h3>
+        <h3>👥 LIVE seeni — koodiin hin jiru</h3>
+        <div class="live-pending" id="livePendingBox" hidden>
+          <b id="livePendingTitle">🔴 LIVE afeeraa</b>
+          <span>Tuqiitii seeni — host yoo si arge ⬆ ol si galcha,
+            teessoo guest irratti haasa'uu jalqabda.</span>
+        </div>
+        <p id="liveGuestHint">Host yoo si afeere afeeraan asitti mul'ata.
+          Linkii LIVE yoo siif ergames linkii sana baniitii 🔴 Seeni tuqi —
+          koodii galchuu hin barbaachisu.</p>
         <label class="f" for="liveGuestName" data-i18n="yourName">Maqaa kee</label>
         <input class="field" id="liveGuestName" autocomplete="off">
-        <label class="f" for="liveGuestCode" data-i18n="yourCode">🔐 Koodii siif ergeme</label>
-        <input class="field" id="liveGuestCode" autocomplete="off"
-               autocapitalize="characters" spellcheck="false">
         <button class="btn big whatsapp" id="liveJoinBtn" type="button"
-          data-i18n="liveJoin">👥 Guest LIVE Seeni</button>
+          disabled>🔴 LIVE Seeni</button>
+        <button class="btn big" id="liveDeclineBtn" type="button" hidden
+          style="background:rgba(255,255,255,.14);color:#fff;margin-top:9px">Didi</button>
       </section>
       <section class="live-card">
         <h3>🎮 Games 4 — LIVE keessatti</h3>
@@ -3506,7 +3566,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
             aria-label="Emoji dabali">😊</button>
         </form>
         <button class="live-act people" id="liveGuestsBtn" type="button"
-          aria-label="Guest afeeri — linkii fi koodii" aria-expanded="false"
+          aria-label="Guest afeeri — hiriyoota Baraka keessaa" aria-expanded="false"
           aria-controls="liveInviteSheet">
           <svg class="ic"><use href="#i-users"/></svg>
           <span class="act-badge" id="liveKnockBadge" hidden>0</span></button>
@@ -3556,7 +3616,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         <div id="liveGameBody"></div>
       </div>
       <div class="live-sheet live-invite-sheet" id="liveInviteSheet" role="dialog"
-        aria-label="Guest afeeri — linkii fi koodii LIVE">
+        aria-label="Guest afeeri — hiriyoota Baraka keessaa">
         <h3>👥 Guest afeeri
           <span style="flex:1"></span>
           <button class="gc-close" id="liveInviteClose" type="button" aria-label="Cufi"
@@ -3564,20 +3624,23 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
             display:grid;place-items:center;padding:0">
             <svg class="ic" style="width:21px;height:21px"><use href="#i-x"/></svg></button>
         </h3>
-        <p class="ls-sub">Linkii fi koodii kana hiriyaa keetti ergi. Inni linkii
-          banii 🔴 LIVE tuqee koodii galcha — ati asitti ⬆ ol galchita.</p>
-        <p class="invite-label">🔗 Linkii Baraka</p>
+        <p class="ls-sub">Hiriyaa Baraka filadhuutii <b>Afeeri</b> tuqi —
+          afeeraan battalumatti isa ga'a (Baraka cufamees push dhufa).
+          Inni 🔴 <b>Seeni</b> tuqnaan gaaffiin isaa asitti mul'ata,
+          ati ⬆ <b>Ol galchi</b> tuqtee teessoo guest irratti kaafta.
+          Koodiin hin jiru.</p>
+        <input class="live-friend-search" id="liveInviteSearch"
+          placeholder="🔎 Hiriyaa barbaadi…" autocomplete="off">
+        <div class="live-friend-list" id="liveInviteList"></div>
+        <p class="invite-label">🔗 Linkii LIVE (koodii malee — tuqee seena)</p>
         <input class="invite-link" id="liveInviteLink" readonly
           value="https://mohamedawelabrahim-png.github.io/Baraka/">
-        <p class="invite-label">🔐 Koodii LIVE (tuqiitii kopii godhi)</p>
-        <div class="invite-code" id="liveInviteCode" role="button" tabindex="0"
-          aria-label="Koodii LIVE kopii godhi">—</div>
         <p class="ls-sub" id="liveInviteNoShare" hidden>↗ Qooduun host
           cufeera — guest ilaaluu qofa dandeessa.</p>
         <div class="ls-actions" id="liveInviteActions">
           <a class="invite-wa" id="liveInviteWa" href="https://wa.me/"
             target="_blank" rel="noopener">💬 WhatsApp dhaan Ergi</a>
-          <button class="invite-copy" id="liveInviteCopy" type="button">📋 Linkii + Koodii Kopii Godhi</button>
+          <button class="invite-copy" id="liveInviteCopy" type="button">📋 Linkii Kopii Godhi</button>
           <button class="invite-share" id="liveInviteShare" type="button">↗ Qoodi…</button>
         </div>
         <div class="ls-actions">
@@ -6021,7 +6084,8 @@ var liveApi=null,liveCodeStr="",liveMode=null,liveParticipants={},liveKnocking={
     liveSessionSeq=0,liveCamRetries=0,liveMyName="",liveEnding=false,
     liveTurnId=null,liveTurnName="",liveStageDown=false,
     liveGuestState={},liveHandUp={},liveDominantId=null,
-    liveMicLockToastAt=0,liveHostLocked=false,liveCamHold=false;
+    liveMicLockToastAt=0,liveHostLocked=false,liveCamHold=false,
+    liveInvited={},livePendingInvite=null,liveSeatRequested=false;
 /* Guest room Baraka: guest 30 (15 ol, TikTok 9 caala) — host setting
    keessatti teessoo 5 / 9 / 20 / 30 filachuu danda'a, duraan 30 dha.
    Filannoo durii 15 kuufame ofumaan 30tti guddata. */
@@ -6205,6 +6269,7 @@ function openLiveEntry(){
   if(liveApi){$("liveOverlay").classList.add("show");
     pauseFeedForOverlay();return}
   syncLiveModePick();
+  if(typeof renderLivePendingInvite==="function")renderLivePendingInvite();
   $("liveEntry").style.display="block";
   $("liveStage").classList.remove("on");
   $("liveOverlay").classList.add("show");
@@ -6219,17 +6284,23 @@ function closeLiveEntry(){
 $("livePill").addEventListener("pointerdown",warmLiveServer);
 $("livePill").addEventListener("click",openLiveEntry);
 $("liveEntryClose").addEventListener("click",closeLiveEntry);
+function liveInviteLink(){
+  ensureLiveInviteCode();
+  return LIVE_PUBLIC_LINK+"?live="+encodeURIComponent(liveCodeStr)+
+    "&host="+encodeURIComponent(liveMode==="host"
+      ?(liveMyName||myDisplayName)
+      :(typeof liveHostIdentityName!=="undefined"&&liveHostIdentityName)||"Host");
+}
 function liveInviteText(){
   return "Baraka\n🔴 Guest LIVE!\n"+
     "👥 Guest "+liveGuestMax()+" seenuu danda'a — TikTok 9, Baraka caala! 🎉\n"+
     (liveTitle()?"📌 "+liveTitle()+"\n":"")+
-    "Host: "+(liveMode==="host"?myDisplayName:"Mohamedawel")+"\n"+
-    "🔐 Koodii LIVE: "+groupCode(liveCodeStr)+"\n"+
-    "👉 Baraka bani: https://mohamedawelabrahim-png.github.io/Baraka/\n"+
-    "Akkamitti seenta: 1) Linkii Baraka bani. 2) 🔴 LIVE tuqi. 3) “Guest LIVE Seeni” filadhu. "+
-    "4) Maqaa kee fi koodii kana galchi. Host yoo si seensise fuulaan mul'atta. 👥\n"+
-    "📲 Baraka buufachuuf: ⋮ (Android) ykn Share ⬆ (iPhone) tuqi, “Install app / Add to Home screen” filadhu.\n"+
-    "Koodii kana nama biraaf hin ergin. 🔒";
+    "Host: "+(liveMode==="host"?(liveMyName||myDisplayName)
+      :(typeof liveHostIdentityName!=="undefined"&&liveHostIdentityName)||"Host")+"\n"+
+    "👉 Linkii kana baniitii 🔴 LIVE Seeni tuqi (koodiin hin jiru):\n"+
+    liveInviteLink()+"\n"+
+    "Host yoo si arge ⬆ ol si galcha — teessoo guest irratti mul'atta. 👥\n"+
+    "📲 Baraka buufachuuf: ⋮ (Android) ykn Share ⬆ (iPhone) tuqi, \u201cInstall app / Add to Home screen\u201d filadhu.";
 }
 function liveSend(obj){
   if(!liveApi||!liveApi.sendEndpointTextMessage)return;
@@ -6362,6 +6433,7 @@ function setGuestStage(id,on){
 }
 /* Guest ofii isaa: ol galfame / gad buufame */
 function applyMyStage(on){
+  if(on)liveSeatRequested=false;
   var wasDown=liveStageDown;
   liveStageDown=!on;
   if(liveStageDown===wasDown){renderLiveTurn();return}
@@ -6469,12 +6541,15 @@ $("liveShareBtn").addEventListener("click",function(){
     toast("↗ Qooduun host cufeera");return}
   liveShares++;$("liveShareCount").textContent=liveShares;
   openShareSheet("🔴 Baraka Guest LIVE",liveInviteText())});
-/* 👥 Diimaa/cuquliisa gadii: guest afeeraa bana — linkii + koodii,
-   WhatsApp, Kopii, Qoodi. Gift card cufamee sheet kun gubbaa
-   mul'ata; guest tarree (ol galchi/gad buusi) sheet keessaa banama. */
+/* 👥 Diimaa/cuquliisa gadii akka TikTok: host hiriyoota Baraka
+   keessaa filatee Afeeri tuqa — afeeraan call_signals dhaan
+   battalumatti ga'a, Baraka cufamees push dhufa. Guest 🔴 Seeni
+   tuqnaan gaaffiin (knock) host bira dhufa; host ⬆ Ol galchi
+   teessoo guest irratti kaasa, ⬇ Gad buusi ilaalaatti deebisa.
+   Koodii galchuun hin jiru; linkii qoodames tuqee seena. */
 var LIVE_PUBLIC_LINK="https://mohamedawelabrahim-png.github.io/Baraka/";
 function ensureLiveInviteCode(){
-  if(!liveCodeStr&&!liveApi&&typeof generateRoomCode==="function")
+  if(!liveCodeStr&&typeof generateRoomCode==="function")
     liveCodeStr=generateRoomCode();
   return liveCodeStr||"";
 }
@@ -6482,6 +6557,114 @@ function closeLiveInvite(){
   $("liveInviteSheet").classList.remove("on");
   $("liveGuestsBtn").setAttribute("aria-expanded","false");
 }
+/* Tarree hiriyoota Baraka (profiles server irraa) — online dura */
+function renderLiveFriendList(){
+  var box=$("liveInviteList");if(!box)return;
+  if(typeof myCallId!=="function"||!myCallId()){
+    box.innerHTML='<div class="live-friend-empty">👥 Hiriyaa afeeraaf '+
+      'dura account keetiin seeni. Yookiin linkii LIVE gadii qoodi — '+
+      'namni tuqee seena, koodiin hin jiru.</div>';
+    return;
+  }
+  if(liveMode!=="host"){
+    box.innerHTML='<div class="live-friend-empty">👥 Hiriyaa afeeraan '+
+      'host qofaaf bana. Ati linkii LIVE gadii qooduu dandeessa — '+
+      'namni tuqee seena, koodiin hin jiru.</div>';
+    return;
+  }
+  var q=($("liveInviteSearch").value||"").trim().toLowerCase();
+  var list=(typeof barakaContacts!=="undefined"?barakaContacts:[]).filter(
+    function(c){
+      return !q||contactName(c).toLowerCase().indexOf(q)>=0||
+        contactHandle(c).toLowerCase().indexOf(q)>=0});
+  list=list.slice().sort(function(a,b){
+    var oa=onlineContacts[a.id]?0:1,ob=onlineContacts[b.id]?0:1;
+    if(oa!==ob)return oa-ob;
+    return contactName(a).localeCompare(contactName(b));
+  });
+  if(!list.length){
+    box.innerHTML='<div class="live-friend-empty">'+
+      ((typeof contactsState!=="undefined"&&contactsState==="loading")
+        ?"⏳ Hiriyoonni fe'amaa jiru…"
+        :q?"Namni maqaa kanaan hin argamne."
+        :"👥 Amma hiriyaan Baraka hin jiru. Hiriyaan kee Baraka irratti "+
+         "account yoo uume asitti mul'ata — yookiin linkii LIVE gadii "+
+         "WhatsApp dhaan ergi.")+'</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(c){
+    var name=contactName(c),on=!!onlineContacts[c.id];
+    var st=liveInvited[c.id]&&liveInvited[c.id].state;
+    if(!st&&Object.keys(liveParticipants).some(function(pid){
+      return liveNameOf(pid)===name}))st="joined";
+    var label=st==="sending"?"Ergamaa…"
+      :st==="invited"?"✓ Afeerame"
+      :st==="joining"?"Seenaa jira…"
+      :st==="joined"?"✓ Seeneera"
+      :st==="declined"?"Ammas afeeri":"Afeeri";
+    var dis=(st==="sending"||st==="invited"||st==="joining"||st==="joined")
+      ?" disabled":"";
+    return '<div class="live-friend-row">'+
+      '<span class="f-ava">'+
+        ((c.avatar_url&&/^https:\/\//.test(String(c.avatar_url)))
+          ?'<img src="'+esc(String(c.avatar_url))+'" alt="">'
+          :esc(initials(name)))+
+        (on?'<i class="f-dot" aria-hidden="true"></i>':"")+'</span>'+
+      '<span class="grow"><b>'+esc(name)+'</b><span>'+
+        esc(on?"🟢 Amma online jira":contactHandle(c))+'</span></span>'+
+      '<button class="f-invite" type="button" data-live-invite-friend="'+
+        esc(c.id)+'"'+dis+'>'+label+'</button></div>';
+  }).join("");
+}
+async function inviteFriendToLive(contact){
+  if(!contact||liveMode!=="host")return;
+  ensureLiveInviteCode();
+  if(!liveCodeStr){toast("LIVE dura jalqabi");return}
+  if(!myCallId()){
+    toast("👥 Hiriyaa afeeraaf dura account keetiin seeni — yookiin linkii LIVE qoodi");
+    return;
+  }
+  var callId="live-"+generateRoomCode();
+  liveInvited[contact.id]={state:"sending",callId:callId,
+    name:contactName(contact)};
+  renderLiveFriendList();
+  var ok=false;
+  for(var i=0;i<3&&!ok;i++){
+    ok=await sendCallSignal(contact.id,{type:"invite",callId:callId,
+      room:"BarakaLive-"+normalizeCode(liveCodeStr),video:true});
+    if(!ok)await new Promise(function(r){setTimeout(r,1200*(i+1))});
+  }
+  if(!ok){
+    delete liveInvited[contact.id];
+    renderLiveFriendList();
+    toast("⚠️ Afeeraan hin ergamne — interneetii kee ilaaliitii deebi'ii yaali",6000);
+    return;
+  }
+  if(liveInvited[contact.id])liveInvited[contact.id].state="invited";
+  renderLiveFriendList();
+  toast("👥 "+contactName(contact)+" afeerteetta — inni 🔴 Seeni tuqnaan "+
+    "gaaffiin isaa asitti mul'ata, ⬆ Ol galchi tuqta",6000);
+  /* Baraka cufamee yoo jiraate push haa ga'u (yeroo tokko qofa,
+     akka bilbilaatti irra hin deebi'u) */
+  try{
+    var r=await pushInvoke({to_id:contact.id,call_id:callId,video:true});
+    var d=(r&&r.data)||{};
+    if(d.sent>0)
+      toast("🔔 Push ergamera ✓ — "+contactName(contact)+
+        " notification LIVE argee tuqee seena",6000);
+    else if(d.reason==="no-subscription")
+      toast("ℹ️ "+contactName(contact)+" push subscription hin qabu — "+
+        "Baraka banee yoo jiraate afeeraa arga; yookiin linkii LIVE "+
+        "WhatsApp dhaan ergi",8000);
+  }catch(e){}
+}
+$("liveInviteList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-live-invite-friend]");if(!b||b.disabled)return;
+  var c=(typeof findContact==="function")
+    ?findContact(b.dataset.liveInviteFriend):null;
+  if(c)inviteFriendToLive(c);
+});
+$("liveInviteSearch").addEventListener("input",renderLiveFriendList);
 function openLiveInvite(){
   ensureLiveInviteCode();
   $("liveSettingsSheet").classList.remove("on");
@@ -6489,38 +6672,41 @@ function openLiveInvite(){
   $("liveGuestsPanel").classList.remove("on");
   $("liveGiftCard").style.display="none";
   var canShare=liveMode==="host"||effLiveSetting("share");
-  $("liveInviteLink").value=LIVE_PUBLIC_LINK;
-  $("liveInviteCode").textContent=
-    liveCodeStr?groupCode(liveCodeStr):"—";
+  $("liveInviteLink").value=liveInviteLink();
   $("liveInviteWa").href=
     "https://wa.me/?text="+encodeURIComponent(liveInviteText());
   $("liveInviteActions").style.display=canShare?"":"none";
   $("liveInviteNoShare").hidden=canShare;
+  var req=Object.keys(liveKnocking).length+Object.keys(liveHandUp).length;
   $("liveInviteGuestsBtn").textContent=
-    "👥 Guest ilaali / seensisi ("+
-    liveGuestCount()+"/"+liveGuestMax()+")";
+    "👥 Guest ilaali / seensisi ("+liveGuestCount()+"/"+liveGuestMax()+")"+
+    (req?" · 🙋 Gaaffii "+req:"");
+  renderLiveFriendList();
+  if(typeof loadContacts==="function"&&myCallId())
+    loadContacts(false).then(renderLiveFriendList).catch(function(){});
   $("liveInviteSheet").classList.add("on");
   $("liveGuestsBtn").setAttribute("aria-expanded","true");
 }
 $("liveGuestsBtn").addEventListener("click",function(e){
   e.stopPropagation();
+  if(liveMode!=="host"){
+    /* Guest: guest tarree + teessoo gaafachuu */
+    closeLiveInvite();
+    $("liveGiftCard").style.display="none";
+    renderLiveGuests();
+    $("liveGuestsPanel").classList.toggle("on");
+    return;
+  }
   if($("liveInviteSheet").classList.contains("on"))closeLiveInvite();
   else openLiveInvite();
 });
 $("liveInviteClose").addEventListener("click",closeLiveInvite);
 $("liveInviteCopy").addEventListener("click",async function(){
-  ensureLiveInviteCode();
   if(await copyText(liveInviteText()))
-    toast("✓ Linkii + koodii kopii ta'eera — WhatsApp irratti paste godhiitii ergi");
-  else toast("Kopii hin taane — koodii tuqiitii kopii godhi");
-});
-$("liveInviteCode").addEventListener("click",async function(){
-  if(!liveCodeStr)return;
-  if(await copyText(groupCode(liveCodeStr)))
-    toast("✓ Koodii kopii ta'eera: "+groupCode(liveCodeStr));
+    toast("✓ Linkii LIVE kopii ta'eera — WhatsApp irratti paste godhiitii ergi");
+  else toast("Kopii hin taane — linkii tuqiitii kopii godhi");
 });
 $("liveInviteShare").addEventListener("click",function(){
-  ensureLiveInviteCode();
   closeLiveInvite();
   liveShares++;$("liveShareCount").textContent=liveShares;
   openShareSheet("👥 Guest afeeri — LIVE",liveInviteText());
@@ -6537,6 +6723,137 @@ $("liveInviteGuestsBtn").addEventListener("click",function(){
 $("liveGuestsClose").addEventListener("click",function(){
   $("liveGuestsPanel").classList.remove("on");
 });
+/* ----- Afeeraa LIVE simachuu (guest): banner + entry, koodii malee ----- */
+function renderLivePendingInvite(){
+  var box=$("livePendingBox"),btn=$("liveJoinBtn"),no=$("liveDeclineBtn");
+  if(!box||!btn)return;
+  var inv=livePendingInvite;
+  box.hidden=!inv;
+  btn.disabled=!inv;
+  if(no)no.hidden=!inv;
+  if(inv){
+    $("livePendingTitle").textContent="🔴 "+
+      (inv.hostName||"Host")+" LIVE isaa si afeereera";
+    $("liveGuestHint").textContent="🔴 LIVE Seeni tuqi — host yoo si "+
+      "arge ⬆ ol si galcha. Koodii galchuu hin barbaachisu.";
+  }else{
+    $("liveGuestHint").textContent="Host yoo si afeere afeeraan asitti "+
+      "mul'ata. Linkii LIVE yoo siif ergames linkii sana baniitii "+
+      "🔴 Seeni tuqi — koodii galchuu hin barbaachisu.";
+  }
+  var nameField=$("liveGuestName");
+  if(nameField&&!nameField.value.trim()&&
+     myDisplayName&&myDisplayName!=="Keessummaa Baraka")
+    nameField.value=myDisplayName;
+}
+function showLiveInviteBanner(){
+  var inv=livePendingInvite,b=$("liveInviteBanner");
+  if(!inv||!b)return;
+  if(liveApi||(typeof inRoom!=="undefined"&&inRoom)){b.hidden=true;return}
+  $("liveInviteBannerTitle").textContent="🔴 "+
+    (inv.hostName||"Host")+" LIVE isaa si afeereera";
+  $("liveInviteBannerText").textContent="🔴 Seeni tuqiitii guest ta'i — "+
+    "host ⬆ ol si galcha. Koodiin hin jiru.";
+  b.hidden=false;
+  clearTimeout(showLiveInviteBanner._t);
+  showLiveInviteBanner._t=setTimeout(function(){b.hidden=true},60000);
+}
+function hideLiveInviteBanner(){
+  clearTimeout(showLiveInviteBanner._t);
+  $("liveInviteBanner").hidden=true}
+function clearLivePendingInvite(){
+  livePendingInvite=null;
+  hideLiveInviteBanner();
+  renderLivePendingInvite();
+}
+function joinPendingLive(){
+  var inv=livePendingInvite;
+  if(!inv||!inv.code){
+    toast("👥 Afeeraa LIVE hin jiru — host yoo si afeere asitti mul'ata");
+    return;
+  }
+  var name=($("liveGuestName").value||"").trim()||
+    (myDisplayName!=="Keessummaa Baraka"?myDisplayName:"");
+  if(!name){
+    openLiveEntry();
+    toast("Dura maqaa kee galchi");
+    $("liveGuestName").focus();
+    return;
+  }
+  if(inRoom){toast("Dura call amma jiru cufi — sana booda LIVE seeni");return}
+  /* Host beeksisi: seenaa jira (gaaffiin knock booda dhufa) */
+  if(inv.from&&inv.callId&&typeof sendCallSignal==="function")
+    sendCallSignal(inv.from,{type:"accept",callId:inv.callId});
+  if(inv.callId&&typeof deleteInviteRow==="function")
+    deleteInviteRow(inv.callId);
+  var code=inv.code;
+  clearLivePendingInvite();
+  joinLive(code,name,"guest");
+}
+function declinePendingLive(){
+  var inv=livePendingInvite;
+  if(inv&&inv.from&&inv.callId&&typeof sendCallSignal==="function")
+    sendCallSignal(inv.from,{type:"decline",callId:inv.callId});
+  if(inv&&inv.callId&&typeof deleteInviteRow==="function")
+    deleteInviteRow(inv.callId);
+  clearLivePendingInvite();
+  toast("Afeeraa LIVE diddeetta");
+}
+$("liveInviteBannerYes").addEventListener("click",joinPendingLive);
+$("liveInviteBannerNo").addEventListener("click",declinePendingLive);
+/* Ergaa LIVE call_signals keessaa: invite / accept / decline / cancel.
+   Gabateen duraan jira (SQL haaraa hin barbaachisu); room
+   "BarakaLive-…" fi call_id "live-…" dhaan bilbila irraa adda ba'a. */
+function handleLiveSignal(p){
+  if(!p||!p.from||p.from===(typeof myCallId==="function"?myCallId():""))return;
+  if(p.type==="invite"){
+    var code=normalizeCode(String(p.room||"").replace(/^BarakaLive-/,""));
+    if(!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{16}$/.test(code))return;
+    if(liveApi){
+      toast("🔴 Afeeraa LIVE biraa si ga'eera — dura LIVE amma jiru cufi");
+      return;
+    }
+    var c=(typeof findContact==="function")?findContact(p.from):null;
+    livePendingInvite={code:code,from:p.from,callId:p.callId,
+      hostName:c?contactName(c):"Host",at:Date.now()};
+    renderLivePendingInvite();
+    showLiveInviteBanner();
+    if(typeof beep==="function")beep();
+    if(typeof barakaNotify==="function")
+      barakaNotify("🔴 LIVE afeeraa",
+        livePendingInvite.hostName+" LIVE isaa si afeereera — tuqiitii seeni",
+        "baraka-live");
+    if(typeof addInbox==="function")
+      addInbox("live","🔴 "+livePendingInvite.hostName+" — LIVE afeeraa",
+        "LIVE isaa seeniitii guest ta'i. Koodiin hin jiru.","live",
+        "live-invite-"+p.callId);
+    /* Maqaa host profile server irraa mirkaneessi */
+    if(typeof sb!=="undefined"&&sb&&sb.from){
+      sb.from("profiles").select("id,name,handle,avatar_url")
+        .eq("id",p.from).maybeSingle().then(function(res){
+          if(!res||!res.data||!livePendingInvite||
+             livePendingInvite.callId!==p.callId)return;
+          livePendingInvite.hostName=contactName(res.data);
+          renderLivePendingInvite();showLiveInviteBanner();
+        },function(){});
+    }
+  }else if(p.type==="accept"){
+    var a=liveInvited[p.from];
+    if(a){a.state="joining";renderLiveFriendList()}
+    toast("🔴 "+((a&&a.name)||"Guest")+
+      " afeeraa simateera — seenaa jira, gaaffiin isaa 👥 keessatti "+
+      "mul'ata, ⬆ Ol galchi tuqta",7000);
+  }else if(p.type==="decline"){
+    var d=liveInvited[p.from];
+    if(d){d.state="declined";renderLiveFriendList()}
+    toast("📴 "+((d&&d.name)||"Guest")+" afeeraa LIVE hin simanne");
+  }else if(p.type==="cancel"){
+    if(livePendingInvite&&livePendingInvite.callId===p.callId){
+      clearLivePendingInvite();
+      toast("🔴 LIVE xumurameera — afeeraan cufameera");
+    }
+  }
+}
 $("liveRoseBtn").addEventListener("click",function(){
   if(!effLiveSetting("gifts")){toast("🎁 Kennaan cufameera");return}
   sendGift("rose",false)});
@@ -6823,7 +7140,7 @@ function renderLiveGuests(){
         :(st.micMuted?"🔇 Mic cufameera":"🎤 Mic banameera"))+
       " · "+(speaking?"🎤 Haasa'aa jira"
         :(st.stage===false?"👂 Dhaggeeffata":"👂 Dhaggeeffata"))+
-      (liveHandUp[id]?" · ✋ Harka ol kaaseera":"");
+      (liveHandUp[id]?" · 🙋 Guest ta'uuf gaafateera — ⬆ Ol galchi":"");
     html+='<div class="live-guest-row'+(speaking?" speaking":"")+
       (liveDominantId===id?" dominant":"")+'" data-guest-row="'+esc(id)+'">'+
       '<span class="g-ava">'+esc(initials(nm))+'</span>'+
@@ -6842,6 +7159,14 @@ function renderLiveGuests(){
         '</span>':"")+
       '</div>';
   });
+  /* Guest gad buufame (ilaalaa): teessoo guest gaafachuu danda'a */
+  if(!host&&liveStageDown){
+    html='<button class="live-request-btn" type="button" '+
+      'data-live-request-seat="1"'+(liveSeatRequested?" disabled":"")+'>'+
+      (liveSeatRequested
+        ?"🙋 Gaaffiin kee ergamera — host eegi"
+        :"⬆ Guest ta'uuf gaafadhu")+'</button>'+html;
+  }
   var anyGuest=Object.keys(liveKnocking).length||
     Object.keys(liveParticipants).filter(function(id){
       return id!==liveHostId}).length;
@@ -6851,7 +7176,8 @@ function renderLiveGuests(){
       '🎤 yeroo haasaa kennita.</p>';
   $("liveGuestsList").innerHTML=html;
   $("liveViewerCount").textContent=liveGuestCount()+"/"+liveGuestMax();
-  var knock=Object.keys(liveKnocking).length,badge=$("liveKnockBadge");
+  var knock=Object.keys(liveKnocking).length+
+    (host?Object.keys(liveHandUp).length:0),badge=$("liveKnockBadge");
   badge.hidden=!knock;badge.textContent=knock;
   renderLiveSeats();
   renderLiveTurn();
@@ -6874,6 +7200,17 @@ $("liveGuestsList").addEventListener("click",function(e){
       down=e.target.closest("[data-live-down]"),
       turn=e.target.closest("[data-live-turn]"),
       turnHost=e.target.closest("[data-live-turn-host]");
+  var reqSeat=e.target.closest("[data-live-request-seat]");
+  if(reqSeat){
+    if(liveSeatRequested)return;
+    liveSeatRequested=true;
+    liveSendTo(liveHostId,{type:"guest-request",
+      name:liveMyName||myDisplayName});
+    liveSend({type:"guest-request",name:liveMyName||myDisplayName});
+    renderLiveGuests();
+    toast("🙋 Gaaffiin kee host ga'eera — yoo si ol galche teessoo guest irra teessa");
+    return;
+  }
   if(!liveApi)return;
   if(admit&&liveRoomFull()){
     toast("👥 Guest room guutameera — "+liveGuestMax()+"/"+liveGuestMax()+
@@ -7104,6 +7441,15 @@ function ensureLiveCam(token){
 function endLive(silent){
   if(liveEnding)return;
   liveEnding=true;
+  /* Afeeraa hin deebifamne cufi: guest banner isaa bada */
+  if(liveMode==="host"&&typeof sendCallSignal==="function"){
+    Object.keys(liveInvited).forEach(function(id){
+      var inv=liveInvited[id];
+      if(inv&&(inv.state==="invited"||inv.state==="sending"))
+        sendCallSignal(id,{type:"cancel",callId:inv.callId});
+    });
+  }
+  liveInvited={};liveSeatRequested=false;
   /* Session durii timer/stream isaa LIVE itti aanu akka hin
      tuqneef adda baasi — video lammaffaas akka banamu. */
   liveSessionSeq++;
@@ -7364,7 +7710,7 @@ function joinLive(code,name,mode){
         if(!liveApi||liveMode!=="host")return;
         try{liveApi.executeCommand("toggleLobby",true);liveLobbyOn=true;
           if(!lobbyAnnounced){lobbyAnnounced=true;
-            toast("🔴 LIVE jalqabeera! Balballi banameera — guest afeeri, dhufu seensisi");
+            toast("🔴 LIVE jalqabeera! 👥 tuqiitii hiriyoota Baraka afeeri");
             openLiveInvite();
           }
         }catch(err){}
@@ -7405,6 +7751,9 @@ function joinLive(code,name,mode){
       return;
     }
     liveKnocking[e.id]=nm;
+    Object.keys(liveInvited).forEach(function(id){
+      if(liveInvited[id].name===nm)liveInvited[id].state="joining"});
+    if($("liveInviteSheet").classList.contains("on"))renderLiveFriendList();
     if(liveOwnSetting("knockSound"))beep();
     flashTitle(true);
     barakaNotify("🔔 Guest LIVE seenuuf gaafachaa jira",
@@ -7458,6 +7807,9 @@ function joinLive(code,name,mode){
     if(!e.id||e.id===liveMyId)return;
     var nm=e.displayName||e.formattedDisplayName||"Guest";
     liveParticipants[e.id]=nm;
+    Object.keys(liveInvited).forEach(function(id){
+      if(liveInvited[id].name===nm)liveInvited[id].state="joined"});
+    if($("liveInviteSheet").classList.contains("on"))renderLiveFriendList();
     if(!liveGuestState[e.id])
       liveGuestState[e.id]={stage:true,micMuted:null};
     delete liveKnocking[e.id];
@@ -7613,6 +7965,16 @@ function joinLive(code,name,mode){
           liveGuestState[senderId].stage=data.stage;
         renderLiveGuests();
       }
+      else if(data.type==="guest-request"&&liveMode==="host"&&senderId){
+        liveHandUp[senderId]=true;
+        if(liveOwnSetting("knockSound"))beep();
+        toast("🙋 "+(data.name||liveNameOf(senderId))+
+          " guest ta'uuf gaafateera — 👥 keessatti ⬆ Ol galchi");
+        closeLiveInvite();
+        $("liveGiftCard").style.display="none";
+        $("liveGuestsPanel").classList.add("on");
+        renderLiveGuests();
+      }
       else if(data.type==="turn-return"&&liveMode==="host"){
         if(senderId&&liveTurnId===senderId){
           setLiveTurn(liveMyId,{quiet:true});
@@ -7651,15 +8013,8 @@ $("liveStartBtn").addEventListener("click",function(){
   if(inRoom){toast("Dura call amma jiru cufi");return}
   joinLive(generateRoomCode(),myDisplayName==="Keessummaa Baraka"?"Mohamedawel":myDisplayName,"host");
 });
-$("liveJoinBtn").addEventListener("click",function(){
-  var name=$("liveGuestName").value.trim(),
-      code=normalizeCode($("liveGuestCode").value);
-  if(!name){toast("Dura maqaa kee galchi");$("liveGuestName").focus();return}
-  if(!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{16}$/.test(code)){
-    toast("Koodii LIVE sirriitti galchi (fakkeenya: ABCD-EFGH-JKLM-NPQR)");
-    $("liveGuestCode").focus();return}
-  joinLive(code,name,"guest");
-});
+$("liveJoinBtn").addEventListener("click",joinPendingLive);
+$("liveDeclineBtn").addEventListener("click",declinePendingLive);
 $("liveFollowBtn").addEventListener("click",toggleFollowBaraka);
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
@@ -9323,8 +9678,11 @@ function onSignalRow(row){
     try{sb.from("call_signals").delete().eq("id",row.id)
       .then(function(){},function(){})}catch(e){}
   }else if(row.created_at&&
-      Date.now()-new Date(row.created_at).getTime()>70000){
-    return; /* invite dulloomaa — bilbilli xumurameera */
+      Date.now()-new Date(row.created_at).getTime()>
+        ((String(row.call_id||"").indexOf("live-")===0||
+          String(row.room||"").indexOf("BarakaLive-")===0)
+          ?1200000:70000)){
+    return; /* invite dulloomaa — bilbilli/LIVE xumurameera */
   }
   handleCallSignal({from:row.from_id,type:row.type,
     callId:row.call_id,room:row.room,video:!!row.video});
@@ -9334,10 +9692,10 @@ async function fetchRecentSignals(id){
      subscribe xumuramuu dura invite argamuu qaba. */
   if(!id||typeof sb==="undefined"||!sb||id!==myCallId())return;
   try{
-    var since=new Date(Date.now()-90000).toISOString();
+    var since=new Date(Date.now()-1200000).toISOString();
     var res=await sb.from("call_signals").select("*")
       .eq("to_id",id).gte("created_at",since)
-      .order("created_at",{ascending:true}).limit(20);
+      .order("created_at",{ascending:true}).limit(30);
     if(res.error)throw res.error;
     if(privateUnavailable){privateUnavailable=false;renderContacts()}
     /* Cancel dura ilaali: bilbilli cufame invite isaa hin deebisu. */
@@ -9345,7 +9703,7 @@ async function fetchRecentSignals(id){
       var rank=function(r){return r.type==="cancel"?0:1};
       return rank(a)-rank(b)});
     rows.forEach(onSignalRow);
-    var stale=new Date(Date.now()-180000).toISOString();
+    var stale=new Date(Date.now()-1500000).toISOString();
     sb.from("call_signals").delete().eq("to_id",id)
       .lt("created_at",stale).then(function(){},function(){});
   }catch(e){
@@ -9470,6 +9828,18 @@ function showProvisionalCall(p){
 }
 function checkPendingCallOpen(){
   if(!pendingCallOpen)return;
+  if(String(pendingCallOpen.callId||"").indexOf("live-")===0){
+    /* Push afeeraa LIVE: ring bilbilaa hin jiru, invite server irraa fidi */
+    var liveFrom=pendingCallOpen.from,liveName=pendingCallOpen.name;
+    pendingCallOpen=null;
+    if(myCallId()){startCallSignaling();fetchRecentSignals(myCallId())}
+    setTimeout(function(){
+      if(!livePendingInvite&&myCallId())fetchRecentSignals(myCallId());
+    },2500);
+    toast("🔴 Afeeraa LIVE"+(liveName?" — "+liveName:"")+
+      " fe'amaa jira…");
+    return;
+  }
   showProvisionalCall(pendingCallOpen);
   if(myCallId()){
     startCallSignaling();
@@ -9523,6 +9893,12 @@ function resolveIncomingCall(p){
 }
 function handleCallSignal(p){
   if(!p||!p.from||p.from===myCallId())return;
+  /* Afeeraa LIVE bilbila miti: banner Seeni/Didi mul'ata, ring hin jiru */
+  if(String(p.callId||"").indexOf("live-")===0||
+     String(p.room||"").indexOf("BarakaLive-")===0){
+    if(typeof handleLiveSignal==="function")handleLiveSignal(p);
+    return;
+  }
   if(p.type==="invite"){
     if(!/^BarakaCall-[A-Z0-9]{32}$/.test(String(p.room||"")))return;
     if(seenCallIds[p.callId])return;
@@ -9660,6 +10036,20 @@ try{
         ?"@"+String(callQ.get("handle")).replace(/^@/,"").slice(0,30):"",
       video:callQ.get("video")==="1",photo:""};
     checkPendingCallOpen();
+    try{history.replaceState(null,"",
+      location.pathname+location.hash)}catch(e){}
+  }
+  /* Linkii LIVE: ?live=…&host=… — tuqee seena, koodii hin galchu.
+     Account hin seene yoo ta'e login dura mul'ata, seensaan booda
+     afeeraan LIVE banama (sbEnter). */
+  var liveQCode=normalizeCode(callQ.get("live")||"");
+  if(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{16}$/.test(liveQCode)){
+    livePendingInvite={code:liveQCode,from:"",callId:"",
+      hostName:String(callQ.get("host")||"Host").slice(0,40),
+      at:Date.now()};
+    if(typeof renderLivePendingInvite==="function")
+      renderLivePendingInvite();
+    if(typeof openLiveEntry==="function")openLiveEntry();
     try{history.replaceState(null,"",
       location.pathname+location.hash)}catch(e){}
   }
@@ -10184,7 +10574,7 @@ var PUSH_SQL=[
    Eegumsa Baraka keessaa copy godhee Supabase keessatti paste
    godha. VAPID private key as keessa hin jiru — code kun
    Supabase env (secrets) irraa dubbisa. */
-var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\n// Secrets paste godhaman keessa mallattoo dabalataa (</...>) yoo\n// jiraate, key qulqulluu qofa baasi — secrets deebisanii galchuu\n// hin barbaachisu, Code Push qofa deploy godhaa.\nfunction cleanKey(raw: string | undefined, min: number, max: number) {\n  const tokens = String(raw || \"\").match(/[A-Za-z0-9_-]+/g) || [];\n  const inRange = tokens.filter((t) => t.length >= min && t.length <= max);\n  if (inRange.length) {\n    return inRange.sort((a, b) => b.length - a.length)[0];\n  }\n  // Key mallattoo waliin walitti maxxanee dheerate yoo ta'e,\n  // jalqaba isaa dheerina sirrii (87 / 43) qabu baasi.\n  for (const t of tokens) {\n    if (t.length > max) return t.slice(0, max === 90 ? 87 : 43);\n  }\n  return \"\";\n}\nfunction cleanSubject(raw: string | undefined) {\n  const m = String(raw || \"\").match(/(?:https?:\\/\\/|mailto:)[^\\s\"'<>]+/);\n  const s = m ? m[0].replace(/[<>'\"].*$/, \"\").replace(/[.,;]+$/, \"\") : \"\";\n  return s || \"https://mohamedawelabrahim-png.github.io/Baraka/\";\n}\n\n// Push ergi; result dhugaa deebisi: sent / total / failed / reason.\n// Callisi hin badu — caller fi Settings result kana argu.\nasync function sendPush(\n  admin: ReturnType<typeof createClient>,\n  userId: string,\n  payload: string,\n) {\n  const { data: subs, error } = await admin\n    .from(\"push_subscriptions\")\n    .select(\"endpoint, p256dh, auth\")\n    .eq(\"user_id\", userId);\n  if (error) {\n    return { sent: 0, total: 0, failed: [], reason: \"db: \" + error.message };\n  }\n  if (!subs || subs.length === 0) {\n    return { sent: 0, total: 0, failed: [], reason: \"no-subscription\" };\n  }\n  const pub = cleanKey(Deno.env.get(\"VAPID_PUBLIC_KEY\"), 80, 90);\n  const priv = cleanKey(Deno.env.get(\"VAPID_PRIVATE_KEY\"), 40, 50);\n  const subject = cleanSubject(Deno.env.get(\"VAPID_SUBJECT\"));\n  if (!pub || !priv) {\n    return { sent: 0, total: subs.length, failed: [], reason: \"vapid-missing\" };\n  }\n  try {\n    webpush.setVapidDetails(subject, pub, priv);\n  } catch (e) {\n    return {\n      sent: 0,\n      total: subs.length,\n      failed: [],\n      reason: \"vapid: \" + String(e).slice(0, 140),\n    };\n  }\n  let sent = 0;\n  const failed: unknown[] = [];\n  await Promise.all(subs.map(async (s) => {\n    try {\n      await webpush.sendNotification(\n        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },\n        payload,\n        { TTL: 60, urgency: \"high\" },\n      );\n      sent++;\n    } catch (e) {\n      const status = (e as { statusCode?: number })?.statusCode;\n      failed.push(status || String(e).slice(0, 100));\n      if (status === 404 || status === 410) {\n        await admin.from(\"push_subscriptions\")\n          .delete().eq(\"endpoint\", s.endpoint);\n      }\n    }\n  }));\n  return {\n    sent,\n    total: subs.length,\n    failed,\n    reason: sent > 0 ? \"ok\" : \"send-failed\",\n  };\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const admin = createClient(supabaseUrl, serviceKey);\n\n    // Yaalii: Settings \"Bilbila dhaga'uu bani\" push dhugaa ofiif erga.\n    if (body.action === \"test\") {\n      const payload = JSON.stringify({\n        title: \"Baraka — Yaalii bilbilaa ✓\",\n        body: \"Push hojjetaa jira ✓ Baraka cufamees, data yoo jiraate bilbilli si ga'a.\",\n        tag: \"baraka-test\",\n        type: \"test\",\n      });\n      return json(await sendPush(admin, user.id, payload));\n    }\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    // Invite odeeffannoo qofa — push hin dhaabu. Simataan client\n    // dulloomaa invite row battalumatti haquu danda\'a, yookiin\n    // insert/check wal hin simne; kanaaf \"no-invite\" jedhee push\n    // dhaabuun bilbila cufa ture. Caller authenticated + to_id +\n    // call_id gahaadha; invite yoo argame video/audio qofa fudhanna,\n    // yoo hin argamne body.video fayyadamna.\n    let inviteVideo = body.video === true;\n    try {\n      const since = new Date(Date.now() - 180000).toISOString();\n      const { data: invites } = await admin\n        .from(\"call_signals\")\n        .select(\"id, video\")\n        .eq(\"from_id\", user.id)\n        .eq(\"to_id\", toId)\n        .eq(\"call_id\", callId)\n        .eq(\"type\", \"invite\")\n        .gte(\"created_at\", since)\n        .limit(1);\n      if (invites && invites.length > 0) {\n        inviteVideo = !!invites[0].video;\n      }\n    } catch (_e) {\n      // Invite hin argamne — push itti fufa, hin dhaabatu.\n    }\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name, handle\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const payload = JSON.stringify({\n      title: `Baraka — ${name} siif bilbilaa jira`,\n      body: inviteVideo\n        ? \"🎥 Video Call — tuqiitii simi\"\n        : \"📞 Audio Call — tuqiitii simi\",\n      tag: \"baraka-call\",\n      type: \"call\",\n      call_id: callId,\n      from_id: user.id,\n      name: name,\n      handle: String(profile?.handle || \"\"),\n      video: inviteVideo,\n    });\n    return json(await sendPush(admin, toId, payload));\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
+var PUSH_CODE="import { createClient } from \"npm:@supabase/supabase-js@2\";\nimport webpush from \"npm:web-push@3.6.7\";\n\nconst cors = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Headers\":\n    \"authorization, x-client-info, apikey, content-type\",\n};\n\nfunction json(body: unknown, status = 200) {\n  return new Response(JSON.stringify(body), {\n    status,\n    headers: { ...cors, \"Content-Type\": \"application/json\" },\n  });\n}\n\n// Secrets paste godhaman keessa mallattoo dabalataa (</...>) yoo\n// jiraate, key qulqulluu qofa baasi — secrets deebisanii galchuu\n// hin barbaachisu, Code Push qofa deploy godhaa.\nfunction cleanKey(raw: string | undefined, min: number, max: number) {\n  const tokens = String(raw || \"\").match(/[A-Za-z0-9_-]+/g) || [];\n  const inRange = tokens.filter((t) => t.length >= min && t.length <= max);\n  if (inRange.length) {\n    return inRange.sort((a, b) => b.length - a.length)[0];\n  }\n  // Key mallattoo waliin walitti maxxanee dheerate yoo ta'e,\n  // jalqaba isaa dheerina sirrii (87 / 43) qabu baasi.\n  for (const t of tokens) {\n    if (t.length > max) return t.slice(0, max === 90 ? 87 : 43);\n  }\n  return \"\";\n}\nfunction cleanSubject(raw: string | undefined) {\n  const m = String(raw || \"\").match(/(?:https?:\\/\\/|mailto:)[^\\s\"'<>]+/);\n  const s = m ? m[0].replace(/[<>'\"].*$/, \"\").replace(/[.,;]+$/, \"\") : \"\";\n  return s || \"https://mohamedawelabrahim-png.github.io/Baraka/\";\n}\n\n// Push ergi; result dhugaa deebisi: sent / total / failed / reason.\n// Callisi hin badu — caller fi Settings result kana argu.\nasync function sendPush(\n  admin: ReturnType<typeof createClient>,\n  userId: string,\n  payload: string,\n) {\n  const { data: subs, error } = await admin\n    .from(\"push_subscriptions\")\n    .select(\"endpoint, p256dh, auth\")\n    .eq(\"user_id\", userId);\n  if (error) {\n    return { sent: 0, total: 0, failed: [], reason: \"db: \" + error.message };\n  }\n  if (!subs || subs.length === 0) {\n    return { sent: 0, total: 0, failed: [], reason: \"no-subscription\" };\n  }\n  const pub = cleanKey(Deno.env.get(\"VAPID_PUBLIC_KEY\"), 80, 90);\n  const priv = cleanKey(Deno.env.get(\"VAPID_PRIVATE_KEY\"), 40, 50);\n  const subject = cleanSubject(Deno.env.get(\"VAPID_SUBJECT\"));\n  if (!pub || !priv) {\n    return { sent: 0, total: subs.length, failed: [], reason: \"vapid-missing\" };\n  }\n  try {\n    webpush.setVapidDetails(subject, pub, priv);\n  } catch (e) {\n    return {\n      sent: 0,\n      total: subs.length,\n      failed: [],\n      reason: \"vapid: \" + String(e).slice(0, 140),\n    };\n  }\n  let sent = 0;\n  const failed: unknown[] = [];\n  await Promise.all(subs.map(async (s) => {\n    try {\n      await webpush.sendNotification(\n        { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },\n        payload,\n        { TTL: 60, urgency: \"high\" },\n      );\n      sent++;\n    } catch (e) {\n      const status = (e as { statusCode?: number })?.statusCode;\n      failed.push(status || String(e).slice(0, 100));\n      if (status === 404 || status === 410) {\n        await admin.from(\"push_subscriptions\")\n          .delete().eq(\"endpoint\", s.endpoint);\n      }\n    }\n  }));\n  return {\n    sent,\n    total: subs.length,\n    failed,\n    reason: sent > 0 ? \"ok\" : \"send-failed\",\n  };\n}\n\nDeno.serve(async (req) => {\n  if (req.method === \"OPTIONS\") {\n    return new Response(\"ok\", { headers: cors });\n  }\n  try {\n    const supabaseUrl = Deno.env.get(\"SUPABASE_URL\")!;\n    const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\")!;\n    const serviceKey = Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")!;\n    const userClient = createClient(supabaseUrl, anonKey, {\n      global: {\n        headers: { Authorization: req.headers.get(\"Authorization\") || \"\" },\n      },\n    });\n    const { data: { user }, error: authError } =\n      await userClient.auth.getUser();\n    if (authError || !user) return json({ error: \"unauthorized\" }, 401);\n\n    const body = await req.json().catch(() => ({}));\n    if (body.action === \"ping\") return json({ ok: true });\n\n    const admin = createClient(supabaseUrl, serviceKey);\n\n    // Yaalii: Settings \"Bilbila dhaga'uu bani\" push dhugaa ofiif erga.\n    if (body.action === \"test\") {\n      const payload = JSON.stringify({\n        title: \"Baraka — Yaalii bilbilaa ✓\",\n        body: \"Push hojjetaa jira ✓ Baraka cufamees, data yoo jiraate bilbilli si ga'a.\",\n        tag: \"baraka-test\",\n        type: \"test\",\n      });\n      return json(await sendPush(admin, user.id, payload));\n    }\n\n    const toId = String(body.to_id || \"\");\n    const callId = String(body.call_id || \"\");\n    if (!toId || toId === user.id || !callId) {\n      return json({ error: \"bad request\" }, 400);\n    }\n\n    // Eegumsa: push invite dhugaa qofaaf ergama. Invite row\n    // call_signals keessatti caller -> recipient, call_id waliin,\n    // yeroo dhiyoo uumame jiraachuu qaba; yoo hin jirre push hin\n    // ergamu (spam notification dhorka). Client haaraan invite row\n    // hanga simatamu/didamu hin haqu, kanaaf bilbilli hin badu.\n    const isLiveInvite = callId.startsWith(\"live-\");\n    const since = new Date(\n      Date.now() - (isLiveInvite ? 1200000 : 180000)).toISOString();\n    const { data: invites, error: inviteError } = await admin\n      .from(\"call_signals\")\n      .select(\"id, video\")\n      .eq(\"from_id\", user.id)\n      .eq(\"to_id\", toId)\n      .eq(\"call_id\", callId)\n      .eq(\"type\", \"invite\")\n      .gte(\"created_at\", since)\n      .limit(1);\n    if (inviteError || !invites || invites.length === 0) {\n      return json({ sent: 0, total: 0, failed: [], reason: \"no-invite\" });\n    }\n    const inviteVideo = !!invites[0].video;\n    // Rate limit: nama tokkoof daqiiqaa 5 keessatti afeeraa adda\n    // addaa 4 ol push hin ergamu (bilbila irra deebi'ee ring ta'u\n    // call_id tokkoon lakkaa'ama, hin dhorkamu).\n    const rlSince = new Date(Date.now() - 300000).toISOString();\n    const { data: recent } = await admin\n      .from(\"call_signals\")\n      .select(\"call_id\")\n      .eq(\"from_id\", user.id)\n      .eq(\"to_id\", toId)\n      .eq(\"type\", \"invite\")\n      .gte(\"created_at\", rlSince)\n      .limit(30);\n    const distinct = new Set((recent || []).map((r) => r.call_id));\n    if (distinct.size > 4) {\n      return json({ sent: 0, total: 0, failed: [], reason: \"rate-limited\" });\n    }\n\n    const { data: profile } = await admin\n      .from(\"profiles\")\n      .select(\"name, handle\")\n      .eq(\"id\", user.id)\n      .maybeSingle();\n    const name = String(profile?.name || \"Baraka\").slice(0, 40);\n\n    const isLive = callId.startsWith(\"live-\");\n    const payload = JSON.stringify({\n      title: isLive\n        ? `Baraka — ${name} LIVE isaa si afeereera`\n        : `Baraka — ${name} siif bilbilaa jira`,\n      body: isLive\n        ? \"🔴 LIVE seeniitii guest ta'i — tuqiitii seeni\"\n        : inviteVideo\n          ? \"🎥 Video Call — tuqiitii simi\"\n          : \"📞 Audio Call — tuqiitii simi\",\n      tag: isLive ? \"baraka-live\" : \"baraka-call\",\n      type: isLive ? \"live\" : \"call\",\n      call_id: callId,\n      from_id: user.id,\n      name: name,\n      handle: String(profile?.handle || \"\"),\n      video: inviteVideo,\n    });\n    return json(await sendPush(admin, toId, payload));\n  } catch (e) {\n    return json({ error: String(e) }, 500);\n  }\n});\n";
 var pushReg=null,pushSavedFor="",pushBusy=false,pushServerOk=null,
   pushTestOk=null,pushSavedState=null,pushSaveError="",pushTestMsg="",
   pushEnsuring=null,pushEnsureFor="",pushLastEnsureAt=0;
@@ -12498,9 +12888,7 @@ function renderOwner(){
           .replace("{n}",callPeople):ot("callNone")),
         inRoom?'<button class="btn" type="button" data-owner-act="return-call">'+esc(ot("returnCall"))+'</button>':"")+
       ownerRow(ot("live"),esc(liveApi?(liveMode==="host"?ot("liveHost"):ot("liveGuest"))
-          .replace("{n}",liveViewers).replace("{h}",liveHearts):ot("liveNone"))+
-          (liveApi&&liveCodeStr?'<br>'+esc(ot("liveCode"))+': <span class="owner-code">'+
-            esc(groupCode(liveCodeStr))+'</span>':""),
+          .replace("{n}",liveViewers).replace("{h}",liveHearts):ot("liveNone")),
         '<button class="btn end" type="button" data-owner-act="live">'+esc(ot("openLive"))+'</button>')+
       ownerRow(ot("adsEst"),calcTxt&&calcTxt!=="—"?esc(calcTxt)+" · "+esc(ot("adsEstSub")):esc(ot("adsEstNone")),
         '<button class="btn ghost" type="button" data-owner-act="ads">'+esc(ot("goAds"))+'</button>')+
@@ -17064,6 +17452,13 @@ async function sbEnter(user,announce){
   if(typeof startCallSignaling==="function"){
     startCallSignaling();loadContacts(true)}
   if(typeof checkPendingCallOpen==="function")checkPendingCallOpen();
+  if(typeof livePendingInvite!=="undefined"&&livePendingInvite&&
+     typeof liveApi!=="undefined"&&!liveApi&&
+     typeof openLiveEntry==="function"){
+    openLiveEntry();
+    toast("🔴 "+(livePendingInvite.hostName||"Host")+
+      " LIVE isaa si afeereera — 🔴 LIVE Seeni tuqi",7000);
+  }
   /* Seensa haaraa booda Home; session yaadatame yeroo banamu
      Home duraan banameera — nama fuula biraa seene hin deebisu */
   if(announce&&!$("viewCalls").classList.contains("on")){
