@@ -2667,6 +2667,108 @@ body.baraka-dark .login-wrap input{background:#262626;color:#fff;border-color:#3
 .job-del{background:transparent;color:#e5484d;border:1.5px solid #f3c2c4;
   flex:0 0 auto}
 .job-del.armed{background:#e5484d;color:#fff;border-color:#e5484d}
+
+/* ===== 🧭 KARAA SAGALEE — Chat location navigation ===== */
+button.loc-card{width:100%;border:0;font:inherit;text-align:start;
+  cursor:pointer}
+.loc-card .loc-start{color:#0b6b4f;font-weight:900;margin-top:3px;
+  font-size:.92rem}
+.app.app-dark .loc-card .loc-start{color:#3ddc97}
+.nav-ov{position:fixed;inset:0;z-index:120;max-width:540px;margin:0 auto;
+  background:#f6f9f7;color:#13231e;display:flex;flex-direction:column;
+  box-shadow:0 0 70px rgba(0,0,0,.55)}
+.nav-ov[hidden]{display:none!important}
+body.baraka-dark .nav-ov{background:#101613;color:#f2f2f2}
+.nav-head{flex:none;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;
+  background:#073f34;color:#fff}
+.nav-head b{flex:1;min-width:0;font-family:Sora,Manrope,sans-serif;
+  font-size:1.12rem}
+.nav-x{border:0;background:rgba(255,255,255,.14);color:#fff;width:44px;
+  height:44px;border-radius:50%;font-size:1.1rem;flex:none;
+  display:grid;place-items:center;padding:0}
+.nav-x:active{transform:scale(.93)}
+.nav-banner{flex:none;display:flex;align-items:center;gap:12px;
+  margin:10px 12px 0;background:#0d7a5c;color:#fff;border-radius:18px;
+  padding:13px 14px;box-shadow:inset 0 0 0 2px rgba(244,201,93,.75)}
+.nav-banner[hidden]{display:none!important}
+.nav-arrow{font-size:2.1rem;line-height:1;flex:none}
+.nav-banner-txt{flex:1;min-width:0}
+.nav-banner-txt b{display:block;font-size:1.12rem;line-height:1.35;
+  overflow-wrap:anywhere}
+.nav-banner-txt span{display:block;font-weight:800;color:#ffe9b0;
+  margin-top:2px}
+.nav-repeat{border:0;background:rgba(255,255,255,.16);color:#fff;
+  width:48px;height:48px;border-radius:50%;font-size:1.25rem;flex:none;
+  display:grid;place-items:center;padding:0}
+.nav-repeat:active{transform:scale(.93)}
+.nav-mapwrap{flex:1;min-height:180px;position:relative;margin:10px 12px 0;
+  border-radius:18px;overflow:hidden;border:2px solid #cfe3d6}
+body.baraka-dark .nav-mapwrap{border-color:#1f4d3a}
+#navMap{position:absolute;inset:0;width:100%;height:100%;
+  touch-action:none;display:block}
+.nav-mapbtns{position:absolute;top:10px;inset-inline-end:10px;
+  display:flex;flex-direction:column;gap:8px}
+.nav-mapbtns button{border:0;width:46px;height:46px;border-radius:50%;
+  background:#fff;color:#073f34;font-size:1.3rem;font-weight:900;
+  box-shadow:0 3px 10px rgba(0,0,0,.3);display:grid;place-items:center;
+  padding:0}
+.nav-mapbtns button:active{transform:scale(.93)}
+body.baraka-dark .nav-mapbtns button{background:#1f2c34;color:#e9f5ee}
+.nav-attr{position:absolute;bottom:6px;inset-inline-end:8px;
+  font-size:.66rem;font-weight:700;color:#3d5548;
+  background:rgba(255,255,255,.75);border-radius:6px;padding:2px 6px}
+body.baraka-dark .nav-attr{background:rgba(0,0,0,.55);color:#cfe3d6}
+.nav-sheet{flex:none;max-height:52dvh;overflow-y:auto;
+  padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px),
+  var(--bottom-padding,0px)))}
+.nav-status{font-weight:900;font-size:1.02rem;line-height:1.5;
+  text-align:center}
+.nav-chips{display:flex;gap:8px;margin-top:11px}
+.nav-chips button{flex:1;min-width:0;border:1.5px solid #cfe3d6;
+  background:#eef7f1;color:#073f34;border-radius:999px;padding:11px 6px;
+  font-weight:900;font-size:.9rem;min-height:48px}
+.nav-chips button.sel{background:#0d7a5c;border-color:#e39a2d;color:#fff;
+  box-shadow:inset 0 0 0 1.5px rgba(244,201,93,.85)}
+.nav-chips button:active{transform:scale(.97)}
+body.baraka-dark .nav-chips button{background:#1e2a24;color:#e9f5ee;
+  border-color:#2c4438}
+body.baraka-dark .nav-chips button.sel{background:#0d7a5c;color:#fff}
+.nav-voice-note{margin:10px 2px 0;color:#7a5510;font-weight:700;
+  line-height:1.55;font-size:.88rem}
+body.baraka-dark .nav-voice-note{color:#ffd98a}
+.nav-steps{margin-top:12px;display:flex;flex-direction:column}
+.nav-step{display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:12px;border-bottom:1px solid #e2ece5}
+body.baraka-dark .nav-step{border-color:#24352c}
+.nav-step.cur{background:#e7f6ee;box-shadow:inset 0 0 0 1.5px #0d7a5c}
+body.baraka-dark .nav-step.cur{background:#123528}
+.nav-step-ic{font-size:1.25rem;flex:none;width:32px;text-align:center}
+.nav-step-txt{flex:1;min-width:0;font-weight:750;line-height:1.45;
+  overflow-wrap:anywhere}
+.nav-step-dist{flex:none;font-weight:850;color:#5d7068;font-size:.86rem}
+body.baraka-dark .nav-step-dist{color:#a8adb5}
+.nav-start{width:100%;border:0;border-radius:999px;background:#0d7a5c;
+  color:#fff;font-weight:900;font-size:1.12rem;padding:17px;
+  min-height:60px;margin-top:14px;
+  box-shadow:inset 0 0 0 2px rgba(244,201,93,.85),
+  0 8px 20px rgba(13,122,92,.35)}
+.nav-start.stop{background:#d81b3a}
+.nav-start:disabled{background:#bcc0c4;box-shadow:none}
+.nav-start:active{transform:scale(.98)}
+.nav-row2{display:flex;gap:10px;margin-top:11px}
+.nav-retry{flex:1;border:1.5px solid #e39a2d;background:#fff7e6;
+  color:#7a5510;border-radius:999px;font-weight:900;padding:13px;
+  min-height:52px}
+.nav-retry[hidden]{display:none!important}
+body.baraka-dark .nav-retry{background:#2a2110;color:#ffd98a}
+.nav-google{flex:1;text-align:center;text-decoration:none;
+  border:1.5px solid #cfe3d6;background:#eef7f1;color:#073f34;
+  border-radius:999px;font-weight:900;padding:13px;min-height:52px;
+  display:inline-flex;align-items:center;justify-content:center}
+body.baraka-dark .nav-google{background:#123528;color:#9fe8c0;
+  border-color:#1f4d3a}
+
 </style>
 </head>
 <body>
@@ -8330,6 +8432,12 @@ function renderThread(scrollBottom){
   else body.scrollTop=prevTop+(body.scrollHeight-prevH);
 }
 $("threadBody").addEventListener("click",function(e){
+  var nv=e.target.closest("[data-nav-open]");
+  if(nv){
+    var pp=String(nv.dataset.navOpen||"").split(",");
+    if(typeof openNav==="function")openNav(pp[0],pp[1]);
+    return;
+  }
   var im=e.target.closest("[data-img-open]");
   if(im){
     var mm=null;
@@ -8663,16 +8771,20 @@ function voiceBubbleHtml(m,mine){
 function locationBubbleHtml(m,mine){
   var lat=Number(m.latitude),lng=Number(m.longitude);
   var ok=isFinite(lat)&&isFinite(lng);
-  var href=ok?"https://maps.google.com/?q="+lat+","+lng:"#";
+  /* Location tuqnaan kaartaan karaa banama — ▶ Start tuqtee
+     deemuu yeroo eegaltu sagaleen karaa sitti hima. */
   return '<div class="t-bubble loc-bubble">'+
-    '<a class="loc-card" href="'+href+'" target="_blank" '+
-      'rel="noopener noreferrer" '+
-      'aria-label="Location kaartaa irratti bani">'+
+    (ok?'<button class="loc-card" type="button" data-nav-open="'+
+      lat+','+lng+'" aria-label="Location — kaartaa karaa bani, '+
+      'Start tuqii sagaleedhaan deemi">'
+      :'<div class="loc-card">')+
       '<span class="loc-pin"><svg class="ic"><use href="#i-pin"/>'+
       '</svg></span>'+
       '<span class="loc-txt"><b>📍 Location</b><span>'+
         (ok?lat.toFixed(5)+", "+lng.toFixed(5):"")+'</span>'+
-        '<span class="loc-open">Kaartaa bani ↗</span></span></a>'+
+        (ok?'<span class="loc-start">▶ Start — karaa '+
+          'sagaleedhaan deemi 🧭</span>':"")+
+      '</span>'+(ok?'</button>':'</div>')+
     '<span class="loc-meta">'+msgMetaHtml(m,mine)+'</span></div>';
 }
 function isMsgSetupError(e){
@@ -15021,6 +15133,12 @@ function renderSettings(){
     '<div class="set-group">🌍 App</div>'+
     setRow("lang","🌍","Afaan / Language",
       lang==="om"?"Afaan Oromoo":(lang==="en"?"English":"العربية"))+
+    setRow("nav-lang","🧭","Sagalee karaa (navigation voice)",
+      "Chat location tuqtee ▶ Start yoo goote sagaleen kun karaa "+
+      "sitti hima — tuqiitii jijjiiri: Afaan Oromoo / English / العربية",
+      '<b style="white-space:nowrap">'+
+      esc(typeof navLangLabel==="function"?navLangLabel()
+        :"Afaan Oromoo")+'</b>')+
     toggleRow("dark",ttSettings.dark?"🌙":"☀️","Halkan / Guyyaa",
       ttSettings.dark?"🌙 Halkan — Baraka guutuun gurraacha"
                      :"☀️ Guyyaa — Baraka adii, magariisa fi warqee",
@@ -15110,6 +15228,9 @@ $("settingsBody").addEventListener("click",function(e){
     setNetMode(order[(order.indexOf(netModePref)+1)%3],true);
     renderSettings();return}
   if(act==="lang"){cycleLang();renderSettings();return}
+  if(act==="nav-lang"){
+    if(typeof cycleNavLang==="function")cycleNavLang();
+    renderSettings();return}
   if(act==="install"){openInstall();return}
   if(act==="clear"){
     document.querySelectorAll(".short-card").forEach(function(c){
@@ -17635,6 +17756,862 @@ $("loginForm").addEventListener("submit",async function(e){
     $("loginGuest").hidden=false;
   });
 })();
+
+/* ===== 🧭 KARAA SAGALEE (Chat location navigation) =====
+   Chat keessatti 📍 location tuqnaan kaartaan karaa banama:
+   ▶ Start tuqtee deemuu yeroo eegaltu sagaleen Afaan Oromoo /
+   English / العربية karaa itti deemtu sitti hima (garagali
+   bitaa/mirga, meetira meeqa booda, geesseetta). Karaa dhugaa
+   OSRM bilisaa (OpenStreetMap) irraa dhufa, GPS bilbilaa si
+   hordofa, karaa irraa yoo baate karaa haaraa barbaada.
+   Afaan sagalee Settings keessatti filatama (kuufama), kaartaa
+   keessattis jijjiiramuu danda'a. Google Maps filannoo biraa. */
+var NAV_LANG_KEY="baraka-nav-lang-v1";
+var navLangPref=null;
+try{var _nl=localStorage.getItem(NAV_LANG_KEY);
+  if(_nl==="om"||_nl==="en"||_nl==="ar")navLangPref=_nl;}catch(e){}
+function navLang(){return navLangPref||lang||"om"}
+function navLangLabel(){
+  var l=navLang();
+  return l==="en"?"English":(l==="ar"?"العربية":"Afaan Oromoo");}
+function navSetLang(l){
+  if(l!=="om"&&l!=="en"&&l!=="ar")return;
+  navLangPref=l;
+  try{localStorage.setItem(NAV_LANG_KEY,l)}catch(e){}
+}
+var NAV_T={
+om:{title:"🧭 Karaa",start:"▶ Start — Deemsa jalqabi",stop:"⏹ Dhaabi",
+  car:"🚗 Makinaa",walk:"🚶 Miilaan",google:"🗺 Google Maps bani",
+  loading:"📍 Location kee barbaadaa jira…",
+  routing:"🧭 Karaa barbaadaa jira…",
+  gpsDenied:"📍 Hayyamni location hin kennamne — browser keessatti "+
+    "location bani, ykn Google Maps fayyadami.",
+  gpsFail:"📍 Location kee argachuu hin dandeenye — GPS baniitii "+
+    "deebi'ii yaali, ykn Google Maps fayyadami.",
+  routeFail:"🧭 Karaa argachuu hin dandeenye — interneetii "+
+    "ilaaliitii deebi'ii yaali, ykn Google Maps fayyadami.",
+  retry:"↻ Deebi'ii yaali",arrived:"🎉 Geesseetta!",
+  arrivedSub:"Bakka ga'uu kee geesseetta. Nagaan jiraadhu!",
+  dest:"Bakka ga'uu",you:"Ati as jirta",min:"daqiiqaa",hr:"sa'aatii",
+  m:"meetira",km:"kiloo meetira",remain:"hafe",eta:"ga'a",
+  voiceOmMissing:"ℹ️ Sagaleen Afaan Oromoo bilbila kana irratti "+
+    "hin jiru — barreeffamni Oromoo sagalee English tiin dubbifama. "+
+    "Settings bilbilaa keessatti sagalee Oromoo yoo dabalte "+
+    "ofumaan fayyadama.",
+  reroute:"Karaa irraa baateetta — karaa haaraa barbaadaa jira.",
+  summary:function(d,t){return "Karaan "+d+", yeroo "+t+" fudhata."},
+  sample:"Sagaleen karaa Afaan Oromoo ta'eera. Yeroo deemtu "+
+    "karaa sitti hima."},
+en:{title:"🧭 Directions",start:"▶ Start — Begin trip",stop:"⏹ End",
+  car:"🚗 Driving",walk:"🚶 Walking",google:"🗺 Open Google Maps",
+  loading:"📍 Finding your location…",routing:"🧭 Finding route…",
+  gpsDenied:"📍 Location permission denied — allow location in "+
+    "your browser, or use Google Maps.",
+  gpsFail:"📍 Could not get your location — turn on GPS and "+
+    "try again, or use Google Maps.",
+  routeFail:"🧭 Could not find a route — check your internet "+
+    "and try again, or use Google Maps.",
+  retry:"↻ Try again",arrived:"🎉 You have arrived!",
+  arrivedSub:"You reached your destination. Stay safe!",
+  dest:"Destination",you:"You are here",min:"min",hr:"hr",
+  m:"meters",km:"kilometers",remain:"left",eta:"arrive",
+  voiceOmMissing:"",
+  reroute:"You left the route — finding a new route.",
+  summary:function(d,t){return "The route is "+d+", about "+t+"."},
+  sample:"Navigation voice is English. I will guide you on the way."},
+ar:{title:"🧭 الاتجاهات",start:"▶ ابدأ — ابدأ الرحلة",stop:"⏹ إنهاء",
+  car:"🚗 بالسيارة",walk:"🚶 مشياً",google:"🗺 افتح خرائط جوجل",
+  loading:"📍 جارٍ تحديد موقعك…",routing:"🧭 جارٍ البحث عن الطريق…",
+  gpsDenied:"📍 لم يُسمح بالموقع — اسمح بالموقع في المتصفح، "+
+    "أو استخدم خرائط جوجل.",
+  gpsFail:"📍 تعذر تحديد موقعك — شغّل GPS وحاول مرة أخرى، "+
+    "أو استخدم خرائط جوجل.",
+  routeFail:"🧭 تعذر إيجاد طريق — تحقق من الإنترنت وحاول مرة "+
+    "أخرى، أو استخدم خرائط جوجل.",
+  retry:"↻ حاول مرة أخرى",arrived:"🎉 لقد وصلت!",
+  arrivedSub:"وصلت إلى وجهتك. بالسلامة!",
+  dest:"الوجهة",you:"أنت هنا",min:"دقيقة",hr:"ساعة",
+  m:"متر",km:"كيلومتر",remain:"متبقٍ",eta:"الوصول",
+  voiceOmMissing:"",
+  reroute:"خرجت عن الطريق — جارٍ البحث عن طريق جديد.",
+  summary:function(d,t){return "الطريق "+d+"، حوالي "+t+"."},
+  sample:"صوت الملاحة بالعربية. سأرشدك في الطريق."}};
+function navT(){return NAV_T[navLang()]||NAV_T.om}
+function navFmtDist(m,speech){
+  var t=navT();
+  if(!isFinite(m)||m<0)m=0;
+  if(m<1000){
+    var r=speech?Math.max(10,Math.round(m/10)*10):Math.round(m);
+    return r+" "+t.m;}
+  var km=m/1000;
+  return (km>=10?Math.round(km):Math.round(km*10)/10)+" "+t.km;
+}
+function navFmtDur(sec){
+  var t=navT(),min=Math.max(1,Math.round(sec/60));
+  if(min<60)return min+" "+t.min;
+  var h=Math.floor(min/60),r=min%60;
+  return h+" "+t.hr+(r?" "+r+" "+t.min:"");
+}
+function navClock(ts){
+  var d=new Date(ts),h=d.getHours(),mi=d.getMinutes();
+  return (h<10?"0":"")+h+":"+(mi<10?"0":"")+mi;
+}
+/* Qajeelfama garagalchuu OSRM irraa afaan sadiin uumi */
+function navInstr(step,distBefore){
+  var l=navLang(),mv=step.maneuver||{},type=mv.type||"",
+      mod=mv.modifier||"",name=(step.name||"").trim(),core="";
+  var road=name?(l==="ar"?" إلى "+name:(l==="en"?" onto "+name
+    :" — karaa "+name)):"";
+  if(type==="arrive"){
+    core=l==="ar"?"لقد وصلت إلى وجهتك"
+      :(l==="en"?"You have arrived at your destination"
+      :"Geesseetta — bakka ga'uu kee asitti");
+  }else if(type==="depart"){
+    core=(l==="ar"?"ابدأ السير":(l==="en"?"Head out":"Deemsa jalqabi"))
+      +road;
+  }else if(type==="roundabout"||type==="rotary"){
+    var ex=mv.exit||1;
+    core=l==="ar"?("ادخل الدوار واخرج من المخرج رقم "+ex)
+      :(l==="en"?("At the roundabout, take exit "+ex)
+      :("Naanna'aa (roundabout) seeni, ba'aa "+ex+"ffaa ba'i"))+road;
+  }else if(type==="merge"){
+    core=(l==="ar"?"اندمج مع الطريق"
+      :(l==="en"?"Merge onto the road":"Karaa guddaatti makami"))+road;
+  }else if(mod==="uturn"){
+    core=(l==="ar"?"استدر للخلف"
+      :(l==="en"?"Make a U-turn":"Duubatti garagali"))+road;
+  }else if(mod==="left"||mod==="sharp left"||mod==="slight left"){
+    var w=l==="ar"?(mod==="slight left"?"انعطف قليلاً إلى اليسار"
+        :(mod==="sharp left"?"انعطف بحدة إلى اليسار":"انعطف يساراً"))
+      :(l==="en"?(mod==="slight left"?"Turn slightly left"
+        :(mod==="sharp left"?"Turn sharply left":"Turn left"))
+      :(mod==="slight left"?"Xiqqoo bitaatti garagali"
+        :(mod==="sharp left"?"Cimsee bitaatti garagali"
+        :"Bitaatti garagali")));
+    core=w+road;
+  }else if(mod==="right"||mod==="sharp right"||mod==="slight right"){
+    var w2=l==="ar"?(mod==="slight right"?"انعطف قليلاً إلى اليمين"
+        :(mod==="sharp right"?"انعطف بحدة إلى اليمين":"انعطف يميناً"))
+      :(l==="en"?(mod==="slight right"?"Turn slightly right"
+        :(mod==="sharp right"?"Turn sharply right":"Turn right"))
+      :(mod==="slight right"?"Xiqqoo mirgaatti garagali"
+        :(mod==="sharp right"?"Cimsee mirgaatti garagali"
+        :"Mirgaatti garagali")));
+    core=w2+road;
+  }else if(type==="fork"){
+    core=(l==="ar"?"اختر الطريق المستقيم"
+      :(l==="en"?"Keep straight at the fork"
+      :"Karaa qajeelaa filadhu"))+road;
+  }else{
+    core=(l==="ar"?"تابع السير مباشرة"
+      :(l==="en"?"Continue straight":"Qajeelaa itti fufi"))+road;
+  }
+  if(distBefore==null)return core;
+  if(distBefore<45){
+    return (l==="ar"?"الآن، ":(l==="en"?"Now, ":"Amma, "))+core;
+  }
+  var d=navFmtDist(distBefore,true);
+  return l==="ar"?("بعد "+d+"، "+core)
+    :(l==="en"?("In "+d+", "+core.charAt(0).toLowerCase()+core.slice(1))
+    :(d+" booda, "+core.charAt(0).toLowerCase()+core.slice(1)));
+}
+function navStepIcon(step){
+  var mv=step.maneuver||{},mod=mv.modifier||"";
+  if(mv.type==="arrive")return "🏁";
+  if(mv.type==="depart")return "🚀";
+  if(mv.type==="roundabout"||mv.type==="rotary")return "🔄";
+  if(mod==="uturn")return "↩️";
+  if(mod.indexOf("left")>=0)return mod==="slight left"?"↖️":"⬅️";
+  if(mod.indexOf("right")>=0)return mod==="slight right"?"↗️":"➡️";
+  return "⬆️";
+}
+/* --- sagalee (speechSynthesis) --- */
+var navVoices=[],navMuted=false;
+function navLoadVoices(){
+  try{navVoices=window.speechSynthesis
+    ?speechSynthesis.getVoices():[]}catch(e){navVoices=[]}
+}
+if("speechSynthesis" in window){
+  navLoadVoices();
+  try{speechSynthesis.onvoiceschanged=navLoadVoices}catch(e){}
+}
+function navPickVoice(l){
+  var pref=l==="ar"?["ar-sa","ar"]:l==="en"?["en-us","en-gb","en"]
+    :["om","or"];
+  for(var i=0;i<pref.length;i++){
+    for(var j=0;j<navVoices.length;j++){
+      var vl=String(navVoices[j].lang||"").toLowerCase()
+        .replace("_","-");
+      if(vl===pref[i]||vl.indexOf(pref[i]+"-")===0)
+        return navVoices[j];
+    }
+  }
+  return null;
+}
+function navSpeak(text,interrupt){
+  if(navMuted||!("speechSynthesis" in window)||!text)return;
+  try{
+    if(interrupt)speechSynthesis.cancel();
+    var l=navLang(),v=navPickVoice(l);
+    var u=new SpeechSynthesisUtterance(text);
+    if(v){u.voice=v;u.lang=v.lang}
+    else if(l==="om"){
+      var ev=navPickVoice("en");
+      if(ev){u.voice=ev;u.lang=ev.lang}else u.lang="en-US";
+    }else u.lang=l==="ar"?"ar-SA":"en-US";
+    u.rate=0.96;u.pitch=1;u.volume=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function cycleNavLang(){
+  var order=["om","en","ar"];
+  var next=order[(order.indexOf(navLang())+1)%3];
+  navSetLang(next);
+  toast("🧭 Sagalee karaa: "+navLangLabel());
+  navSpeak(navT().sample,true);
+}
+/* --- haala navigation --- */
+var navSt=null;
+function navEl(id){return document.getElementById(id)}
+function navBuildOverlay(){
+  if(navEl("navOv"))return;
+  var d=document.createElement("div");
+  d.id="navOv";d.className="nav-ov";d.hidden=true;
+  d.innerHTML=
+  '<header class="nav-head">'+
+    '<button class="nav-x" id="navClose" type="button" '+
+      'aria-label="Cufi">✕</button>'+
+    '<b id="navTitle"></b>'+
+    '<button class="nav-x" id="navMute" type="button" '+
+      'aria-label="Sagalee bani/cufi">🔊</button>'+
+  '</header>'+
+  '<div class="nav-banner" id="navBanner" hidden>'+
+    '<span class="nav-arrow" id="navArrow">⬆️</span>'+
+    '<span class="nav-banner-txt"><b id="navInstr"></b>'+
+    '<span id="navInstrSub"></span></span>'+
+    '<button class="nav-repeat" id="navRepeat" type="button" '+
+      'aria-label="Qajeelfama deebi\'ii dubbisi">🔁</button>'+
+  '</div>'+
+  '<div class="nav-mapwrap" id="navMapWrap">'+
+    '<canvas id="navMap"></canvas>'+
+    '<div class="nav-mapbtns">'+
+      '<button id="navZoomIn" type="button" aria-label="Guddisii">+</button>'+
+      '<button id="navZoomOut" type="button" aria-label="Xiqqeessi">−</button>'+
+      '<button id="navRecenter" type="button" '+
+        'aria-label="Bakka koo agarsiisi">🎯</button>'+
+    '</div>'+
+    '<span class="nav-attr">Karaa: © OpenStreetMap contributors · OSRM</span>'+
+  '</div>'+
+  '<div class="nav-sheet">'+
+    '<div class="nav-status" id="navStatus"></div>'+
+    '<div class="nav-chips" role="group" aria-label="Afaan sagalee">'+
+      '<button type="button" data-nav-lang="om">Afaan Oromoo</button>'+
+      '<button type="button" data-nav-lang="en">English</button>'+
+      '<button type="button" data-nav-lang="ar">العربية</button>'+
+    '</div>'+
+    '<div class="nav-chips" role="group" aria-label="Akkaataa deemsaa">'+
+      '<button type="button" data-nav-mode="car" id="navModeCar"></button>'+
+      '<button type="button" data-nav-mode="foot" id="navModeFoot"></button>'+
+    '</div>'+
+    '<p class="nav-voice-note" id="navVoiceNote" hidden></p>'+
+    '<div class="nav-steps" id="navSteps"></div>'+
+    '<button class="nav-start" id="navStart" type="button" disabled></button>'+
+    '<div class="nav-row2">'+
+      '<button class="nav-retry" id="navRetry" type="button" hidden></button>'+
+      '<a class="nav-google" id="navGoogle" target="_blank" '+
+        'rel="noopener noreferrer"></a>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(d);
+  navEl("navClose").addEventListener("click",closeNav);
+  navEl("navMute").addEventListener("click",function(){
+    navMuted=!navMuted;
+    navEl("navMute").textContent=navMuted?"🔇":"🔊";
+    if(navMuted&&"speechSynthesis" in window)
+      try{speechSynthesis.cancel()}catch(e){}
+    else if(navSt&&navSt.navigating)navAnnounceCurrent(true);
+  });
+  navEl("navRepeat").addEventListener("click",function(){
+    navAnnounceCurrent(true)});
+  navEl("navStart").addEventListener("click",function(){
+    if(navSt&&navSt.navigating)navStopTrip(false);
+    else navStartTrip();
+  });
+  navEl("navRetry").addEventListener("click",function(){
+    if(navSt)navLocateAndRoute()});
+  d.querySelectorAll("[data-nav-lang]").forEach(function(b){
+    b.addEventListener("click",function(){
+      navSetLang(b.dataset.navLang);
+      navRenderAll();
+      if(navSt&&navSt.navigating)navAnnounceCurrent(true);
+      else navSpeak(navT().sample,true);
+    });
+  });
+  d.querySelectorAll("[data-nav-mode]").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(!navSt||navSt.mode===b.dataset.navMode)return;
+      navSt.mode=b.dataset.navMode;
+      navRenderAll();
+      if(navSt.me)navFetchRoute(navSt.me);
+    });
+  });
+  navEl("navZoomIn").addEventListener("click",function(){navZoom(1.45)});
+  navEl("navZoomOut").addEventListener("click",function(){navZoom(1/1.45)});
+  navEl("navRecenter").addEventListener("click",function(){
+    if(!navSt)return;
+    navSt.follow=true;
+    if(navSt.me)navCenterOn(navSt.me);
+    navDraw();
+  });
+  var cv=navEl("navMap"),drag=null;
+  cv.addEventListener("pointerdown",function(e){
+    drag={x:e.clientX,y:e.clientY};
+    try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!drag||!navSt||!navSt.view)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)<2)return;
+    drag={x:e.clientX,y:e.clientY};
+    navSt.view.cx-=dx/navSt.view.scale;
+    navSt.view.cy+=dy/navSt.view.scale;
+    navSt.follow=false;
+    navDraw();
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    cv.addEventListener(ev,function(){drag=null})});
+  window.addEventListener("resize",function(){
+    if(navSt&&!navEl("navOv").hidden)navDraw()});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden&&navSt&&navSt.navigating)navWakeLock();
+  });
+}
+function navGoogleUrl(){
+  if(!navSt)return "#";
+  var u="https://www.google.com/maps/dir/?api=1&destination="+
+    navSt.dest.lat+","+navSt.dest.lng+"&travelmode="+
+    (navSt.mode==="foot"?"walking":"driving");
+  if(navSt.me)u+="&origin="+navSt.me.lat+","+navSt.me.lng;
+  return u;
+}
+function openNav(lat,lng){
+  lat=Number(lat);lng=Number(lng);
+  if(!isFinite(lat)||!isFinite(lng))return;
+  navBuildOverlay();
+  if(navSt)navCleanup();
+  navSt={dest:{lat:lat,lng:lng},me:null,mode:"car",route:null,
+    steps:[],pts:[],cum:[],totalDist:0,totalDur:0,
+    navigating:false,watchId:null,spoken:{},nextIdx:-1,
+    follow:true,view:null,lastFetch:0,offCount:0,arrived:false,
+    heading:null,wakeLock:null,progress:0,offRoute:0,fetchSeq:0};
+  navEl("navOv").hidden=false;
+  document.body.style.overflow="hidden";
+  navRenderAll();
+  navLocateAndRoute();
+}
+function navCleanup(){
+  if(!navSt)return;
+  if(navSt.watchId!=null&&navigator.geolocation){
+    try{navigator.geolocation.clearWatch(navSt.watchId)}catch(e){}
+  }
+  navSt.watchId=null;navSt.navigating=false;
+  if(navSt.wakeLock){try{navSt.wakeLock.release()}catch(e){}
+    navSt.wakeLock=null}
+  if("speechSynthesis" in window)
+    try{speechSynthesis.cancel()}catch(e){}
+}
+function closeNav(){
+  navCleanup();navSt=null;
+  var ov=navEl("navOv");if(ov)ov.hidden=true;
+  document.body.style.overflow="";
+}
+function navLocateAndRoute(){
+  if(!navSt)return;
+  var t=navT();
+  navSetStatus(t.loading);
+  navEl("navRetry").hidden=true;
+  if(!navigator.geolocation){
+    navSetStatus(t.gpsFail);navEl("navRetry").hidden=false;return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    if(!navSt)return;
+    navSt.me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    navSt.heading=pos.coords.heading;
+    navFetchRoute(navSt.me);
+  },function(err){
+    if(!navSt)return;
+    navSetStatus(err&&err.code===1?t.gpsDenied:t.gpsFail);
+    navEl("navRetry").hidden=false;
+    navRenderAll();navDraw();
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+function navRouteUrl(from){
+  var base=navSt.mode==="foot"
+    ?"https://routing.openstreetmap.de/routed-foot"
+    :"https://routing.openstreetmap.de/routed-car";
+  return base+"/route/v1/driving/"+from.lng+","+from.lat+";"+
+    navSt.dest.lng+","+navSt.dest.lat+
+    "?overview=full&geometries=geojson&steps=true";
+}
+function navFetchRoute(from){
+  if(!navSt)return;
+  var seq=++navSt.fetchSeq;
+  navSt.lastFetch=Date.now();
+  if(!navSt.navigating)navSetStatus(navT().routing);
+  var done=false;
+  function fail(){
+    if(done||!navSt||seq!==navSt.fetchSeq)return;done=true;
+    if(navSt.mode==="car"&&!navSt.route){
+      /* OSRM isa biraa yaali */
+      var u="https://router.project-osrm.org/route/v1/driving/"+
+        from.lng+","+from.lat+";"+navSt.dest.lng+","+navSt.dest.lat+
+        "?overview=full&geometries=geojson&steps=true";
+      fetch(u).then(function(r){return r.json()})
+        .then(function(j){navRouteOk(j,seq)})
+        .catch(function(){navRouteFail(seq)});
+      return;
+    }
+    navRouteFail(seq);
+  }
+  var ctrl=null,timer=null;
+  try{
+    if(window.AbortController){
+      ctrl=new AbortController();
+      timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},20000);
+    }
+  }catch(e){}
+  fetch(navRouteUrl(from),ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){if(timer)clearTimeout(timer);return r.json()})
+    .then(function(j){
+      if(done)return;done=true;navRouteOk(j,seq)})
+    .catch(function(){if(timer)clearTimeout(timer);fail()});
+}
+function navRouteFail(seq){
+  if(!navSt||seq!==navSt.fetchSeq)return;
+  if(navSt.navigating&&navSt.route)return; /* karaa durii itti fufi */
+  navSetStatus(navT().routeFail);
+  navEl("navRetry").hidden=false;
+  navRenderAll();navDraw();
+}
+function navHav(a,b){
+  var R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,
+      dLo=(b.lng-a.lng)*Math.PI/180,
+      la1=a.lat*Math.PI/180,la2=b.lat*Math.PI/180;
+  var h=Math.sin(dLa/2)*Math.sin(dLa/2)+
+    Math.cos(la1)*Math.cos(la2)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function navRouteOk(j,seq){
+  if(!navSt||seq!==navSt.fetchSeq)return;
+  var r=j&&j.routes&&j.routes[0];
+  if(!r||!r.geometry||!r.geometry.coordinates||
+     !r.geometry.coordinates.length){navRouteFail(seq);return}
+  navSt.route=r;
+  navSt.totalDist=r.distance||0;
+  navSt.totalDur=r.duration||0;
+  navSt.pts=r.geometry.coordinates.map(function(c){
+    return {lng:c[0],lat:c[1]}});
+  navSt.cum=[0];
+  for(var i=1;i<navSt.pts.length;i++)
+    navSt.cum.push(navSt.cum[i-1]+
+      navHav(navSt.pts[i-1],navSt.pts[i]));
+  if(!navSt.totalDist)
+    navSt.totalDist=navSt.cum[navSt.cum.length-1];
+  var steps=[];
+  (r.legs||[]).forEach(function(leg){
+    (leg.steps||[]).forEach(function(s){steps.push(s)})});
+  navSt.steps=steps;
+  /* bakka garagalchuu hunda karaa irratti (meetira jalqabaa irraa) */
+  var fromIdx=0;
+  steps.forEach(function(s){
+    var loc=s.maneuver&&s.maneuver.location;
+    s._at=0;
+    if(loc){
+      var p={lng:loc[0],lat:loc[1]},best=1e18,bi=fromIdx;
+      for(var k=fromIdx;k<navSt.pts.length;k++){
+        var dd=navHav(p,navSt.pts[k]);
+        if(dd<best){best=dd;bi=k}
+      }
+      s._at=navSt.cum[bi];fromIdx=bi;
+    }
+  });
+  navSt.spoken={};navSt.nextIdx=-1;navSt.offCount=0;
+  navSt.progress=0;navSt.arrived=false;
+  navEl("navRetry").hidden=true;
+  if(!navSt.navigating)navFitView();
+  else if(navSt.me&&navSt.follow)navCenterOn(navSt.me);
+  navRenderAll();navDraw();
+  if(navSt.navigating)navUpdateProgress(true);
+}
+function navSetStatus(txt){
+  var el=navEl("navStatus");if(el)el.textContent=txt;
+}
+function navRenderAll(){
+  if(!navSt)return;
+  var t=navT(),ov=navEl("navOv");
+  ov.setAttribute("dir",navLang()==="ar"?"rtl":"ltr");
+  navEl("navTitle").textContent=t.title;
+  navEl("navModeCar").textContent=t.car;
+  navEl("navModeFoot").textContent=t.walk;
+  navEl("navGoogle").textContent=t.google;
+  navEl("navGoogle").href=navGoogleUrl();
+  navEl("navRetry").textContent=t.retry;
+  navEl("navMute").textContent=navMuted?"🔇":"🔊";
+  ov.querySelectorAll("[data-nav-lang]").forEach(function(b){
+    b.classList.toggle("sel",b.dataset.navLang===navLang())});
+  ov.querySelectorAll("[data-nav-mode]").forEach(function(b){
+    b.classList.toggle("sel",b.dataset.navMode===navSt.mode)});
+  var note=navEl("navVoiceNote");
+  if(navLang()==="om"&&navVoices.length&&!navPickVoice("om")){
+    note.textContent=t.voiceOmMissing;note.hidden=false;
+  }else note.hidden=true;
+  var start=navEl("navStart");
+  start.textContent=navSt.navigating?t.stop:t.start;
+  start.classList.toggle("stop",navSt.navigating);
+  start.disabled=!navSt.route&&!navSt.navigating;
+  /* tarree tarkaanfii */
+  var box=navEl("navSteps");
+  if(navSt.steps.length){
+    box.innerHTML=navSt.steps.map(function(s,i){
+      return '<div class="nav-step'+
+        (i===navSt.nextIdx?" cur":"")+'" data-nav-step="'+i+'">'+
+        '<span class="nav-step-ic">'+navStepIcon(s)+'</span>'+
+        '<span class="nav-step-txt">'+esc(navInstr(s,null))+'</span>'+
+        (s.distance>5?'<span class="nav-step-dist">'+
+          esc(navFmtDist(s.distance,false))+'</span>':"")+
+        '</div>';
+    }).join("");
+  }else box.innerHTML="";
+  if(navSt.route&&!navSt.navigating){
+    navSetStatus("🧭 "+navFmtDist(navSt.totalDist,false)+" · "+
+      navFmtDur(navSt.totalDur)+" · "+t.eta+" "+
+      navClock(Date.now()+navSt.totalDur*1000));
+  }
+  navUpdateBanner();
+}
+function navNextStep(){
+  if(!navSt||!navSt.steps.length)return null;
+  for(var i=0;i<navSt.steps.length;i++){
+    var s=navSt.steps[i];
+    if(s.maneuver&&s.maneuver.type==="depart")continue;
+    if(s._at>navSt.progress+12)return {step:s,idx:i,
+      dist:Math.max(0,s._at-navSt.progress)};
+  }
+  var last=navSt.steps[navSt.steps.length-1];
+  return {step:last,idx:navSt.steps.length-1,
+    dist:Math.max(0,navSt.totalDist-navSt.progress)};
+}
+function navUpdateBanner(){
+  var b=navEl("navBanner");if(!b||!navSt)return;
+  var nx=navSt.route?navNextStep():null;
+  if(!nx){b.hidden=true;return}
+  b.hidden=false;
+  navEl("navArrow").textContent=navStepIcon(nx.step);
+  navEl("navInstr").textContent=navInstr(nx.step,
+    navSt.navigating?nx.dist:null);
+  navEl("navInstrSub").textContent=navSt.navigating
+    ?navFmtDist(nx.dist,false)
+    :navFmtDist(navSt.totalDist,false)+" · "+
+      navFmtDur(navSt.totalDur);
+}
+function navAnnounceCurrent(interrupt){
+  if(!navSt||!navSt.route)return;
+  var nx=navNextStep();if(!nx)return;
+  navSpeak(navInstr(nx.step,nx.dist),interrupt);
+}
+function navWakeLock(){
+  try{
+    if(navigator.wakeLock&&navigator.wakeLock.request){
+      navigator.wakeLock.request("screen").then(function(w){
+        if(navSt)navSt.wakeLock=w;
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function navStartTrip(){
+  if(!navSt||!navSt.route)return;
+  navSt.navigating=true;navSt.follow=true;navSt.spoken={};
+  navSt.nextIdx=-1;navSt.arrived=false;
+  if(navSt.me){
+    navCenterOn(navSt.me);
+    var wrap=navEl("navMapWrap");
+    if(wrap&&navSt.view)
+      navSt.view.scale=Math.max(navSt.view.scale,
+        wrap.clientWidth/750);
+  }
+  navRenderAll();navDraw();navWakeLock();
+  var t=navT(),nx=navNextStep();
+  navSpeak(t.summary(navFmtDist(navSt.totalDist,true),
+    navFmtDur(navSt.totalDur)),true);
+  if(nx)navSpeak(navInstr(nx.step,nx.dist),false);
+  if(navigator.geolocation){
+    navSt.watchId=navigator.geolocation.watchPosition(
+      function(pos){
+        if(!navSt||!navSt.navigating)return;
+        navSt.me={lat:pos.coords.latitude,
+          lng:pos.coords.longitude};
+        if(pos.coords.heading!=null&&!isNaN(pos.coords.heading))
+          navSt.heading=pos.coords.heading;
+        navUpdateProgress(false);
+      },
+      function(err){
+        if(!navSt||!navSt.navigating)return;
+        if(err&&err.code===1){
+          navSetStatus(navT().gpsDenied);
+          navSpeak(navT().gpsDenied,true);
+        }
+      },
+      {enableHighAccuracy:true,timeout:20000,maximumAge:1000});
+  }
+  navUpdateProgress(true);
+}
+function navStopTrip(arrived){
+  if(!navSt)return;
+  navSt.navigating=false;
+  if(navSt.watchId!=null&&navigator.geolocation){
+    try{navigator.geolocation.clearWatch(navSt.watchId)}catch(e){}
+  }
+  navSt.watchId=null;
+  if(navSt.wakeLock){try{navSt.wakeLock.release()}catch(e){}
+    navSt.wakeLock=null}
+  if(!arrived&&"speechSynthesis" in window)
+    try{speechSynthesis.cancel()}catch(e){}
+  navRenderAll();navDraw();
+}
+function navProject(p){
+  var kx=111320*Math.cos(navSt.dest.lat*Math.PI/180);
+  return {x:(p.lng-navSt.dest.lng)*kx,
+          y:(p.lat-navSt.dest.lat)*110540};
+}
+function navUpdateProgress(force){
+  if(!navSt||!navSt.me||!navSt.pts.length)return;
+  /* bakka dhiyoo karaa irratti barbaadi */
+  var me=navProject(navSt.me),best=1e18,bestS=0;
+  for(var i=0;i<navSt.pts.length-1;i++){
+    var a=navProject(navSt.pts[i]),b=navProject(navSt.pts[i+1]);
+    var dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy;
+    var tt=len2?((me.x-a.x)*dx+(me.y-a.y)*dy)/len2:0;
+    tt=Math.max(0,Math.min(1,tt));
+    var px=a.x+dx*tt,py=a.y+dy*tt;
+    var dd=Math.hypot(me.x-px,me.y-py);
+    if(dd<best){
+      best=dd;
+      bestS=navSt.cum[i]+Math.sqrt(len2)*tt;
+    }
+  }
+  navSt.progress=Math.max(0,Math.min(navSt.totalDist,bestS));
+  navSt.offRoute=best;
+  var remain=Math.max(0,navSt.totalDist-navSt.progress);
+  var distDest=navHav(navSt.me,navSt.dest);
+  var t=navT();
+  /* geesseetta? */
+  if(!navSt.arrived&&navSt.navigating&&
+     (distDest<(navSt.mode==="foot"?28:40)||
+      (remain<25&&distDest<70))){
+    navSt.arrived=true;
+    navEl("navArrow").textContent="🏁";
+    navEl("navInstr").textContent=t.arrived;
+    navEl("navInstrSub").textContent=t.arrivedSub;
+    navEl("navBanner").hidden=false;
+    navSetStatus(t.arrived+" "+t.arrivedSub);
+    navSpeak(t.arrived+" "+t.arrivedSub,true);
+    try{if(navigator.vibrate)navigator.vibrate([200,100,200])}
+    catch(e){}
+    navStopTrip(true);
+    navSetStatus(t.arrived+" "+t.arrivedSub);
+    navEl("navBanner").hidden=false;
+    navEl("navInstr").textContent=t.arrived;
+    navEl("navInstrSub").textContent=t.arrivedSub;
+    return;
+  }
+  var remainDur=navSt.totalDist>0
+    ?navSt.totalDur*remain/navSt.totalDist:0;
+  if(navSt.navigating){
+    navSetStatus("🧭 "+navFmtDist(remain,false)+" "+t.remain+
+      " · "+navFmtDur(remainDur)+" · "+t.eta+" "+
+      navClock(Date.now()+remainDur*1000));
+  }
+  var nx=navNextStep();
+  if(nx&&navSt.navigating){
+    if(navSt.nextIdx!==-1&&nx.idx!==navSt.nextIdx&&!force){
+      /* garagalchuu tokko darbeera — kan itti aanu himi */
+      navSpeak(navInstr(nx.step,nx.dist),true);
+    }
+    navSt.nextIdx=nx.idx;
+    if(!force)[400,150,45].forEach(function(th){
+      var key=nx.idx+":"+th;
+      if(nx.dist<=th&&nx.dist>th-160&&!navSt.spoken[key]&&
+         nx.step.maneuver&&nx.step.maneuver.type!=="arrive"){
+        navSt.spoken[key]=1;
+        if(th!==45||nx.dist>30)
+          navSpeak(navInstr(nx.step,nx.dist),true);
+      }
+    });
+    var cur=navEl("navSteps").querySelector(
+      '[data-nav-step="'+nx.idx+'"]');
+    navEl("navSteps").querySelectorAll(".nav-step").forEach(
+      function(el){el.classList.toggle("cur",el===cur)});
+    if(cur)cur.scrollIntoView({block:"nearest"});
+  }
+  /* karaa irraa baate — karaa haaraa */
+  if(navSt.navigating&&best>75&&remain>120){
+    navSt.offCount++;
+    if(navSt.offCount>=2&&Date.now()-navSt.lastFetch>20000){
+      navSt.offCount=0;
+      navSpeak(t.reroute,true);
+      navFetchRoute(navSt.me);
+    }
+  }else navSt.offCount=0;
+  if(navSt.follow)navCenterOn(navSt.me);
+  navUpdateBanner();
+  navDraw();
+}
+/* --- kaartaa karaa (canvas) --- */
+function navFitView(){
+  if(!navSt)return;
+  var wrap=navEl("navMapWrap");if(!wrap)return;
+  var w=wrap.clientWidth||360,h=wrap.clientHeight||360;
+  var pts=navSt.pts.slice();
+  pts.push(navSt.dest);
+  if(navSt.me)pts.push(navSt.me);
+  var minX=1e18,maxX=-1e18,minY=1e18,maxY=-1e18;
+  pts.forEach(function(p){
+    var q=navProject(p);
+    minX=Math.min(minX,q.x);maxX=Math.max(maxX,q.x);
+    minY=Math.min(minY,q.y);maxY=Math.max(maxY,q.y);
+  });
+  var spanX=Math.max(120,maxX-minX),spanY=Math.max(120,maxY-minY);
+  navSt.view={cx:(minX+maxX)/2,cy:(minY+maxY)/2,
+    scale:Math.min(w/(spanX*1.25),h/(spanY*1.25))};
+}
+function navCenterOn(p){
+  if(!navSt)return;
+  if(!navSt.view)navFitView();
+  if(!navSt.view)return;
+  var q=navProject(p);
+  navSt.view.cx=q.x;navSt.view.cy=q.y;
+}
+function navZoom(f){
+  if(!navSt||!navSt.view)return;
+  navSt.view.scale=Math.max(0.002,
+    Math.min(2.5,navSt.view.scale*f));
+  navDraw();
+}
+function navDraw(){
+  var cv=navEl("navMap"),wrap=navEl("navMapWrap");
+  if(!cv||!wrap||!navSt)return;
+  var w=wrap.clientWidth,h=wrap.clientHeight;
+  if(!w||!h)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  }
+  if(!navSt.view)navFitView();
+  if(!navSt.view)return;
+  var ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  var dark=document.querySelector(".app")&&
+    document.querySelector(".app").classList.contains("app-dark");
+  ctx.fillStyle=dark?"#0c1f17":"#e9f4ec";
+  ctx.fillRect(0,0,w,h);
+  var v=navSt.view;
+  function sx(p){var q=navProject(p);
+    return [w/2+(q.x-v.cx)*v.scale,h/2-(q.y-v.cy)*v.scale]}
+  /* sarara grid laafaa */
+  var step=v.scale>0.25?100:(v.scale>0.05?500:2000);
+  ctx.strokeStyle=dark?"rgba(255,255,255,.06)":"rgba(11,107,79,.10)";
+  ctx.lineWidth=1;
+  var x0=v.cx-w/2/v.scale,x1=v.cx+w/2/v.scale;
+  var y0=v.cy-h/2/v.scale,y1=v.cy+h/2/v.scale;
+  ctx.beginPath();
+  for(var gx=Math.floor(x0/step)*step;gx<x1;gx+=step){
+    var px=w/2+(gx-v.cx)*v.scale;
+    ctx.moveTo(px,0);ctx.lineTo(px,h);
+  }
+  for(var gy=Math.floor(y0/step)*step;gy<y1;gy+=step){
+    var py=h/2-(gy-v.cy)*v.scale;
+    ctx.moveTo(0,py);ctx.lineTo(w,py);
+  }
+  ctx.stroke();
+  /* karaa */
+  if(navSt.pts.length>1){
+    function path(fromS,toS){
+      ctx.beginPath();
+      var started=false;
+      for(var i=0;i<navSt.pts.length;i++){
+        if(navSt.cum[i]<fromS-1||navSt.cum[i]>toS+1)continue;
+        var s=sx(navSt.pts[i]);
+        if(!started){ctx.moveTo(s[0],s[1]);started=true}
+        else ctx.lineTo(s[0],s[1]);
+      }
+      ctx.stroke();
+    }
+    ctx.lineJoin="round";ctx.lineCap="round";
+    ctx.strokeStyle=dark?"#123528":"#ffffff";ctx.lineWidth=11;
+    path(0,navSt.totalDist);
+    if(navSt.navigating&&navSt.progress>5){
+      ctx.strokeStyle=dark?"#3a4a42":"#b9c9bf";ctx.lineWidth=7;
+      path(0,navSt.progress);
+    }
+    ctx.strokeStyle="#0d7a5c";ctx.lineWidth=7;
+    path(navSt.navigating?navSt.progress:0,navSt.totalDist);
+    /* jalqaba */
+    var s0=sx(navSt.pts[0]);
+    ctx.fillStyle="#159bd8";
+    ctx.beginPath();ctx.arc(s0[0],s0[1],7,0,7);ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.stroke();
+  }
+  /* garagalchuu itti aanu */
+  var nx=navSt.route?navNextStep():null;
+  if(nx&&nx.step.maneuver&&nx.step.maneuver.location){
+    var mp=sx({lng:nx.step.maneuver.location[0],
+               lat:nx.step.maneuver.location[1]});
+    ctx.strokeStyle="#e39a2d";ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(mp[0],mp[1],13,0,7);ctx.stroke();
+  }
+  /* bakka ga'uu */
+  var dp=sx(navSt.dest);
+  ctx.fillStyle="#d81b3a";
+  ctx.beginPath();ctx.arc(dp[0],dp[1],13,0,7);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.arc(dp[0],dp[1],5,0,7);ctx.fill();
+  ctx.font="800 12px Manrope,system-ui,sans-serif";
+  ctx.textAlign="center";
+  ctx.fillStyle=dark?"#ffd98a":"#7a2e0e";
+  ctx.fillText("📍 "+navT().dest,dp[0],dp[1]-20);
+  /* ati */
+  if(navSt.me){
+    var up=sx(navSt.me);
+    if(navSt.heading!=null&&!isNaN(navSt.heading)){
+      var rad=(navSt.heading-90)*Math.PI/180;
+      ctx.fillStyle="rgba(21,155,216,.35)";
+      ctx.beginPath();ctx.moveTo(up[0],up[1]);
+      ctx.arc(up[0],up[1],34,rad-0.45,rad+0.45);
+      ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle="rgba(21,155,216,.25)";
+    ctx.beginPath();ctx.arc(up[0],up[1],20,0,7);ctx.fill();
+    ctx.fillStyle="#159bd8";
+    ctx.beginPath();ctx.arc(up[0],up[1],10,0,7);ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.stroke();
+  }
+  /* kaabaa (north) + safartuu */
+  ctx.fillStyle=dark?"#e9f5ee":"#073f34";
+  ctx.font="900 13px Manrope,system-ui,sans-serif";
+  ctx.textAlign="left";
+  ctx.fillText("⬆ N",12,22);
+  var barM=step,barPx=barM*v.scale;
+  if(barPx>40&&barPx<w*0.6){
+    ctx.strokeStyle=dark?"#e9f5ee":"#073f34";ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(12,h-16);ctx.lineTo(12+barPx,h-16);ctx.stroke();
+    ctx.font="700 11px Manrope,system-ui,sans-serif";
+    ctx.fillText(navFmtDist(barM,false),12,h-22);
+  }
+}
+window.BarakaNav={open:openNav,close:closeNav};
+
 
 })();
 </script>
