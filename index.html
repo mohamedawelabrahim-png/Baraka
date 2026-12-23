@@ -7555,7 +7555,9 @@ var jitsiApi=null,inRoom=false,myParticipantId=null,
     callPeer=null,outgoingCall=null,incomingCall=null,callRoomName="",
     callConnected=false,outgoingTimer=null,incomingTimer=null,
     pushRepeatTimer=null,pushRepeatBusy=false,outgoingRingDone=false,
-    incomingRingTimer=null,ringNodes=[],ringMaster=null;
+    incomingRingTimer=null,ringNodes=[],ringMaster=null,
+    incomingRingActive=false,incomingRingAudible=false,
+    ringFallbackAudio=null,ringFallbackQueued=false;
 var CODE_ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function normalizeCode(v){return (v||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
 function generateRoomCode(){
@@ -9318,10 +9320,13 @@ function renderIncomingOverlay(call){
   $("joinAlert").hidden=false;
 }
 function showProvisionalCall(p){
-  if(incomingCall){renderIncomingOverlay(incomingCall);return}
+  if(incomingCall){renderIncomingOverlay(incomingCall);
+    startIncomingRing();return}
   if(inRoom||outgoingCall)return;
-  if(provisionalCall===p){renderIncomingOverlay(p);return}
+  if(provisionalCall===p){renderIncomingOverlay(p);
+    startIncomingRing();return}
   provisionalCall=p;
+  /* Overlay + ring + vibrate walitti jalqabu. */
   renderIncomingOverlay(p);
   startIncomingRing();flashTitle(true);
   clearTimeout(incomingTimer);
@@ -9342,7 +9347,8 @@ function checkPendingCallOpen(){
   pendingCallTimers.forEach(clearTimeout);pendingCallTimers=[];
   [1500,4000,9000].forEach(function(ms){
     pendingCallTimers.push(setTimeout(function(){
-      if(incomingCall){renderIncomingOverlay(incomingCall);return}
+      if(incomingCall){renderIncomingOverlay(incomingCall);
+        startIncomingRing();return}
       if(!pendingCallOpen)return;
       if(myCallId()){startCallSignaling();
         fetchRecentSignals(myCallId())}
@@ -9350,7 +9356,8 @@ function checkPendingCallOpen(){
 }
 function resolveIncomingCall(p){
   if(incomingCall&&incomingCall.callId===p.callId){
-    renderIncomingOverlay(incomingCall);return}
+    /* Enrich qofa — ring dhaabachuu hin qabu. */
+    renderIncomingOverlay(incomingCall);startIncomingRing();return}
   if(inRoom||incomingCall||outgoingCall||
      (typeof liveApi!=="undefined"&&liveApi)){
     logMissedCall(p.from,p.video);markSeenCall(p.callId);
@@ -9378,7 +9385,8 @@ function resolveIncomingCall(p){
         incomingCall.name=contactName(res.data);
         incomingCall.handle=contactHandle(res.data);
         incomingCall.photo=callerPhoto(res.data);
-        renderIncomingOverlay(incomingCall);
+        /* Maqaa/suuraa enrich — ring itti fufa, hin dhaabatu. */
+        renderIncomingOverlay(incomingCall);startIncomingRing();
       },function(){});
   }
 }
@@ -9388,7 +9396,7 @@ function handleCallSignal(p){
     if(!/^BarakaCall-[A-Z0-9]{32}$/.test(String(p.room||"")))return;
     if(seenCallIds[p.callId])return;
     if(incomingCall&&incomingCall.callId===p.callId){
-      renderIncomingOverlay(incomingCall);return}
+      renderIncomingOverlay(incomingCall);startIncomingRing();return}
     if(inRoom||incomingCall||outgoingCall||
        (typeof liveApi!=="undefined"&&liveApi)){
       markSeenCall(p.callId);deleteInviteRow(p.callId);
@@ -9431,10 +9439,12 @@ function handleCallSignal(p){
 }
 function showIncomingCall(){
   if(!incomingCall)return;
+  /* Overlay + looping ring + vibrate walitti jalqabu; shown yoo
+     ta'es ring mirkaneessi (enrich ring hin dhaabu). */
   renderIncomingOverlay(incomingCall);
+  startIncomingRing();flashTitle(true);
   if(incomingCall.shown)return;
   incomingCall.shown=true;
-  startIncomingRing();flashTitle(true);
   if(pendingAnswer){pendingAnswer=false;
     setTimeout(function(){answerIncomingCall()},150)}
   barakaNotify("📞 "+incomingCall.name+" siif bilbilaa jira",
@@ -9653,16 +9663,14 @@ function ringAudio(){
   }catch(e){return null}
 }
 document.addEventListener("pointerdown",function(){
-  var ctx=ringAudio();
-  /* Bilbilli dhufaa jira, sagaleen cufamee yoo ture, tuqaan
-     jalqabaa ring battalumatti jalqaba. */
-  if(ctx&&incomingCall&&ctx.state!=="running"){
-    var pr=ctx.resume();
-    if(pr&&pr.then)pr.then(function(){
-      if(incomingCall)playIncomingPhrase()}).catch(function(){});
-  }
+  ringAudio();
+  /* Bilbilli dhufaa jira (provisional ykn dhugaa), sagaleen
+     cufamee yoo ture, tuqaan jalqabaa ring battalumatti jalqaba. */
+  unlockIncomingRing();
 },{passive:true});
-document.addEventListener("keydown",function(){ringAudio()});
+document.addEventListener("keydown",function(){
+  ringAudio();unlockIncomingRing();
+});
 function ringTone(freq,delay,dur,vol,partials,sustain){
   var ctx=ringAudio();
   /* Sagaleen yoo cufame (tuqaa hin jiru), note hin kuusin —
@@ -9695,29 +9703,149 @@ function stopRingNodes(){
   });
   ringNodes=[];
 }
+function incomingRingWanted(){
+  return !!(incomingCall||provisionalCall)}
+/* Fallback beep: WebAudio cufamee yoo jiraate, WAV ring loop
+   (file alaa hin jiru, asitti uumama) sagalee kenna. */
+function ringFallbackUrl(){
+  var sr=22050,dur=2.6,n=Math.floor(sr*dur);
+  var buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  function wstr(off,s){
+    for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
+  wstr(0,"RIFF");v.setUint32(4,36+n*2,true);wstr(8,"WAVEfmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);
+  v.setUint16(22,1,true);v.setUint32(24,sr,true);
+  v.setUint32(28,sr*2,true);v.setUint16(32,2,true);
+  v.setUint16(34,16,true);wstr(36,"data");
+  v.setUint32(40,n*2,true);
+  var notes=[[1567.98,0],[1174.66,.30],[1567.98,.60],
+             [1174.66,.90],[1567.98,1.20],[1318.51,1.50]];
+  for(var i=0;i<n;i++){
+    var t=i/sr,s=0;
+    for(var j=0;j<notes.length;j++){
+      var dt=t-notes[j][1];
+      if(dt>=0&&dt<.6){
+        var env=Math.exp(-dt*5)*Math.min(1,dt*60);
+        s+=Math.sin(2*Math.PI*notes[j][0]*dt)*env*.5+
+           Math.sin(2*Math.PI*notes[j][0]*2.76*dt)*env*.14;
+      }
+    }
+    s=Math.max(-1,Math.min(1,s));
+    v.setInt16(44+i*2,Math.round(s*32767),true);
+  }
+  return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+}
+function startRingFallback(){
+  try{
+    if(!ringFallbackAudio){
+      ringFallbackAudio=new Audio(ringFallbackUrl());
+      ringFallbackAudio.loop=true;ringFallbackAudio.volume=.9;
+    }
+    var pr=ringFallbackAudio.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
+function stopRingFallback(){
+  if(ringFallbackAudio){
+    try{ringFallbackAudio.pause();
+        ringFallbackAudio.currentTime=0}catch(e){}
+  }
+}
 function playIncomingPhrase(){
-  /* Bell ol-gad: G6 / D6 irra deebi'ee, dhuma irratti E6 dheeraa —
-     akka ring iPhone dhaga'ama, garuu sagalee Baraka mataa isaa. */
-  [[1567.98,0],[1174.66,.30],[1567.98,.60],[1174.66,.90],
-   [1567.98,1.20],[1318.51,1.50]].forEach(function(n){
-    ringTone(n[0],n[1],.60,.27);
-  });
+  var ctx=ringAudio();
+  if(ctx&&ctx.state==="running"){
+    incomingRingAudible=true;ringFallbackQueued=false;
+    stopRingFallback();
+    /* Bell ol-gad: G6 / D6 irra deebi'ee, dhuma irratti E6
+       dheeraa — akka ring iPhone dhaga'ama, garuu sagalee
+       Baraka mataa isaa. */
+    [[1567.98,0],[1174.66,.30],[1567.98,.60],[1174.66,.90],
+     [1567.98,1.20],[1318.51,1.50]].forEach(function(n){
+      ringTone(n[0],n[1],.60,.27);
+    });
+  }else{
+    /* AudioContext cufameera: resume yaali; yoo hin banamne
+       fallback beep loop jalqabi, beep tokko queue godhi —
+       tuqaan jalqabaa yoo banu sagaleen battalumatti dhaga'ama.
+       Push notification irra deebi'uunis (caller) itti fufa. */
+    if(ctx&&ctx.resume){
+      var pr=ctx.resume();
+      if(pr&&pr.then)pr.then(function(){
+        if(!incomingRingActive||!incomingRingWanted())return;
+        if(ctx.state==="running"&&!incomingRingAudible)
+          playIncomingPhrase();
+        else if(ctx.state!=="running")startRingFallback();
+      }).catch(function(){
+        if(incomingRingActive&&incomingRingWanted())
+          startRingFallback();
+      });
+    }else startRingFallback();
+    if(!ringFallbackQueued){
+      ringFallbackQueued=true;
+      try{beep()}catch(e){}
+    }
+  }
+  /* Vibrate sagalee waliin, yeroo hunda. */
   try{
     if(navigator.vibrate)navigator.vibrate([450,180,450,180,650]);
   }catch(e){}
 }
+function unlockIncomingRing(){
+  if(!incomingRingWanted())return;
+  if(!incomingRingActive){startIncomingRing();return}
+  var ctx=ringAudio();
+  if(ctx&&ctx.state==="running"){
+    if(!incomingRingAudible)playIncomingPhrase();
+    return;
+  }
+  if(ctx&&ctx.resume){
+    var pr=ctx.resume();
+    if(pr&&pr.then)pr.then(function(){
+      if(!incomingRingWanted())return;
+      if(ctx.state==="running")playIncomingPhrase();
+      else startRingFallback();
+    }).catch(function(){
+      if(incomingRingWanted())startRingFallback();
+    });
+  }else startRingFallback();
+}
 function startIncomingRing(){
-  stopIncomingRing();
+  if(incomingRingActive){
+    /* Overlay enrich / irra deebi'ee mul'achuu: ring hin dhaabin,
+       irraa hin jalqabin — sagalee + vibrate loop itti fufa.
+       AudioContext cufamee yoo ture resume qofa yaali. */
+    var ctx=ringAudio();
+    if(ctx&&ctx.state!=="running"&&ctx.resume){
+      var pr=ctx.resume();
+      if(pr&&pr.then)pr.then(function(){
+        if(incomingRingActive&&incomingRingWanted()&&
+           ctx.state==="running"&&!incomingRingAudible)
+          playIncomingPhrase();
+        else if(incomingRingActive&&incomingRingWanted()&&
+                ctx.state!=="running")
+          startRingFallback();
+      }).catch(function(){});
+    }
+    return;
+  }
+  incomingRingActive=true;incomingRingAudible=false;
+  ringFallbackQueued=false;
   playIncomingPhrase();
+  clearInterval(incomingRingTimer);
   incomingRingTimer=setInterval(function(){
-    if(!incomingCall){stopIncomingRing();return}
+    /* Provisional (push irraa baname) fi dhugaa lamaanuu ring
+       godhu; dhaabbachuun simate/dide/cancel/yeroo xumurame
+       qofa (hideIncomingCall / timeout / cancel). */
+    if(!incomingRingWanted()){stopIncomingRing();return}
     playIncomingPhrase();
   },2600);
 }
 function stopIncomingRing(){
+  incomingRingActive=false;incomingRingAudible=false;
+  ringFallbackQueued=false;
   if(incomingRingTimer){
     clearInterval(incomingRingTimer);incomingRingTimer=null}
-  stopRingNodes();
+  stopRingNodes();stopRingFallback();
   try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}
 }
 function playRingbackPhrase(){
@@ -9739,7 +9867,8 @@ function stopRinging(){
   stopRingNodes();
 }
 function endCall(silent,skipSignal){
-  outgoingRingDone=true;stopRinging();stopIncomingRing();
+  outgoingRingDone=true;stopRinging();
+  if(!incomingCall&&!provisionalCall)stopIncomingRing();
   if(!skipSignal&&callPeer&&callPeer.id){
     if(outgoingCall&&!callConnected)
       sendCallSignal(callPeer.id,
@@ -10350,6 +10479,7 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden)return;
   if(incomingCall)renderIncomingOverlay(incomingCall);
   else if(provisionalCall)renderIncomingOverlay(provisionalCall);
+  if(incomingCall||provisionalCall)startIncomingRing();
   if(myCallId())fetchRecentSignals(myCallId());
   syncPushBanner();
   if(myCallId()&&pushSupported()&&
@@ -10384,7 +10514,8 @@ function flashTitle(on){
   }
 }
 window.addEventListener("focus",function(){
-  if(!incomingCall)flashTitle(false)});
+  if(!incomingCall&&!provisionalCall)flashTitle(false);
+  else startIncomingRing()});
 function renderLive(){
   var list=$("liveList");list.innerHTML="";
   var ids=Object.keys(liveParticipants);
@@ -10401,7 +10532,9 @@ function leaveRoomEmbedded(){
   if(jitsiApi){try{jitsiApi.dispose()}catch(e){} jitsiApi=null}
   inRoom=false;myParticipantId=null;peerName="";callPeer=null;
   outgoingCall=null;callRoomName="";callConnected=false;
-  clearOutgoingTimer();stopRinging();stopIncomingRing();stopCallTimer();
+  clearOutgoingTimer();stopRinging();
+  if(!incomingCall&&!provisionalCall)stopIncomingRing();
+  stopCallTimer();
   $("callPanel").hidden=true;
   liveParticipants={};flashTitle(false);
   $("jitsiBox").classList.remove("showing");$("jitsiBox").innerHTML="";
