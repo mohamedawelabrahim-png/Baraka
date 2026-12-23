@@ -15134,8 +15134,9 @@ function renderSettings(){
     setRow("lang","🌍","Afaan / Language",
       lang==="om"?"Afaan Oromoo":(lang==="en"?"English":"العربية"))+
     setRow("nav-lang","🧭","Sagalee karaa (navigation voice)",
-      "Chat location tuqtee ▶ Start yoo goote sagaleen kun karaa "+
-      "sitti hima — tuqiitii jijjiiri: Afaan Oromoo / English / العربية",
+      "Sagalee dhiiraa guddaa bareedaa — Chat location tuqtee "+
+      "▶ Start yoo goote karaa sitti hima. Tuqi: afaan jijjiiree "+
+      "sagaleen yaaliin dubbata (Afaan Oromoo / English / العربية)",
       '<b style="white-space:nowrap">'+
       esc(typeof navLangLabel==="function"?navLangLabel()
         :"Afaan Oromoo")+'</b>')+
@@ -17800,8 +17801,8 @@ om:{title:"🧭 Karaa",start:"▶ Start — Deemsa jalqabi",stop:"⏹ Dhaabi",
     "ofumaan fayyadama.",
   reroute:"Karaa irraa baateetta — karaa haaraa barbaadaa jira.",
   summary:function(d,t){return "Karaan "+d+", yeroo "+t+" fudhata."},
-  sample:"Sagaleen karaa Afaan Oromoo ta'eera. Yeroo deemtu "+
-    "karaa sitti hima."},
+  sample:"Sagaleen karaa Afaan Oromoo, sagalee dhiiraa guddaa "+
+    "bareedaa dha. Yeroo deemtu karaa sitti hima."},
 en:{title:"🧭 Directions",start:"▶ Start — Begin trip",stop:"⏹ End",
   car:"🚗 Driving",walk:"🚶 Walking",google:"🗺 Open Google Maps",
   loading:"📍 Finding your location…",routing:"🧭 Finding route…",
@@ -17818,7 +17819,8 @@ en:{title:"🧭 Directions",start:"▶ Start — Begin trip",stop:"⏹ End",
   voiceOmMissing:"",
   reroute:"You left the route — finding a new route.",
   summary:function(d,t){return "The route is "+d+", about "+t+"."},
-  sample:"Navigation voice is English. I will guide you on the way."},
+  sample:"Navigation voice is English, a loud, beautiful male "+
+    "voice. I will guide you on the way."},
 ar:{title:"🧭 الاتجاهات",start:"▶ ابدأ — ابدأ الرحلة",stop:"⏹ إنهاء",
   car:"🚗 بالسيارة",walk:"🚶 مشياً",google:"🗺 افتح خرائط جوجل",
   loading:"📍 جارٍ تحديد موقعك…",routing:"🧭 جارٍ البحث عن الطريق…",
@@ -17835,7 +17837,8 @@ ar:{title:"🧭 الاتجاهات",start:"▶ ابدأ — ابدأ الرحل�
   voiceOmMissing:"",
   reroute:"خرجت عن الطريق — جارٍ البحث عن طريق جديد.",
   summary:function(d,t){return "الطريق "+d+"، حوالي "+t+"."},
-  sample:"صوت الملاحة بالعربية. سأرشدك في الطريق."}};
+  sample:"صوت الملاحة بالعربية، صوت رجل قوي وجميل. "+
+    "سأرشدك في الطريق."}};
 function navT(){return NAV_T[navLang()]||NAV_T.om}
 function navFmtDist(m,speech){
   var t=navT();
@@ -17935,22 +17938,78 @@ if("speechSynthesis" in window){
   navLoadVoices();
   try{speechSynthesis.onvoiceschanged=navLoadVoices}catch(e){}
 }
-function navPickVoice(l){
+/* Sagalee dhiiraa guddaa bareedaa: afaan sadan (العربية /
+   Afaan Oromoo / English) keessatti sagalee dhiiraa bilbila
+   irratti argamu dura filadhu. Maqaa sagalee keessatti "male"
+   ykn maqaa dhiiraa beekamaa (Microsoft Naayf/Hamed, David,
+   Daniel, Maged...) yoo jiraate isa filadhu; "female" ykn
+   maqaa dubartii yoo ta'e boodatti dhiisi. Sagaleen dhiiraa
+   yoo hin argamne, pitch gad buusuun (0.85) sagalee jiru
+   guddaa fi dhiira fakkaata godha. */
+var NAV_MALE_NAMES=("naayf nayf hamed hamid maged majed tarik "+
+  "tarek shakir bassel jamal omar khalid ahmed mohammed muhammad "+
+  "yusuf youssef karim amr hany hatem sami salem fahad abdullah "+
+  "rashid zayd hamza bilal idris david mark guy christopher eric "+
+  "brian justin matthew joey kevin russell daniel alex fred aaron "+
+  "arthur gordon reed rishi tom evan nathan oliver james ryan "+
+  "andrew george richard paul stephen steven michael john robert "+
+  "william henry jack liam noah adam benjamin samuel jacob lucas "+
+  "ethan mason logan owen caleb isaac luke gabriel").split(" ");
+var NAV_FEMALE_NAMES=("salma laila layla mariam maryam amina "+
+  "fatima hala hoda mona rana nour zeina yasmin dahlia aisha "+
+  "zira aria jenny michelle ana emma ava sara sarah samantha "+
+  "karen moira tessa fiona veena allison susan catherine joanna "+
+  "salli kimberly kendra amy nicole victoria kate serena "+
+  "stephanie virginia lucy martha hazel heera").split(" ");
+function navVoiceScore(v,l){
+  var vl=String(v.lang||"").toLowerCase().replace("_","-");
   var pref=l==="ar"?["ar-sa","ar"]:l==="en"?["en-us","en-gb","en"]
     :["om","or"];
+  var base=-1;
   for(var i=0;i<pref.length;i++){
-    for(var j=0;j<navVoices.length;j++){
-      var vl=String(navVoices[j].lang||"").toLowerCase()
-        .replace("_","-");
-      if(vl===pref[i]||vl.indexOf(pref[i]+"-")===0)
-        return navVoices[j];
+    if(vl===pref[i]||vl.indexOf(pref[i]+"-")===0){
+      base=(pref.length-i)*100;break;
     }
   }
-  return null;
+  if(base<0)return -1;
+  var name=String(v.name||"").toLowerCase();
+  var uri=String(v.voiceURI||"").toLowerCase();
+  var hay=" "+name+" "+uri+" ";
+  var score=base;
+  /* "female" keessa "male" jira — dura isa ilaali */
+  if(/female|woman|أنثى/.test(hay))score-=90;
+  else if(/\bmale\b|[-_ ]male\b|\bman\b|ذكر|رجل/.test(hay))
+    score+=90;
+  for(var a=0;a<NAV_MALE_NAMES.length;a++){
+    if(hay.indexOf(" "+NAV_MALE_NAMES[a]+" ")>=0||
+       hay.indexOf(" "+NAV_MALE_NAMES[a]+"-")>=0||
+       hay.indexOf("-"+NAV_MALE_NAMES[a]+" ")>=0){score+=70;break}
+  }
+  for(var b=0;b<NAV_FEMALE_NAMES.length;b++){
+    if(hay.indexOf(" "+NAV_FEMALE_NAMES[b]+" ")>=0||
+       hay.indexOf(" "+NAV_FEMALE_NAMES[b]+"-")>=0||
+       hay.indexOf("-"+NAV_FEMALE_NAMES[b]+" ")>=0){score-=70;break}
+  }
+  /* Sagalee bareedaa: natural/neural/enhanced/premium dura */
+  if(/natural|neural|enhanced|premium/.test(hay))score+=12;
+  if(/google|microsoft/.test(hay))score+=6;
+  if(v.default)score+=2;
+  return score;
 }
-function navSpeak(text,interrupt){
-  if(navMuted||!("speechSynthesis" in window)||!text)return;
+function navPickVoice(l){
+  if(!navVoices.length)navLoadVoices();
+  var best=null,bestScore=-1;
+  for(var j=0;j<navVoices.length;j++){
+    var s=navVoiceScore(navVoices[j],l);
+    if(s>bestScore){bestScore=s;best=navVoices[j]}
+  }
+  return best;
+}
+function navSpeak(text,interrupt,force){
+  if((navMuted&&!force)||!("speechSynthesis" in window)||!text)
+    return;
   try{
+    navLoadVoices();
     if(interrupt)speechSynthesis.cancel();
     var l=navLang(),v=navPickVoice(l);
     var u=new SpeechSynthesisUtterance(text);
@@ -17959,7 +18018,9 @@ function navSpeak(text,interrupt){
       var ev=navPickVoice("en");
       if(ev){u.voice=ev;u.lang=ev.lang}else u.lang="en-US";
     }else u.lang=l==="ar"?"ar-SA":"en-US";
-    u.rate=0.96;u.pitch=1;u.volume=1;
+    /* Sagalee guddaa: volume guutuu (1), pitch gad aanaa
+       dhiiraa (0.85), ariitii tasgabbaa'aa bareedaa (0.95) */
+    u.rate=0.95;u.pitch=0.85;u.volume=1;
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -17968,7 +18029,9 @@ function cycleNavLang(){
   var next=order[(order.indexOf(navLang())+1)%3];
   navSetLang(next);
   toast("🧭 Sagalee karaa: "+navLangLabel());
-  navSpeak(navT().sample,true);
+  /* Settings test: sagalee dhiiraa haaraa yaaliin dubbisi
+     (mute navigation keessaa yoo ta'es asitti dhaga'ama) */
+  navSpeak(navT().sample,true,true);
 }
 /* --- haala navigation --- */
 var navSt=null;
@@ -18044,7 +18107,7 @@ function navBuildOverlay(){
       navSetLang(b.dataset.navLang);
       navRenderAll();
       if(navSt&&navSt.navigating)navAnnounceCurrent(true);
-      else navSpeak(navT().sample,true);
+      else navSpeak(navT().sample,true,true);
     });
   });
   d.querySelectorAll("[data-nav-mode]").forEach(function(b){
