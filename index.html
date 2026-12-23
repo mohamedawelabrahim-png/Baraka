@@ -9655,8 +9655,10 @@ function ringAudio(){
       if(pr&&pr.catch)pr.catch(function(){});
     }
     if(!ringMaster){
-      ringMaster=audioCtx.createGain();ringMaster.gain.value=.9;
+      ringMaster=audioCtx.createGain();ringMaster.gain.value=1;
       var comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-14;comp.knee.value=6;comp.ratio.value=14;
+      comp.attack.value=.002;comp.release.value=.18;
       ringMaster.connect(comp);comp.connect(audioCtx.destination);
     }
     return audioCtx;
@@ -9682,9 +9684,9 @@ function ringTone(freq,delay,dur,vol,partials,sustain){
     o.type="sine";o.frequency.value=freq*part[0];
     var peak=Math.max(.0002,vol*part[1]);
     g.gain.setValueAtTime(.0001,t);
-    g.gain.exponentialRampToValueAtTime(peak,t+.015);
+    g.gain.exponentialRampToValueAtTime(peak,t+.005);
     if(sustain){
-      g.gain.setValueAtTime(peak,Math.max(t+.015,t+dur-.09));
+      g.gain.setValueAtTime(peak,Math.max(t+.005,t+dur-.09));
       g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     }else{
       g.gain.exponentialRampToValueAtTime(.0001,t+dur);
@@ -9705,10 +9707,20 @@ function stopRingNodes(){
 }
 function incomingRingWanted(){
   return !!(incomingCall||provisionalCall)}
+/* Sagalee Baraka mataa isaa: marimba arpeggio bareedaa
+   (E6 C6 G5 C6 | E6 G6 A6 G6 | E6 D6 E6 dheeraa, C6 echo).
+   [freq, yeroo, accent, dheerina] — loop 3.4s. */
+var RING_MELODY=[
+  [1318.51,0,.95,.70],[1046.50,.20,.78,.60],[783.99,.40,.72,.55],
+  [1046.50,.60,.82,.60],[1318.51,.80,.95,.70],[1567.98,1.00,1,.75],
+  [1760.00,1.20,1,.80],[1567.98,1.40,.88,.70],[1318.51,1.60,.82,.65],
+  [1174.66,1.80,.78,.65],[1318.51,2.00,1,1.25],[1046.50,2.50,.55,.80]
+];
+var RING_PARTIALS=[[1,1],[2,.14],[3.9,.34],[9.8,.05]];
 /* Fallback beep: WebAudio cufamee yoo jiraate, WAV ring loop
    (file alaa hin jiru, asitti uumama) sagalee kenna. */
 function ringFallbackUrl(){
-  var sr=22050,dur=2.6,n=Math.floor(sr*dur);
+  var sr=22050,dur=3.4,n=Math.floor(sr*dur);
   var buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
   function wstr(off,s){
     for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
@@ -9718,19 +9730,19 @@ function ringFallbackUrl(){
   v.setUint32(28,sr*2,true);v.setUint16(32,2,true);
   v.setUint16(34,16,true);wstr(36,"data");
   v.setUint32(40,n*2,true);
-  var notes=[[1567.98,0],[1174.66,.30],[1567.98,.60],
-             [1174.66,.90],[1567.98,1.20],[1318.51,1.50]];
+  var notes=RING_MELODY;
   for(var i=0;i<n;i++){
     var t=i/sr,s=0;
     for(var j=0;j<notes.length;j++){
       var dt=t-notes[j][1];
-      if(dt>=0&&dt<.6){
-        var env=Math.exp(-dt*5)*Math.min(1,dt*60);
-        s+=Math.sin(2*Math.PI*notes[j][0]*dt)*env*.5+
-           Math.sin(2*Math.PI*notes[j][0]*2.76*dt)*env*.14;
+      if(dt>=0&&dt<notes[j][3]){
+        var env=Math.exp(-dt*4.2)*Math.min(1,dt*200)*notes[j][2];
+        s+=Math.sin(2*Math.PI*notes[j][0]*dt)*env*.62+
+           Math.sin(2*Math.PI*notes[j][0]*2*dt)*env*.09+
+           Math.sin(2*Math.PI*notes[j][0]*3.9*dt)*env*.21;
       }
     }
-    s=Math.max(-1,Math.min(1,s));
+    s=Math.tanh(s*1.35)*.96;
     v.setInt16(44+i*2,Math.round(s*32767),true);
   }
   return URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
@@ -9739,7 +9751,7 @@ function startRingFallback(){
   try{
     if(!ringFallbackAudio){
       ringFallbackAudio=new Audio(ringFallbackUrl());
-      ringFallbackAudio.loop=true;ringFallbackAudio.volume=.9;
+      ringFallbackAudio.loop=true;ringFallbackAudio.volume=1;
     }
     var pr=ringFallbackAudio.play();
     if(pr&&pr.catch)pr.catch(function(){});
@@ -9756,12 +9768,10 @@ function playIncomingPhrase(){
   if(ctx&&ctx.state==="running"){
     incomingRingAudible=true;ringFallbackQueued=false;
     stopRingFallback();
-    /* Bell ol-gad: G6 / D6 irra deebi'ee, dhuma irratti E6
-       dheeraa — akka ring iPhone dhaga'ama, garuu sagalee
-       Baraka mataa isaa. */
-    [[1567.98,0],[1174.66,.30],[1567.98,.60],[1174.66,.90],
-     [1567.98,1.20],[1318.51,1.50]].forEach(function(n){
-      ringTone(n[0],n[1],.60,.27);
+    /* Marimba arpeggio sagalee guddaa: master 1.0 + compressor
+       waan jiruuf sagaleen guddaa, garuu hin cabu (clip). */
+    RING_MELODY.forEach(function(n){
+      ringTone(n[0],n[1],n[3],.52*n[2],RING_PARTIALS);
     });
   }else{
     /* AudioContext cufameera: resume yaali; yoo hin banamne
@@ -9787,7 +9797,7 @@ function playIncomingPhrase(){
   }
   /* Vibrate sagalee waliin, yeroo hunda. */
   try{
-    if(navigator.vibrate)navigator.vibrate([450,180,450,180,650]);
+    if(navigator.vibrate)navigator.vibrate([420,140,420,140,720,300,420]);
   }catch(e){}
 }
 function unlockIncomingRing(){
@@ -9838,7 +9848,7 @@ function startIncomingRing(){
        qofa (hideIncomingCall / timeout / cancel). */
     if(!incomingRingWanted()){stopIncomingRing();return}
     playIncomingPhrase();
-  },2600);
+  },3400);
 }
 function stopIncomingRing(){
   incomingRingActive=false;incomingRingAudible=false;
@@ -9849,8 +9859,10 @@ function stopIncomingRing(){
   try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}
 }
 function playRingbackPhrase(){
-  ringTone(440,0,1.5,.045,[[1,1]],true);
-  ringTone(480,0,1.5,.045,[[1,1]],true);
+  /* Bilbilaan sagalee suuta: melody wal fakkaatu, sagalee xiqqaa. */
+  RING_MELODY.forEach(function(n){
+    ringTone(n[0],n[1],n[3],.055*n[2],RING_PARTIALS);
+  });
 }
 function startRinging(){
   stopRinging();ringTicks=0;
