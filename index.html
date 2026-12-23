@@ -907,7 +907,7 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-chat .lc b{display:block;color:#d8d8dc;font-size:.88rem}
 .live-chat .lc.sys b{color:#ffd98a}
 .live-giftcard{flex:none;width:150px;background:#1c1c1f;border-radius:16px;
-  padding:16px 13px 13px;text-align:center;position:relative}
+  padding:16px 13px 13px;text-align:center;position:relative;z-index:1}
 .live-giftcard .gc-heart{color:#22c55e;display:block;margin:0 auto 8px}
 .live-giftcard .gc-heart svg{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(34,197,94,.45))}
 .live-giftcard p{margin:0 0 12px;font-weight:800;line-height:1.35;font-size:.95rem}
@@ -917,7 +917,7 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-giftcard .gc-close{position:absolute;top:5px;right:5px;border:0;background:transparent;
   color:#c9c9ce;width:32px;height:32px;display:grid;place-items:center;padding:0}
 .live-giftcard .gc-close svg{width:17px;height:17px}
-.live-bottom{flex:none;display:flex;gap:8px;align-items:center;
+.live-bottom{flex:none;display:flex;gap:8px;align-items:center;position:relative;z-index:20;
   padding:8px 10px calc(12px + var(--safe-b))}
 .live-bottom form{flex:1;display:flex;min-width:0;position:relative}
 .live-bottom input{flex:1;min-width:0;border:0;border-radius:999px;
@@ -931,15 +931,24 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
   align-items:center;justify-content:center;gap:0;padding:0;font-size:.62rem;font-weight:850}
 .live-act svg{width:23px;height:23px}
 .live-act .act-emoji{font-size:1.45rem;line-height:1.1}
-.live-act.people{background:linear-gradient(135deg,#fe2c55 0 50%,#25c4ee 50% 100%)}
+.live-act.people{background:linear-gradient(135deg,#fe2c55 0 50%,#25c4ee 50% 100%);
+  width:52px;height:52px;touch-action:manipulation}
+.live-act.people svg{width:26px;height:26px;pointer-events:none}
+.live-act.people .act-badge{pointer-events:none}
 .live-act:active{transform:scale(.94)}
 .live-act .act-badge{position:absolute;top:-3px;right:-3px;background:#fe2c55;color:#fff;
   border:2px solid #000;border-radius:999px;min-width:20px;height:20px;padding:0 5px;
   display:grid;place-items:center;font-size:.68rem;font-weight:900}
-.live-guests{position:absolute;z-index:12;left:10px;right:10px;
-  top:calc(118px + env(safe-area-inset-top,0px));
-  background:rgba(18,18,21,.97);border:1px solid rgba(255,255,255,.18);border-radius:18px;
-  padding:14px;display:none;max-height:52dvh;overflow-y:auto}
+.live-guests{position:absolute;z-index:30;left:10px;right:10px;
+  bottom:calc(78px + var(--safe-b));
+  background:rgba(18,18,21,.98);border:1px solid rgba(255,255,255,.18);border-radius:18px;
+  padding:14px;display:none;max-height:62dvh;overflow-y:auto;
+  box-shadow:0 18px 44px rgba(0,0,0,.65)}
+.live-guests-head{display:flex;align-items:center;gap:8px}
+.live-guests-head h3{flex:1;min-width:0}
+.live-guests-head button{border:0;background:rgba(255,255,255,.14);color:#fff;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0;flex:none}
+.live-guests-head button svg{width:18px;height:18px}
 .live-sheet{position:absolute;z-index:13;left:0;right:0;bottom:0;background:#16181d;color:#fff;
   border-radius:22px 22px 0 0;padding:16px 16px calc(16px + var(--safe-b));display:none;
   max-height:80dvh;overflow-y:auto;box-shadow:0 -14px 44px rgba(0,0,0,.6)}
@@ -961,6 +970,23 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
 .live-sheet .ls-invite{background:#fff;color:#161823}
 .live-sheet .ls-mute{background:rgba(255,255,255,.14);color:#fff}
 .live-sheet .ls-end{background:#fe2c55;color:#fff}
+/* Guest afeeri: linkii + koodii + WhatsApp/Copy/Qoodi — gift card irra ol */
+.live-invite-sheet{z-index:40}
+.live-invite-sheet .invite-label{color:#b9bec7;font-weight:850;font-size:.85rem;margin:14px 0 6px}
+.live-invite-sheet .invite-link{width:100%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.08);color:#fff;border-radius:13px;padding:13px 14px;
+  font-weight:750;font-size:.92rem}
+.live-invite-sheet .invite-code{border:1.5px dashed rgba(245,185,63,.8);
+  background:rgba(245,185,63,.12);border-radius:13px;padding:14px 10px;text-align:center;
+  font-size:1.45rem;font-weight:900;letter-spacing:.06em;color:#ffd98a;
+  overflow-wrap:anywhere;cursor:pointer}
+.live-invite-sheet .ls-actions a{border:0;border-radius:999px;font-weight:900;
+  padding:15px 16px;font-size:1rem;text-align:center;text-decoration:none;display:block}
+.live-invite-sheet .ls-actions button{padding:15px 16px;font-size:1rem}
+.live-invite-sheet .invite-wa{background:#25d366;color:#06301f}
+.live-invite-sheet .invite-copy{background:#fff;color:#161823}
+.live-invite-sheet .invite-share{background:rgba(255,255,255,.16);color:#fff}
+.live-invite-sheet .invite-guests{background:linear-gradient(135deg,#fe2c55,#25c4ee);color:#fff}
 /* ===== GAMES 4 akka TikTok: PK / Play Together / Poll & Gift Vote / Interactive ===== */
 .live-games-btn{border:0;background:linear-gradient(135deg,#7c3aed,#fe2c55);color:#fff;
   border-radius:999px;font-weight:900;padding:9px 14px;font-size:.88rem;flex:none}
@@ -3454,7 +3480,11 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         </div>
       </div>
       <div class="live-guests" id="liveGuestsPanel">
-        <h3 id="liveGuestsTitle">👥 Guest fi ilaaltoota</h3>
+        <div class="live-guests-head">
+          <h3 id="liveGuestsTitle">👥 Guest fi ilaaltoota</h3>
+          <button id="liveGuestsClose" type="button" aria-label="Cufi">
+            <svg class="ic"><use href="#i-x"/></svg></button>
+        </div>
         <p class="hint" id="liveGuestsHint"></p>
         <div id="liveGuestsList"></div>
       </div>
@@ -3476,7 +3506,8 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
             aria-label="Emoji dabali">😊</button>
         </form>
         <button class="live-act people" id="liveGuestsBtn" type="button"
-          aria-label="Guest — seensisi / baasi">
+          aria-label="Guest afeeri — linkii fi koodii" aria-expanded="false"
+          aria-controls="liveInviteSheet">
           <svg class="ic"><use href="#i-users"/></svg>
           <span class="act-badge" id="liveKnockBadge" hidden>0</span></button>
         <button class="live-act" id="liveRoseBtn" type="button" aria-label="Ababa kennaa ergi">
@@ -3523,6 +3554,35 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
       <div class="live-sheet" id="liveGameSheet" role="dialog"
         aria-label="Games 4 Baraka LIVE">
         <div id="liveGameBody"></div>
+      </div>
+      <div class="live-sheet live-invite-sheet" id="liveInviteSheet" role="dialog"
+        aria-label="Guest afeeri — linkii fi koodii LIVE">
+        <h3>👥 Guest afeeri
+          <span style="flex:1"></span>
+          <button class="gc-close" id="liveInviteClose" type="button" aria-label="Cufi"
+            style="border:0;background:transparent;color:#c9c9ce;width:40px;height:40px;
+            display:grid;place-items:center;padding:0">
+            <svg class="ic" style="width:21px;height:21px"><use href="#i-x"/></svg></button>
+        </h3>
+        <p class="ls-sub">Linkii fi koodii kana hiriyaa keetti ergi. Inni linkii
+          banii 🔴 LIVE tuqee koodii galcha — ati asitti ⬆ ol galchita.</p>
+        <p class="invite-label">🔗 Linkii Baraka</p>
+        <input class="invite-link" id="liveInviteLink" readonly
+          value="https://mohamedawelabrahim-png.github.io/Baraka/">
+        <p class="invite-label">🔐 Koodii LIVE (tuqiitii kopii godhi)</p>
+        <div class="invite-code" id="liveInviteCode" role="button" tabindex="0"
+          aria-label="Koodii LIVE kopii godhi">—</div>
+        <p class="ls-sub" id="liveInviteNoShare" hidden>↗ Qooduun host
+          cufeera — guest ilaaluu qofa dandeessa.</p>
+        <div class="ls-actions" id="liveInviteActions">
+          <a class="invite-wa" id="liveInviteWa" href="https://wa.me/"
+            target="_blank" rel="noopener">💬 WhatsApp dhaan Ergi</a>
+          <button class="invite-copy" id="liveInviteCopy" type="button">📋 Linkii + Koodii Kopii Godhi</button>
+          <button class="invite-share" id="liveInviteShare" type="button">↗ Qoodi…</button>
+        </div>
+        <div class="ls-actions">
+          <button class="invite-guests" id="liveInviteGuestsBtn" type="button">👥 Guest ilaali / seensisi</button>
+        </div>
       </div>
     </div>
   </div>
@@ -6027,7 +6087,8 @@ function applyLiveSettings(){
   var input=$("liveChatInput");
   input.disabled=!comments;
   input.placeholder=comments?"Barreessi…":"💬 Yaadni cufameera";
-  $("liveGiftCard").style.display=gifts?"":"none";
+  $("liveGiftCard").style.display=
+    (gifts&&!$("liveInviteSheet").classList.contains("on"))?"":"none";
   $("liveRoseBtn").style.display=gifts?"":"none";
   $("liveGiftBtn").style.display=gifts?"":"none";
   $("liveHeartBtn").style.visibility=hearts?"visible":"hidden";
@@ -6164,6 +6225,7 @@ function liveInviteText(){
     (liveTitle()?"📌 "+liveTitle()+"\n":"")+
     "Host: "+(liveMode==="host"?myDisplayName:"Mohamedawel")+"\n"+
     "🔐 Koodii LIVE: "+groupCode(liveCodeStr)+"\n"+
+    "👉 Baraka bani: https://mohamedawelabrahim-png.github.io/Baraka/\n"+
     "Akkamitti seenta: 1) Linkii Baraka bani. 2) 🔴 LIVE tuqi. 3) “Guest LIVE Seeni” filadhu. "+
     "4) Maqaa kee fi koodii kana galchi. Host yoo si seensise fuulaan mul'atta. 👥\n"+
     "📲 Baraka buufachuuf: ⋮ (Android) ykn Share ⬆ (iPhone) tuqi, “Install app / Add to Home screen” filadhu.\n"+
@@ -6407,10 +6469,73 @@ $("liveShareBtn").addEventListener("click",function(){
     toast("↗ Qooduun host cufeera");return}
   liveShares++;$("liveShareCount").textContent=liveShares;
   openShareSheet("🔴 Baraka Guest LIVE",liveInviteText())});
-$("liveGuestsBtn").addEventListener("click",function(){
+/* 👥 Diimaa/cuquliisa gadii: guest afeeraa bana — linkii + koodii,
+   WhatsApp, Kopii, Qoodi. Gift card cufamee sheet kun gubbaa
+   mul'ata; guest tarree (ol galchi/gad buusi) sheet keessaa banama. */
+var LIVE_PUBLIC_LINK="https://mohamedawelabrahim-png.github.io/Baraka/";
+function ensureLiveInviteCode(){
+  if(!liveCodeStr&&!liveApi&&typeof generateRoomCode==="function")
+    liveCodeStr=generateRoomCode();
+  return liveCodeStr||"";
+}
+function closeLiveInvite(){
+  $("liveInviteSheet").classList.remove("on");
+  $("liveGuestsBtn").setAttribute("aria-expanded","false");
+}
+function openLiveInvite(){
+  ensureLiveInviteCode();
   $("liveSettingsSheet").classList.remove("on");
   $("liveGameSheet").classList.remove("on");
-  $("liveGuestsPanel").classList.toggle("on");renderLiveGuests();
+  $("liveGuestsPanel").classList.remove("on");
+  $("liveGiftCard").style.display="none";
+  var canShare=liveMode==="host"||effLiveSetting("share");
+  $("liveInviteLink").value=LIVE_PUBLIC_LINK;
+  $("liveInviteCode").textContent=
+    liveCodeStr?groupCode(liveCodeStr):"—";
+  $("liveInviteWa").href=
+    "https://wa.me/?text="+encodeURIComponent(liveInviteText());
+  $("liveInviteActions").style.display=canShare?"":"none";
+  $("liveInviteNoShare").hidden=canShare;
+  $("liveInviteGuestsBtn").textContent=
+    "👥 Guest ilaali / seensisi ("+
+    liveGuestCount()+"/"+liveGuestMax()+")";
+  $("liveInviteSheet").classList.add("on");
+  $("liveGuestsBtn").setAttribute("aria-expanded","true");
+}
+$("liveGuestsBtn").addEventListener("click",function(e){
+  e.stopPropagation();
+  if($("liveInviteSheet").classList.contains("on"))closeLiveInvite();
+  else openLiveInvite();
+});
+$("liveInviteClose").addEventListener("click",closeLiveInvite);
+$("liveInviteCopy").addEventListener("click",async function(){
+  ensureLiveInviteCode();
+  if(await copyText(liveInviteText()))
+    toast("✓ Linkii + koodii kopii ta'eera — WhatsApp irratti paste godhiitii ergi");
+  else toast("Kopii hin taane — koodii tuqiitii kopii godhi");
+});
+$("liveInviteCode").addEventListener("click",async function(){
+  if(!liveCodeStr)return;
+  if(await copyText(groupCode(liveCodeStr)))
+    toast("✓ Koodii kopii ta'eera: "+groupCode(liveCodeStr));
+});
+$("liveInviteShare").addEventListener("click",function(){
+  ensureLiveInviteCode();
+  closeLiveInvite();
+  liveShares++;$("liveShareCount").textContent=liveShares;
+  openShareSheet("👥 Guest afeeri — LIVE",liveInviteText());
+});
+$("liveInviteWa").addEventListener("click",function(){
+  liveShares++;$("liveShareCount").textContent=liveShares;
+});
+$("liveInviteGuestsBtn").addEventListener("click",function(){
+  closeLiveInvite();
+  $("liveGiftCard").style.display="none";
+  renderLiveGuests();
+  $("liveGuestsPanel").classList.add("on");
+});
+$("liveGuestsClose").addEventListener("click",function(){
+  $("liveGuestsPanel").classList.remove("on");
 });
 $("liveRoseBtn").addEventListener("click",function(){
   if(!effLiveSetting("gifts")){toast("🎁 Kennaan cufameera");return}
@@ -6557,6 +6682,7 @@ function renderLiveSettingsSheet(){
     (host||effLiveSetting("share"))?"":"none";
 }
 $("liveSettingsBtn").addEventListener("click",function(){
+  closeLiveInvite();
   $("liveGuestsPanel").classList.remove("on");
   $("liveGameSheet").classList.remove("on");
   renderLiveSettingsSheet();
@@ -6631,8 +6757,7 @@ $("liveRaiseHandBtn").addEventListener("click",function(){
 });
 $("liveSheetInvite").addEventListener("click",function(){
   $("liveSettingsSheet").classList.remove("on");
-  liveShares++;$("liveShareCount").textContent=liveShares;
-  openShareSheet("👥 Guest afeeri — LIVE",liveInviteText());
+  openLiveInvite();
 });
 $("liveMuteAllBtn").addEventListener("click",function(){
   if(liveApi&&liveMode==="host"){
@@ -6722,7 +6847,7 @@ function renderLiveGuests(){
       return id!==liveHostId}).length;
   if(!anyGuest)
     html+='<p class="hint" style="margin:8px 0 2px">Amma guest hin jiru — '+
-      '↗ tuqiitii afeeri. Guest dhufu asitti ⬆ ol galchita, ⬇ gad buusta, '+
+      '👥 tuqiitii afeeri. Guest dhufu asitti ⬆ ol galchita, ⬇ gad buusta, '+
       '🎤 yeroo haasaa kennita.</p>';
   $("liveGuestsList").innerHTML=html;
   $("liveViewerCount").textContent=liveGuestCount()+"/"+liveGuestMax();
@@ -6996,6 +7121,7 @@ function endLive(silent){
   stopLiveTimer();liveStartAt=0;liveVeilClear();stopLiveSelfPreview();
   syncLiveSelfUI();
   $("liveStage").classList.remove("on");
+  closeLiveInvite();
   $("liveGuestsPanel").classList.remove("on");
   $("liveSettingsSheet").classList.remove("on");
   $("liveGameSheet").classList.remove("on");
@@ -7074,6 +7200,7 @@ function joinLive(code,name,mode){
   $("liveHeartBtn").querySelector("svg").classList.remove("fill");
   $("liveChat").innerHTML="";
   $("liveGiftCard").style.display="";
+  closeLiveInvite();
   $("liveSettingsSheet").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
   if(typeof gameReset==="function")gameReset();
@@ -7238,7 +7365,7 @@ function joinLive(code,name,mode){
         try{liveApi.executeCommand("toggleLobby",true);liveLobbyOn=true;
           if(!lobbyAnnounced){lobbyAnnounced=true;
             toast("🔴 LIVE jalqabeera! Balballi banameera — guest afeeri, dhufu seensisi");
-            openShareSheet("👥 Guest afeeri — LIVE",liveInviteText());
+            openLiveInvite();
           }
         }catch(err){}
       };
@@ -7285,6 +7412,8 @@ function joinLive(code,name,mode){
     toast("🔔 Baraka — "+nm+" guest LIVE seenuuf gaafachaa jira — 👥 tuqiitii seensisi");
     rememberPerson(nm);
     addInbox("live","🔴 "+nm+" — Guest LIVE","Guest LIVE seenuuf gaafachaa jira. LIVE keessatti seensisi yookiin baasi.","live");
+    closeLiveInvite();
+    $("liveGiftCard").style.display="none";
     $("liveGuestsPanel").classList.add("on");
     renderLiveGuests();
   }
@@ -7536,6 +7665,8 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
     $("shareWrap").classList.remove("on");
     $("listWrap").classList.remove("on");
+    closeLiveInvite();
+    $("liveGuestsPanel").classList.remove("on");
     closePhotoSheet();closePhotoEditor();
     if($("liveOverlay").classList.contains("show")&&!liveApi)closeLiveEntry();
   }
@@ -15966,6 +16097,7 @@ function gameReset(){
   var fx=$("liveFx");if(fx)fx.innerHTML="";
 }
 function openGames(view){
+  closeLiveInvite();
   $("liveSettingsSheet").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
   G.view=view||"menu";
