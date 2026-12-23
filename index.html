@@ -2389,8 +2389,59 @@ body.nav-light .nav-badge{border-color:#fff}
 .loc-confirm b{font-size:1rem}
 .loc-confirm p{margin:5px 0 0;color:#54656f;font-weight:600;line-height:1.55;
   font-size:.9rem}
-.loc-btns{display:flex;gap:10px;margin-top:12px}
-.loc-btns .btn{flex:1;border-radius:999px;min-height:48px}
+.loc-confirm{max-height:66dvh;overflow-y:auto;overscroll-behavior:contain}
+.loc-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.loc-btns .btn{flex:1 1 28%;border-radius:999px;min-height:48px;
+  padding:11px 10px}
+.loc-btns .btn:disabled{opacity:.45;cursor:default}
+.loc-help{margin-top:10px;background:#fff7e6;border:1px solid #f0d9a8;
+  border-radius:14px;padding:10px 12px;color:#5c4a12;font-size:.88rem;
+  font-weight:650;line-height:1.55}
+.loc-help b{font-size:.92rem}
+.loc-help ol{margin:6px 0 0;padding-inline-start:20px}
+.loc-help li{margin:3px 0}
+.loc-map{margin-top:10px;border-radius:14px;overflow:hidden;
+  border:1px solid #d8e2dd;background:#e9f2ec}
+.loc-map iframe{display:block;width:100%;height:172px;border:0}
+.loc-map a{display:block;padding:4px 8px;font-size:.68rem;color:#667781;
+  text-decoration:none;background:#fff}
+.loc-manual{margin-top:12px}
+.loc-manual label{display:block;font-weight:850;font-size:.9rem;
+  margin-bottom:7px}
+.loc-search-row{display:flex;gap:8px}
+.loc-search-row input{flex:1;min-width:0;border:1.5px solid #d8e2dd;
+  background:#f4f8f6;border-radius:999px;padding:11px 14px;font-weight:650;
+  color:#111b21}
+.loc-search-row .btn{border-radius:999px;flex:none}
+.loc-results{display:grid;gap:6px;margin-top:8px}
+.loc-result{width:100%;text-align:start;border:1px solid #d8e2dd;
+  background:#fff;border-radius:12px;padding:10px 12px;font-weight:700;
+  font-size:.88rem;line-height:1.45;color:#111b21}
+.loc-result:active{background:#e7f6ee}
+.loc-manual-note{font-size:.85rem}
+.loc-nudge{display:flex;align-items:center;gap:8px;margin-top:10px;
+  flex-wrap:wrap}
+.loc-nudge span{font-size:.85rem;font-weight:750;color:#54656f;flex:1;
+  min-width:130px}
+.loc-nudge button{width:46px;height:46px;border-radius:50%;flex:none;
+  border:1.5px solid #d8e2dd;background:#f4f8f6;font-size:1.05rem;
+  color:#0b6b4f;font-weight:900}
+.loc-nudge button:active{background:#e7f6ee}
+.loc-manual-open{width:100%;margin-top:10px;border:0;background:transparent;
+  color:#0b6b4f;font-weight:900;padding:8px;font-size:.92rem}
+.app.app-dark .loc-help{background:#2a2410;border-color:#5c4a12;
+  color:#f0d9a8}
+.app.app-dark .loc-map{border-color:#2a3942;background:#16232b}
+.app.app-dark .loc-map a{background:#1f2c34;color:#aebac1}
+.app.app-dark .loc-search-row input{background:#16232b;
+  border-color:#2a3942;color:#e9edef}
+.app.app-dark .loc-result{background:#16232b;border-color:#2a3942;
+  color:#e9edef}
+.app.app-dark .loc-result:active{background:#17352a}
+.app.app-dark .loc-nudge span{color:#aebac1}
+.app.app-dark .loc-nudge button{background:#16232b;border-color:#2a3942;
+  color:#3ddc97}
+.app.app-dark .loc-manual-open{color:#3ddc97}
 .voice-bar{flex:none;display:flex;align-items:center;gap:10px;
   margin:6px 8px 10px;background:#fff;border-radius:999px;
   box-shadow:0 1px 3px rgba(11,20,26,.2);padding:6px 8px;color:#111b21}
@@ -2964,12 +3015,54 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
           <span><b>Location ergi</b><span>Location kee ammaa nama kana qofaaf
             ergi — ati yoo tuqte qofa, hordoffiin hin jiru.</span></span>
         </button>
+        <button class="attach-opt" id="attachManualLocation" type="button">
+          <span class="attach-ic"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <span><b>🗺 Pin harkaan filadhu</b><span>GPS yoo dide, bakka maqaa
+            barbaadii ykn linkii Google Maps galchii pin filadhuutii
+            ergi.</span></span>
+        </button>
       </div>
-      <div class="loc-confirm" id="locConfirm" hidden>
-        <b>📍 Location erguu?</b>
-        <p id="locConfirmTxt"></p>
+      <div class="loc-confirm" id="locConfirm" hidden role="dialog"
+           aria-label="Location ergi">
+        <b id="locConfirmTitle">📍 Location erguu?</b>
+        <p id="locConfirmTxt" aria-live="polite"></p>
+        <div class="loc-help" id="locHelp" hidden></div>
+        <div class="loc-map" id="locMapWrap" hidden>
+          <iframe id="locMapFrame" title="Kaartaa — pin bakka filatame"
+                  loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank"
+             rel="noopener">© OpenStreetMap contributors</a>
+        </div>
+        <button class="loc-manual-open" id="locManualOpen" type="button"
+                hidden>🗺 Pin harkaan sirreessi / bakka biraa filadhu</button>
+        <div class="loc-manual" id="locManual" hidden>
+          <label for="locManualInput">🗺 Pin harkaan filadhu</label>
+          <div class="loc-search-row">
+            <input id="locManualInput" autocomplete="off"
+                   placeholder="Bakka maqaa, linkii Google Maps, ykn lat,lng"
+                   aria-label="Bakka maqaa, linkii Google Maps, ykn lat lng galchi">
+            <button class="btn ghost" id="locManualSearch" type="button">
+              Barbaadi</button>
+          </div>
+          <div class="loc-results" id="locResults"></div>
+          <p class="loc-manual-note" id="locManualNote"></p>
+          <div class="loc-nudge" id="locNudge" hidden>
+            <span>Pin xiqqoo sochoosi (~100m):</span>
+            <button type="button" data-loc-nudge="w"
+                    aria-label="Pin bitaatti sochoosi">⬅</button>
+            <button type="button" data-loc-nudge="n"
+                    aria-label="Pin ol sochoosi">⬆</button>
+            <button type="button" data-loc-nudge="s"
+                    aria-label="Pin gadi sochoosi">⬇</button>
+            <button type="button" data-loc-nudge="e"
+                    aria-label="Pin mirgaatti sochoosi">➡</button>
+          </div>
+        </div>
         <div class="loc-btns">
           <button class="btn ghost" id="locCancel" type="button">Dhiisi</button>
+          <button class="btn ghost" id="locRetry" type="button" hidden>
+            🔄 Deebi'ii yaali</button>
           <button class="btn" id="locSend" type="button">📍 Ergi</button>
         </div>
       </div>
@@ -8413,6 +8506,8 @@ function openThread(c){
 function closeThread(){
   stopVoice();cancelVoiceRec();
   $("attachSheet").hidden=true;
+  locGen++;locBusy=false;
+  if(typeof locPanelReset==="function")locPanelReset();
   $("locConfirm").hidden=true;locPending=null;
   if(typeof closeEmojiPanel==="function")closeEmojiPanel();
   if(typeof closePhotoUi==="function")closePhotoUi();
@@ -8770,7 +8865,8 @@ var voiceRec={stream:null,rec:null,chunks:[],startedAt:0,timer:null,
   locked:false,autoSend:false,starting:false};
 var voiceGesture={active:false,pointerId:null,startX:0,startY:0,
   dx:0,dy:0,cancelArmed:false,pendingRelease:false};
-var locPending=null,locBusy=false,locSending=false;
+var locPending=null,locBusy=false,locSending=false,locGen=0,
+    locSearchBusy=false,locMapTimer=null;
 function msgKind(m){
   var k=m&&m.kind;
   return (k==="voice"||k==="location"||k==="image")?k:"text";
@@ -9189,34 +9285,273 @@ async function sendVoice(){
       "ilaaliitii deebi'ii ergi");
   }
 }
-/* ---------- location erguu (ati yoo tuqte qofa) ---------- */
+/* ---------- location erguu (ati yoo tuqte qofa) ----------
+   Yaalii 1: GPS sirrii (enableHighAccuracy:true, timeout 20s).
+   Yoo kufe (hayyama malee): yaalii 2 enableHighAccuracy:false,
+   timeout 20s — Wi-Fi/interneetii irraa argachuu danda'a.
+   Ammas yoo kufe: qajeelfama Allow (Chrome site settings) +
+   🔄 Deebi'ii yaali + 🗺 pin harkaan filachuu (bakka maqaa
+   barbaaduu, linkii Google Maps, ykn lat,lng galchuu). */
+function locValid(lat,lng){
+  return isFinite(lat)&&isFinite(lng)&&
+    lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&!(lat===0&&lng===0);
+}
+function locMapShow(lat,lng){
+  var d=0.0035,wrap=$("locMapWrap"),fr=$("locMapFrame");
+  var src="https://www.openstreetmap.org/export/embed.html?bbox="+
+    (lng-d)+"%2C"+(lat-d)+"%2C"+(lng+d)+"%2C"+(lat+d)+
+    "&layer=mapnik&marker="+lat+"%2C"+lng;
+  wrap.hidden=false;
+  clearTimeout(locMapTimer);
+  locMapTimer=setTimeout(function(){
+    if(fr.getAttribute("src")!==src)fr.src=src;
+  },120);
+}
+function locPanelReset(){
+  locPending=null;
+  $("locHelp").hidden=true;$("locHelp").innerHTML="";
+  $("locMapWrap").hidden=true;
+  $("locMapFrame").removeAttribute("src");
+  $("locManual").hidden=true;
+  $("locManualOpen").hidden=true;
+  $("locResults").innerHTML="";
+  $("locManualNote").textContent="";
+  $("locNudge").hidden=true;
+  $("locRetry").hidden=true;
+  $("locSend").disabled=true;
+}
+function locSetPending(lat,lng,acc,label){
+  if(!locValid(lat,lng))return false;
+  locPending={lat:lat,lng:lng,acc:acc,label:label||""};
+  $("locConfirmTitle").textContent="📍 Location erguu?";
+  $("locConfirmTxt").textContent=
+    (label?label+" · ":"")+lat.toFixed(5)+", "+lng.toFixed(5)+
+    (isFinite(acc)?" · sirrii ta'uu isaa ~"+Math.round(acc)+"m":"")+
+    " — location kun nama kana qofaaf ergama.";
+  $("locHelp").hidden=true;
+  $("locRetry").hidden=true;
+  $("locSend").disabled=false;
+  $("locNudge").hidden=false;
+  if($("locManual").hidden)$("locManualOpen").hidden=false;
+  locMapShow(lat,lng);
+  $("locConfirm").hidden=false;
+  return true;
+}
+function locOpenManual(focus){
+  $("locManual").hidden=false;
+  $("locManualOpen").hidden=true;
+  if(locPending)$("locNudge").hidden=false;
+  if(focus)setTimeout(function(){
+    try{$("locManualInput").focus()}catch(e){}
+  },60);
+}
+function locFail(err){
+  locBusy=false;locPending=null;
+  var code=err&&err.code;
+  $("locConfirmTitle").textContent=
+    "📍 Location argachuu hin dandeenye";
+  $("locSend").disabled=true;
+  $("locRetry").hidden=false;
+  $("locMapWrap").hidden=true;
+  var help=$("locHelp");
+  if(code===1){
+    $("locConfirmTxt").textContent=
+      "Hayyamni Location cufameera (Block). Allow godhiitii "+
+      "🔄 Deebi'ii yaali tuqi — ykn pin harkaan filadhuutii ergi.";
+    help.innerHTML="<b>Chrome keessatti Allow akkamitti godhama:</b>"+
+      "<ol>"+
+      "<li>Chrome gubbaa mirgaa <b>⋮</b> tuqi</li>"+
+      "<li><b>Settings → Site settings → Location</b> tuqi</li>"+
+      "<li><b>Baraka (github.io)</b> filadhuutii <b>Allow</b> godhi</li>"+
+      "<li>Ykn address bar keessatti <b>🔒</b> tuqi → "+
+      "<b>Permissions → Location → Allow</b></li>"+
+      "<li>Bilbila <b>Settings → Location (GPS)</b> banamuu isaa, "+
+      "Chrome hayyama Location qabaachuu isaa mirkaneessi "+
+      "(Settings → Apps → Chrome → Permissions → Location → Allow)</li>"+
+      "<li>Ergasii asitti <b>🔄 Deebi'ii yaali</b> tuqi</li></ol>";
+  }else if(code===3){
+    $("locConfirmTxt").textContent=
+      "Yeroon darbeera (timeout) — GPS argachuu hin dandeenye. "+
+      "Alaa ba'i ykn foddaa bira dhaabadhu, GPS fi interneetii bani, "+
+      "ergasii 🔄 Deebi'ii yaali tuqi — ykn pin harkaan filadhu.";
+    help.innerHTML="<b>Ammas yoo dide:</b> bilbila Settings keessatti "+
+      "<b>Location (GPS)</b> bani, Chrome keessatti Barakaaf "+
+      "<b>Location → Allow</b> godhi (⋮ → Settings → Site settings → "+
+      "Location), Wi-Fi ykn data bani.";
+  }else if(code===0){
+    $("locConfirmTxt").textContent=
+      "Bilbilli/browser kun location hin dandeessisu, ykn Baraka "+
+      "HTTPS malee banameera. Pin harkaan filadhuutii ergi.";
+    help.innerHTML="<b>Pin harkaan:</b> bakka maqaa barbaadi, ykn "+
+      "Google Maps keessatti bakka qabiitii linkii isaa kopii godhii "+
+      "asitti galchi.";
+  }else{
+    $("locConfirmTxt").textContent=
+      "GPS amma argachuu hin dandeenye. Location/GPS bilbilaa bani, "+
+      "alaa ykn foddaa bira dhaabadhu, interneetii bani, ergasii "+
+      "🔄 Deebi'ii yaali tuqi — ykn pin harkaan filadhu.";
+    help.innerHTML="<b>Chrome hayyama ilaali:</b> ⋮ → Settings → "+
+      "Site settings → Location → Baraka (github.io) → <b>Allow</b>. "+
+      "Bilbila Settings → Location (GPS) banamuu isaa mirkaneessi.";
+  }
+  help.hidden=false;
+  locOpenManual(false);
+  $("locConfirm").hidden=false;
+}
 function askLocation(){
   $("attachSheet").hidden=true;
   if(!threadContact)return;
   if(!myCallId()){showLogin();return}
-  if(!navigator.geolocation){
-    toast("📍 Bilbilli kun location hin dandeessisu");return;
+  if(locBusy){$("locConfirm").hidden=false;return}
+  var gen=++locGen;
+  locPanelReset();
+  $("locConfirmTitle").textContent="📍 Location barbaadaa jira…";
+  $("locConfirmTxt").textContent=
+    "GPS sirrii barbaadaa jira — sekondii 20 eegi. Hayyama yoo "+
+    "gaafate Allow tuqi.";
+  $("locConfirm").hidden=false;
+  if(!navigator.geolocation||window.isSecureContext===false){
+    locFail({code:0});return;
   }
-  if(locBusy)return;
   locBusy=true;
-  toast("📍 Location kee barbaadaa jira…");
-  navigator.geolocation.getCurrentPosition(function(pos){
+  function ok(pos){
+    if(gen!==locGen)return;
     locBusy=false;
-    locPending={lat:pos.coords.latitude,
-      lng:pos.coords.longitude,acc:pos.coords.accuracy};
-    $("locConfirmTxt").textContent=
-      locPending.lat.toFixed(5)+", "+locPending.lng.toFixed(5)+
-      (isFinite(locPending.acc)
-        ?" · sirrii ta'uu isaa ~"+Math.round(locPending.acc)+"m"
-        :"")+
-      " — location kun nama kana qofaaf ergama.";
-    $("locConfirm").hidden=false;
-  },function(err){
-    locBusy=false;
-    toast(err&&err.code===1
-      ?"📍 Hayyamni location hin kennamne — browser keessatti location bani"
-      :"📍 Location argachuu hin dandeenye — deebi'ii yaali");
-  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    if(!locSetPending(pos.coords.latitude,pos.coords.longitude,
+        pos.coords.accuracy,""))
+      locFail({code:2});
+  }
+  function attempt(high){
+    if(gen!==locGen)return;
+    if(!high){
+      $("locConfirmTxt").textContent=
+        "GPS sirrii hin argamne — amma Wi-Fi/interneetii irraa "+
+        "deebi'ii yaalaa jira, sekondii 20 eegi…";
+    }
+    navigator.geolocation.getCurrentPosition(ok,function(err){
+      if(gen!==locGen)return;
+      /* Hayyama cufame yoo ta'e deebi'ii yaaluun hin fayyadu —
+         qajeelfama Allow + pin harkaan agarsiisi. */
+      if(high&&(!err||err.code!==1)){attempt(false);return}
+      locFail(err);
+    },high
+      ?{enableHighAccuracy:true,timeout:20000,maximumAge:30000}
+      :{enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+  }
+  /* Hayyamni duraan cufameera yoo ta'e, eeguu malee qajeelfama
+     Allow fi pin harkaan battalumatti agarsiisi. */
+  try{
+    if(navigator.permissions&&navigator.permissions.query){
+      navigator.permissions.query({name:"geolocation"})
+        .then(function(st){
+          if(gen!==locGen)return;
+          if(st&&st.state==="denied")locFail({code:1});
+          else attempt(true);
+        }).catch(function(){if(gen===locGen)attempt(true)});
+      return;
+    }
+  }catch(e){}
+  attempt(true);
+}
+function openManualLocation(){
+  $("attachSheet").hidden=true;
+  if(!threadContact)return;
+  if(!myCallId()){showLogin();return}
+  locGen++;locBusy=false;
+  locPanelReset();
+  $("locConfirmTitle").textContent="🗺 Pin harkaan filadhu";
+  $("locConfirmTxt").textContent=
+    "Bakka maqaa barbaadi, linkii Google Maps galchi, ykn "+
+    "lat,lng barreessi — pin kaartaa irratti ilaaliitii ergi.";
+  locOpenManual(true);
+  $("locConfirm").hidden=false;
+}
+function locParseCoords(txt){
+  var s=String(txt||"").trim(),m=null;
+  var pats=[/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+    /[?&](?:q|query|ll|center)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+    /geo:(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+    /^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)$/];
+  for(var i=0;i<pats.length;i++){
+    m=s.match(pats[i]);if(m)break;
+  }
+  if(!m)return null;
+  var lat=parseFloat(m[1]),lng=parseFloat(m[2]);
+  return locValid(lat,lng)?{lat:lat,lng:lng}:null;
+}
+async function locManualSearch(){
+  if(locSearchBusy)return;
+  var q=$("locManualInput").value.trim();
+  var note=$("locManualNote"),box=$("locResults");
+  if(!q){
+    note.textContent="Bakka maqaa, linkii Google Maps, ykn "+
+      "lat,lng galchi.";return;
+  }
+  var c=locParseCoords(q);
+  if(c){
+    box.innerHTML="";note.textContent="";
+    locSetPending(c.lat,c.lng,null,"🗺 Pin harkaan filatame");
+    locOpenManual(false);
+    return;
+  }
+  if(/^https?:\/\//i.test(q)){
+    note.textContent="Linkii kana keessaa pin argachuu hin "+
+      "dandeenye — Google Maps keessatti bakka qabi, lat,lng "+
+      "mul'atu kopii godhii galchi, ykn bakka maqaa barbaadi.";
+    return;
+  }
+  locSearchBusy=true;
+  $("locManualSearch").disabled=true;
+  note.textContent="🔎 Bakka barbaadaa jira…";
+  box.innerHTML="";
+  var ctrl=null,timer=null;
+  try{
+    if(window.AbortController){
+      ctrl=new AbortController();
+      timer=setTimeout(function(){
+        try{ctrl.abort()}catch(e){}
+      },15000);
+    }
+    var res=await fetch(
+      "https://nominatim.openstreetmap.org/search?format=jsonv2"+
+      "&limit=5&q="+encodeURIComponent(q),
+      {signal:ctrl?ctrl.signal:undefined,
+       headers:{"Accept-Language":"om,en"}});
+    if(timer)clearTimeout(timer);
+    if(!res.ok)throw new Error("search "+res.status);
+    var list=await res.json();
+    if(!Array.isArray(list)||!list.length){
+      note.textContent="Bakka hin argamne — magaalaa/ganda dabaliitii "+
+        "deebi'ii yaali, ykn linkii Google Maps galchi.";
+      return;
+    }
+    note.textContent="Bakka sirrii tuqi:";
+    box.innerHTML=list.map(function(r,i){
+      return '<button class="loc-result" type="button" '+
+        'data-loc-result="'+i+'">📍 '+esc(r.display_name||q)+
+        "</button>";
+    }).join("");
+    box._locResults=list;
+  }catch(e){
+    if(timer)clearTimeout(timer);
+    note.textContent="⚠️ Bakka barbaaduu hin dandeenye — "+
+      "interneetii ilaaliitii deebi'ii yaali, ykn lat,lng galchi.";
+  }
+  locSearchBusy=false;
+  $("locManualSearch").disabled=false;
+}
+function locNudge(dir){
+  if(!locPending)return;
+  var step=0.0009; /* ~100m */
+  var lat=locPending.lat,lng=locPending.lng;
+  if(dir==="n")lat+=step;
+  else if(dir==="s")lat-=step;
+  else{
+    var d=step/Math.max(0.2,Math.cos(lat*Math.PI/180));
+    lng+=dir==="e"?d:-d;
+  }
+  locSetPending(lat,lng,null,"🗺 Pin harkaan filatame");
+  locOpenManual(false);
 }
 async function sendLocation(){
   if(!locPending||!threadContact||locSending)return;
@@ -9226,13 +9561,15 @@ async function sendLocation(){
   try{
     var res=await sb.from("messages").insert({
       from_id:myCallId(),to_id:threadContact.id,kind:"location",
-      body:"📍 Location",
+      body:locPending.label
+        ?"📍 Location — "+String(locPending.label).slice(0,160)
+        :"📍 Location",
       latitude:locPending.lat,longitude:locPending.lng
     }).select().single();
     if(res.error)throw res.error;
     msgSetupNeeded=false;
     upsertMessage(res.data);
-    locPending=null;
+    locPanelReset();
     $("locConfirm").hidden=true;
     renderThread(true);renderContacts();
     toast("📍 Location ergameera ✓");
@@ -9242,7 +9579,7 @@ async function sendLocation(){
       "ilaaliitii deebi'ii ergi");
   }
   locSending=false;
-  $("locSend").disabled=false;
+  $("locSend").disabled=!locPending;
 }
 /* ---------- emoji (button bitaa composer, akka WhatsApp) ---------- */
 var CHAT_EMOJIS=["😀","😁","😂","🤣","😊","😍","😘","😎",
@@ -9714,8 +10051,32 @@ $("threadAttach").addEventListener("click",function(){
   }
 });
 $("attachLocation").addEventListener("click",askLocation);
+$("attachManualLocation").addEventListener("click",openManualLocation);
 $("locCancel").addEventListener("click",function(){
-  locPending=null;$("locConfirm").hidden=true});
+  locGen++;locBusy=false;
+  locPanelReset();$("locConfirm").hidden=true});
+$("locRetry").addEventListener("click",askLocation);
+$("locManualOpen").addEventListener("click",function(){
+  locOpenManual(true)});
+$("locManualSearch").addEventListener("click",locManualSearch);
+$("locManualInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();locManualSearch()}});
+$("locResults").addEventListener("click",function(e){
+  var b=e.target.closest("[data-loc-result]");if(!b)return;
+  var list=this._locResults||[];
+  var r=list[Number(b.dataset.locResult)];if(!r)return;
+  var lat=parseFloat(r.lat),lng=parseFloat(r.lon);
+  if(!locValid(lat,lng))return;
+  this.innerHTML="";
+  $("locManualNote").textContent="";
+  locSetPending(lat,lng,null,
+    String(r.display_name||"").split(",").slice(0,3).join(","));
+  locOpenManual(false);
+});
+$("locNudge").addEventListener("click",function(e){
+  var b=e.target.closest("[data-loc-nudge]");if(!b)return;
+  locNudge(b.dataset.locNudge);
+});
 $("locSend").addEventListener("click",sendLocation);
 syncComposerBtns();
 
