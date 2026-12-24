@@ -17086,7 +17086,8 @@ function renderSettings(){
       "account ni adabama")+
     '<div class="set-group">📚 Digital Library</div>'+
     setRow("library","📚","Digital Library",
-      "📝 Exam Books Grade 9–12 subject hunda · Barnoota sayinsii · " +
+      "📝 Exam Books Grade 9–12 · 🌍 World Entrance Exam Grade 12 " +
+      "past papers subject hunda PDF · Barnoota sayinsii · " +
       "Amantii Islaamaa · Qur'aana · Kitaabota Hadiisaa hunda")+
     '<div class="set-group">💼 Hojii Saudi</div>'+
     setRow("jobs","💼","Hojii Saudi",
@@ -17609,6 +17610,64 @@ var LIB_BOOKS=[
   {t:"📝 BBC Bitesize — Exam Revision All Subjects",a:"BBC · Bilisa",c:"exam",
    d:"Qormaataaf irra deebi'uu (revision) subject hunda: Maths, English, Biology, Chemistry, Physics, Geography, History, Computer Science — flashcards fi quiz bilisaa.",
    u:"https://play.google.com/store/apps/details?id=uk.co.bbc.bitesize&hl=en_GB"},
+  /* 🌍 WORLD ENTRANCE EXAM — Grade 12, subject hunda, past papers.
+     Qormaata seensa yuunivarsiitii addunyaa: SAT, ACT, TOEFL fi
+     AP (Advanced Placement) past papers subject hundaaf.
+     Maddi sirrii bilisaa qofa: College Board / AP Central, ACT,
+     ETS — PDF kallattiin buufadhu. Kitaabonni duraa hundi akkuma
+     jiranitti turan; kun isaan booda dabalame. */
+  {t:"🌍 World Entrance Exam Grade 12 — SAT Past Paper PDF (English + Mathematics)",a:"College Board · SAT · PDF Bilisaa",c:"exam",
+   d:"SAT Practice Test 7 guutuu PDF: Reading & Writing (English) fi Mathematics — qormaata seensa yuunivarsiitii addunyaa shaakaluuf, College Board irraa bilisa buufadhu.",
+   u:"https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+   dl:"https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — ACT Past Paper PDF (English, Mathematics, Reading, Science)",a:"ACT · Preparing for the ACT 2026/2027 · PDF Bilisaa",c:"exam",
+   d:"ACT practice test guutuu PDF keessatti: English, Mathematics, Reading, Science fi Writing — deebii (answer key) waliin, ACT irraa bilisa buufadhu.",
+   u:"https://www.act.org/content/dam/act/secured/documents/Preparing-for-the-ACT.pdf?utm_campaign=7310729-K12+%7C+Webinar+%7C+FY25+%7C+Enhancements&utm_medium=email&_hsenc=p2ANqtz--MAdOVeJ6ue0sjFLALRQtvGvGV9UEreO9qDiS_2HCEyuV-9M0HLawvl3dxWZMiBFUxZqQVXI8lGdEN-YONj133qP_gsHSOko2c4fW7AqSKS60NUGM&_hsmi=362580324&utm_content=362580324&utm_source=hs_automation",
+   dl:"https://www.act.org/content/dam/act/secured/documents/Preparing-for-the-ACT.pdf?utm_campaign=7310729-K12+%7C+Webinar+%7C+FY25+%7C+Enhancements&utm_medium=email&_hsenc=p2ANqtz--MAdOVeJ6ue0sjFLALRQtvGvGV9UEreO9qDiS_2HCEyuV-9M0HLawvl3dxWZMiBFUxZqQVXI8lGdEN-YONj133qP_gsHSOko2c4fW7AqSKS60NUGM&_hsmi=362580324&utm_content=362580324&utm_source=hs_automation",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — English Past Paper PDF (AP English Language 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"English past paper 2025: gaaffii barreeffamaa (free-response) essay sadii — synthesis, rhetorical analysis, argument — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-english-language-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-english-language-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Mathematics Past Paper PDF (AP Calculus AB 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Mathematics past paper 2025: calculus gaaffii barreeffamaa (free-response) ja'a — limits, derivatives, integrals — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-calculus-ab.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-calculus-ab.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Biology Past Paper PDF (AP Biology 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Biology past paper 2025: gaaffii barreeffamaa (free-response) ja'a — seelii, genetics, evolution, ecology — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-biology.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-biology.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Chemistry Past Paper PDF (AP Chemistry 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Chemistry past paper 2025: gaaffii barreeffamaa (free-response) torba — atom, bonding, equilibrium, acids & bases — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-chemistry.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-chemistry.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Physics Past Paper PDF (AP Physics 1, 2026)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Physics past paper 2026: gaaffii barreeffamaa (free-response) afur — motion, forces, energy, momentum — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap26-frq-physics-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap26-frq-physics-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Geography Past Paper PDF (AP Human Geography 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Geography past paper 2025: gaaffii barreeffamaa (free-response) sadii — population, migration, agriculture, cities — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-human-geography-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-human-geography-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — History Past Paper PDF (AP World History: Modern 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"History past paper 2025: gaaffii gabaabaa fi essay (SAQ, DBQ, LEQ) seenaa addunyaa — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-world-history-modern-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-world-history-modern-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Economics Past Paper PDF (AP Macroeconomics 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Economics past paper 2025: gaaffii barreeffamaa (free-response) sadii — GDP, Phillips curve, monetary policy, trade — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-macroeconomics-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-macroeconomics-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Civics Past Paper PDF (AP U.S. Government & Politics 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Civics past paper 2025: gaaffii barreeffamaa (free-response) afur — constitution, democracy, elections, courts — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-us-gov-pol-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-us-gov-pol-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — Computer Science / IT Past Paper PDF (AP Computer Science Principles 2025)",a:"College Board · AP Central · PDF Bilisaa",c:"exam",
+   d:"Computer Science / IT past paper 2025: gaaffii barreeffamaa programming irratti — program design, algorithms, data — PDF bilisaa buufadhu shaakali.",
+   u:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-computer-science-principles-set-1.pdf",
+   dl:"https://apcentral.collegeboard.org/media/pdf/ap25-frq-computer-science-principles-set-1.pdf",pdf:1},
+  {t:"🌍 World Entrance Exam Grade 12 — English TOEFL iBT Practice Test PDF",a:"ETS · TOEFL · PDF Bilisaa",c:"exam",
+   d:"TOEFL iBT full-length practice test 1 PDF: Reading, Listening, Speaking, Writing — yuunivarsiitii addunyaa seenuuf English shaakali, ETS irraa bilisa buufadhu.",
+   u:"https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf",
+   dl:"https://www.ets.org/pdfs/toefl/toefl-ibt-full-length-practice-test-1.pdf",pdf:1},
 ];
 var LIB_KEY="baraka-library-v1",libCat="all",libQuery="",libPdfOnly=false,
     libMine=[],libRemote=[],libRemoteTried=false;
@@ -17784,14 +17843,15 @@ function renderLibrary(){
     '<span style="width:86px"></span></div></div>'+
   '<div class="lib-hero"><span class="lib-ic" aria-hidden="true">📚</span>'+
     '<h3>Digital Library Baraka</h3>'+
-    '<p>📝 Exam Books Grade 9–12 subject hunda · Barnoota Sayinsii · '+
+    '<p>📝 Exam Books Grade 9–12 subject hunda · 🌍 World Entrance Exam '+
+      'Grade 12 past papers subject hunda PDF · Barnoota Sayinsii · '+
       'Barnoota Amantii Islaamaa · Qur\'aana · Kitaabota Hadiisaa hunda — '+
       'hundi bilisa, linkii tuqiitii dubbisi.</p>'+
     '<span class="lib-count">📖 Kitaabota '+allBooks.length+
       ' · 📝 Exam Books '+examCount+
       ' · 📄 PDF '+pdfCount+'</span></div>'+
   '<div class="lib-search"><input id="libSearch" type="search" '+
-    'placeholder="🔎 Maqaa kitaabaa barbaadi… (Exam, Mathematics, Bukhari, Biology)" '+
+    'placeholder="🔎 Maqaa kitaabaa barbaadi… (World Entrance, Exam, Mathematics, Bukhari)" '+
     'value="'+esc(libQuery)+'" autocomplete="off" '+
     'aria-label="Maqaa kitaabaatiin barbaadi"></div>'+
   '<div class="lib-cats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
@@ -17800,7 +17860,8 @@ function renderLibrary(){
   '<p class="lib-note">📚 Kitaabonni kun madda bilisaa seera qabeessa irraa: '+
     'OpenStax (CC), Project Gutenberg (public domain), Internet Archive, '+
     'Quran.com, Sunnah.com, IslamHouse, Temari, WeLearn, Addis Entrance Hub, '+
-    'CK-12, College Board fi LibreTexts. 📄 PDF mallattoo qabu PDF bilisaa '+
+    'CK-12, College Board (SAT fi AP past papers), ACT, ETS (TOEFL) fi '+
+    'LibreTexts. 📄 PDF mallattoo qabu PDF bilisaa '+
     'buufachuu dandeessa — 📄 PDF qofa tuqiitii PDF qofa ilaali.</p>';
   var inp=$("libSearch");
   if(inp)inp.addEventListener("input",function(){
