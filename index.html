@@ -1546,17 +1546,51 @@ img.srv-ava{object-fit:cover;background:var(--panel2)}
 .thread-report{flex:none;border:0;background:#f1f1f2;border-radius:50%;
   width:44px;height:44px;padding:0;font-size:1.05rem;color:#b30f36;cursor:pointer}
 .app.app-dark .thread-report{background:#2a2a2a;color:#ff8fa8}
-/* Chat gubbaa akka Messenger: 📞 Audio + 🎥 Video button magariisaa */
-.thread-call-btn{flex:none;border:0;background:#e7f6ee;color:#0b6b4f;
-  width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
-  padding:0;cursor:pointer}
-.thread-call-btn svg{width:22px;height:22px}
-.thread-call-btn:active{transform:scale(.92);background:#cdeedd}
-.app.app-dark .thread-call-btn{background:#17352a;color:#3ddc97}
-.app.app-dark .thread-call-btn:active{background:#1d4536}
+/* Chat gubbaa akka Messenger: 📞 Audio + 🎥 Video button BOLD,
+   colour bareedaa — Audio magariisa cimaa (emerald), Video warqee
+   cimaa (gold), geengoo guddaa, icon adii furdaa, maqaan jala
+   isaa barreeffama furdaa guddaan. */
+.thread-call-btn{flex:none;border:0;background:transparent;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  min-width:60px;padding:0;cursor:pointer}
+.thread-call-btn .tcb-ic{width:56px;height:56px;border-radius:50%;
+  color:#fff;box-sizing:border-box;
+  display:grid;place-items:center}
+#threadAudioCall .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#2ee08a,#0fa968 45%,#065f46 100%);
+  border:3px solid #f2b33d;
+  box-shadow:0 4px 14px rgba(6,95,70,.55),inset 0 2px 4px rgba(255,255,255,.45)}
+#threadVideoCall .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#ffd968,#f2a81d 48%,#c46a02 100%);
+  border:3px solid #0b6b4f;
+  box-shadow:0 4px 14px rgba(196,106,2,.55),inset 0 2px 4px rgba(255,255,255,.55)}
+.thread-call-btn .tcb-ic svg{width:30px;height:30px;
+  fill:#fff;stroke:#fff;stroke-width:2.3;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.thread-call-btn .tcb-label{font-size:.84rem;font-weight:900;
+  line-height:1;letter-spacing:.04em;text-transform:uppercase}
+#threadAudioCall .tcb-label{color:#065f46}
+#threadVideoCall .tcb-label{color:#9a5b00}
+.thread-call-btn:active .tcb-ic{transform:scale(.92)}
+#threadAudioCall:active .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#17b978,#0b8a5c 48%,#054d39 100%)}
+#threadVideoCall:active .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#f2b33d,#d98a06 50%,#a85a02 100%)}
+.app.app-dark #threadAudioCall .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#3ddc97,#12a150 48%,#075e43 100%);
+  box-shadow:0 4px 16px rgba(0,0,0,.65),inset 0 2px 4px rgba(255,255,255,.4)}
+.app.app-dark #threadVideoCall .tcb-ic{
+  background:radial-gradient(circle at 32% 26%,#ffe08a,#f2b33d 48%,#c46a02 100%);
+  box-shadow:0 4px 16px rgba(0,0,0,.65),inset 0 2px 4px rgba(255,255,255,.5)}
+.app.app-dark #threadAudioCall .tcb-label{color:#3ddc97}
+.app.app-dark #threadVideoCall .tcb-label{color:#ffc95e}
 @media(max-width:380px){
-  .thread-head{gap:6px;padding-left:6px;padding-right:8px}
-  .thread-call-btn,.thread-report{width:40px;height:40px}
+  .thread-head{gap:5px;padding-left:6px;padding-right:8px}
+  .thread-call-btn{min-width:54px}
+  .thread-call-btn .tcb-ic{width:51px;height:51px}
+  .thread-call-btn .tcb-ic svg{width:27px;height:27px}
+  .thread-call-btn .tcb-label{font-size:.76rem}
+  .thread-report{width:40px;height:40px}
   .thread-back{width:34px}
 }
 .lc-report{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;
@@ -2907,10 +2941,12 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         <div class="thread-who"><b id="threadName">Baraka</b><span id="threadStatus"></span></div>
         <button class="thread-call-btn" id="threadAudioCall" type="button"
           aria-label="Audio Call" title="Audio Call">
-          <svg class="ic"><use href="#i-phone"/></svg></button>
+          <span class="tcb-ic"><svg class="ic"><use href="#i-phone"/></svg></span>
+          <span class="tcb-label">Audio</span></button>
         <button class="thread-call-btn" id="threadVideoCall" type="button"
           aria-label="Video Call" title="Video Call">
-          <svg class="ic"><use href="#i-video"/></svg></button>
+          <span class="tcb-ic"><svg class="ic"><use href="#i-video"/></svg></span>
+          <span class="tcb-label">Video</span></button>
         <button class="thread-report" id="threadReport" type="button"
           aria-label="Account kana Barakaaf report godhi"
           title="🚩 Report">🚩</button>
