@@ -4447,7 +4447,8 @@ function syncOwnerAccess(){
   var v=$("viewOwner");
   if(v)v.setAttribute("aria-label","Baraka");
   var body=$("ownerBody");if(body)body.innerHTML="";
-  document.querySelectorAll("[data-p-owner],[data-set='owner']")
+  document.querySelectorAll(
+    "[data-p-owner],[data-set='owner'],[data-set='account']")
     .forEach(function(el){el.remove()});
   var sheet=$("ttWrap");
   if(sheet&&sheet.classList.contains("on")){
@@ -16135,6 +16136,9 @@ function toneSetRow(kind){
     tone.icon+" "+tone.name+" — tuqiitii filadhu, dhageeffadhu");
 }
 function renderSettings(){
+  /* Tarreen "Seenteetta" abbaa Baraka qofaaf mul'ata; email/bilbilli
+     gonkumaa hin mul'atu. Namni Baraka buufate tarree sana hin argu,
+     Website Koo illee hin argu (isBarakaOwner qofa). */
   var blocked=Object.keys(blockedOwners);
   $("settingsBody").innerHTML=
   '<div class="page-head"><div class="page-head-row">'+
@@ -16149,8 +16153,10 @@ function renderSettings(){
       ?setRow("owner","🌐","Website Koo — To'annoo Baraka","Website, namoota, video, LIVE, call, beeksisa")
       :"")+
     ((typeof sbUser!=="undefined"&&sbUser)
-      ?setRow("account","✅","Seenteetta — Supabase",
-          sbAccountLabel(sbUser)+" · yeroo itti aanu Home kallattiin banama")+
+      ?(isBarakaOwner()
+        ?setRow("account","✅","Seenteetta ✓",
+            "Yeroo itti aanu Home kallattiin banama")
+        :"")+
        setRow("logout","🚪","Ba'i (Logout)","Fuula seensaa deebi'ee dhufa")
       :setRow("login","🔑","Seeni (Login)","Maqaa + email ykn maqaa + bilbila"))+
     '<div class="set-group">🛡 Eegumsa Account</div>'+
@@ -16385,8 +16391,8 @@ $("settingsBody").addEventListener("click",function(e){
   if(act==="login"){showLogin();return}
   if(act==="logout"){sbLogout();return}
   if(act==="account"){
-    toast("✅ "+(sbUser?sbAccountLabel(sbUser):myHandle())+
-      " — seensi kee yaadatameera, Home kallattiin banama");return}
+    toast("✅ Seenteetta ✓ — seensi kee yaadatameera, "+
+      "Home kallattiin banama");return}
   if(act==="about"){
     toast("B Baraka — Reels, Guest LIVE, Video/Audio Call, Beeksisa 🌍");return}
 });
@@ -18321,9 +18327,8 @@ function sbPhoneFromUser(user){
   return m?"+"+m[1]:"";
 }
 function sbAccountLabel(user){
-  var phone=sbPhoneFromUser(user);
-  if(phone)return "📱 "+phone;
-  if(user&&user.email)return "✉️ "+user.email;
+  /* Email/bilbilli account fuula irratti gonkumaa hin mul'atu —
+     abbaa Barakaaf illee, nama Baraka buufateef illee. */
   return myHandle();
 }
 function loginMsg(text,kind){
