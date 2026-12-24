@@ -2383,6 +2383,22 @@ body.nav-light .nav-badge{border-color:#fff}
   height:42px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
 .attach-btn svg{width:23px;height:23px}
 .attach-btn:active{background:#f0f2f5}
+/* Kaameraa + Gallery composer keessatti ifatti mul'atu, bold fi
+   colour bareedaa akka Messenger: Gallery magariisa guutuu,
+   Kaameraa warqee. Gallery tuqnaan gallery bilbilaa kallattiin
+   banama, suuraan filatame chat keessatti ergama. */
+#threadCamera,#threadGallery{width:40px;height:40px}
+#threadCamera svg,#threadGallery svg{width:25px;height:25px;stroke-width:2.6}
+#threadCamera{color:#9a5b00;background:#fdf0d3;
+  box-shadow:inset 0 0 0 1.5px #e8b93c}
+#threadCamera:active{background:#fbe3a6}
+#threadGallery{color:#fff;background:#0b6b4f;cursor:pointer;
+  box-shadow:0 2px 6px rgba(11,107,79,.4)}
+#threadGallery:active{background:#065f46;transform:scale(.93)}
+#threadGallery:focus-visible{outline:3px solid #e8b93c;outline-offset:2px}
+.app.app-dark #threadCamera{color:#ffc95e;background:#3a2c10;
+  box-shadow:inset 0 0 0 1.5px #8a6a1f}
+.app.app-dark #threadGallery{color:#fff;background:#128c5f}
 .thread-composer{position:relative}
 .thread-mic{border:0;background:#0b6b4f;color:#fff;width:46px;height:46px;
   border-radius:50%;display:grid;place-items:center;flex:none;padding:0;
@@ -3065,6 +3081,10 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
                   aria-label="Kaameraa — suuraa kaasi ykn filadhuutii ergi"
                   aria-expanded="false">
             <svg class="ic"><use href="#i-camera"/></svg></button>
+          <label class="attach-btn" id="threadGallery" for="photoGalInput"
+                 role="button" tabindex="0" title="Gallery"
+                 aria-label="Gallery — suuraa bilbila kee keessaa filadhuutii ergi">
+            <svg class="ic"><use href="#i-image"/></svg></label>
         </div>
         <div class="voice-lock-hint" id="voiceLockHint" hidden aria-hidden="true">
           <svg class="ic"><use href="#i-lock"/></svg>
@@ -9382,7 +9402,7 @@ function renderThread(scrollBottom){
 
   var html='<div class="thread-intro">'+contactAvaHtml(c,"ti-ava")+
     '<b>'+esc(name)+'</b><span>'+esc(on?"Amma online jira":contactHandle(c))+'</span>'+
-    '<span class="ti-hint">📞 Audio Call · 🎥 Video Call gubbaa tuqi · 💬 Ergaa barreessi · 🎙 Mic qabiitii dubbadhu · 📷 Suuraa · 📍 Location ergi</span>'+
+    '<span class="ti-hint">📞 Audio Call · 🎥 Video Call gubbaa tuqi · 💬 Ergaa barreessi · 🎙 Mic qabiitii dubbadhu · 📷 Kaameraa · 🖼 Gallery · 📍 Location ergi</span>'+
     '</div>';
   var lastT=0;
   items.forEach(function(it){
@@ -10116,6 +10136,7 @@ function showComposerMode(mode){
   $("threadAttach").hidden=hold;
   $("threadEmoji").hidden=hold;
   $("threadCamera").hidden=hold;
+  $("threadGallery").hidden=hold;
   if(hold){$("threadMic").hidden=false;$("threadSend").hidden=true}
   if(mode!=="compose"){
     $("attachSheet").hidden=true;
@@ -10952,6 +10973,22 @@ $("photoCamera").addEventListener("click",function(){
 $("photoGallery").addEventListener("click",function(){
   $("photoSheet").hidden=true;
   $("photoGalInput").click();
+});
+/* Gallery button composer: <label for=photoGalInput> tuqaan
+   gallery bilbilaa kallattiin bana; suuraan filatame preview
+   booda chat keessatti ergama (photoGalInput change armaan gadii). */
+$("threadGallery").addEventListener("click",function(){
+  $("photoSheet").hidden=true;
+  $("attachSheet").hidden=true;
+  $("locConfirm").hidden=true;
+  closeEmojiPanel();
+  $("threadCamera").setAttribute("aria-expanded","false");
+});
+$("threadGallery").addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    $("photoGalInput").click();
+  }
 });
 $("photoCamInput").addEventListener("change",function(){
   var f=this.files&&this.files[0];this.value="";
