@@ -5510,9 +5510,7 @@ function renderProfile(){
     '</div>'+
     '<div class="p-quick">'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
-        'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa">💬 Chat</button>'+
-      '<button type="button" data-p-call="video"><svg class="ic"><use href="#i-video"/></svg>Video Call</button>'+
-      '<button type="button" data-p-call="audio"><svg class="ic"><use href="#i-phone"/></svg>Audio Call</button>'+
+        'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa, Audio Call, Video Call">💬 Chat</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
       '<button type="button" data-p-discover>🔎 Discover</button>'+
       '<button class="p-library-btn" type="button" data-p-library '
@@ -5579,11 +5577,6 @@ $("profileBody").addEventListener("click",function(e){
   if(e.target.closest("[data-p-qr]")){openProfileQR();return}
   if(e.target.closest("[data-p-wallet]")){openWallet();return}
   if(e.target.closest("[data-p-chat]")){openChat();return}
-  var pc=e.target.closest("[data-p-call]");
-  if(pc){
-    if(profileWhich==="baraka")callContactByName("Mohamedawel",pc.dataset.pCall);
-    else goCalls(pc.dataset.pCall);
-    return}
   if(e.target.closest("[data-p-ads]")){goAds();return}
   if(e.target.closest("[data-p-owner]")){openOwner("profile");return}
   if(e.target.closest("[data-p-photo]")){openPhotoSheet();return}
