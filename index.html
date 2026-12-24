@@ -2649,6 +2649,14 @@ body.baraka-dark .login-wrap input{background:#262626;color:#fff;border-color:#3
   border-radius:999px;padding:13px 18px;font-weight:700;font-size:1rem;color:#13231e}
 .lib-search input:focus{outline:2px solid #e39a2d;border-color:#0d7a5c}
 .app.app-dark .lib-search input{background:#262626;border-color:#383838;color:#fff}
+.lib-search input::-webkit-search-cancel-button{display:none}
+.lib-search-clear{flex:none;width:48px;border:2px solid #d9e6de;background:#fff;
+  border-radius:999px;color:#073f34;font-weight:900;font-size:1rem}
+.app.app-dark .lib-search-clear{background:#262626;border-color:#383838;color:#fff}
+.lib-result{margin:11px 16px 0;font-weight:850;color:#0d7a5c;font-size:.92rem}
+.app.app-dark .lib-result{color:#9fe8c0}
+.lib-empty button{margin-top:14px;border:1.5px solid #e39a2d;background:#0d7a5c;
+  color:#fff;border-radius:999px;padding:12px 20px;font-weight:900;min-height:48px}
 .lib-cats{display:flex;gap:8px;flex-wrap:wrap;margin:13px 16px 0}
 .lib-cats button{border:1.5px solid #cfe3d6;background:#eef7f1;color:#073f34;
   border-radius:999px;padding:10px 15px;font-weight:900;font-size:.88rem;min-height:44px}
@@ -17863,23 +17871,75 @@ var LIB_SQL=[
 "grant select on public.library_books to anon, authenticated;",
 "grant insert, delete on public.library_books to authenticated;"
 ].join("\n");
-function renderLibrary(){
+function renderLibrary(full){
   /* Barbaacha salphaa maqaa kitaabaatiin: jecha jechaan,
-     ' fi - hin ilaalu (fakkeenya: "sahih bukhari", "quraana") */
+     ' fi - hin ilaalu (fakkeenya: "sahih bukhari", "quraana",
+     "SAT", "America", "Ethiopia", "Kenya KCSE").
+     full=false yoo ta'e search box hin tuqamu — grid fi
+     category qofa haaromfamu. Sababni: search box guutummaatti
+     deebi'ee ijaaruun bilbila irratti keyboard cufa, qubeen
+     lammaffaan hin galu ture ("Searching hin hojatu"). */
   var norm=function(x){return String(x||"").toLowerCase()
-    .replace(/['’`]/g,"").replace(/-/g," ")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/['’`]/g,"")
+    .replace(/[^a-z0-9\u1200-\u137f]+/g," ")
     .replace(/\s+/g," ").trim()};
   var qWords=norm(libQuery).split(" ").filter(Boolean);
   var allBooks=libAllBooks();
-  var books=allBooks.filter(function(b){
-    if(libCat!=="all"&&!libInCat(b,libCat))return false;
-    if(libPdfOnly&&!libIsPdf(b))return false;
+  var matchQuery=function(b){
     if(!qWords.length)return true;
     var hay=norm(b.t+" "+(b.a||"")+" "+(b.d||"")+" "+
       (b.cats||[b.c]).map(libCatLabel).join(" ")+
       (libIsPdf(b)?" pdf":""));
-    return qWords.every(function(w){return hay.indexOf(w)>=0});
+    /* Maqaa biraa biyyaa: "USA" barreessinaan America argama */
+    if(hay.indexOf("america")>=0)hay+=" usa american united states";
+    if(hay.indexOf("ethiopia")>=0)hay+=" itoophiyaa ethiopian";
+    if(hay.indexOf("kenya")>=0)hay+=" kenyan";
+    if(hay.indexOf("england")>=0)hay+=" britain british uk";
+    if(hay.indexOf("germany")>=0)hay+=" deutschland german";
+    if(hay.indexOf("france")>=0)hay+=" french";
+    if(hay.indexOf("india")>=0)hay+=" indian";
+    var hayWords=hay.split(" ");
+    return qWords.every(function(w){
+      if(hayWords.indexOf(w)>=0)return true;
+      /* Jecha gabaabaa (SAT, JEE, ACT): jecha guutuu ykn
+         jalqaba jechaa qofa — "keessatti" keessaa "sat"
+         argamuun kitaabota SAT hin dhoksu. */
+      if(w.length<4)return hayWords.some(function(h){
+        return h.indexOf(w)===0});
+      return hay.indexOf(w)>=0;
+    });
+  };
+  var libScore=function(b){
+    var titleWords=norm(b.t).split(" ");
+    var hayWords=norm(b.t+" "+(b.a||"")+" "+(b.d||"")).split(" ");
+    var score=0;
+    qWords.forEach(function(w){
+      if(titleWords.indexOf(w)>=0)score+=100;
+      else if(titleWords.some(function(h){
+        return h.indexOf(w)===0}))score+=60;
+      else if(norm(b.t).indexOf(w)>=0)score+=40;
+      else if(hayWords.indexOf(w)>=0)score+=20;
+      else score+=5;
+    });
+    return score;
+  };
+  var books=allBooks.filter(function(b){
+    if(libCat!=="all"&&!libInCat(b,libCat))return false;
+    if(libPdfOnly&&!libIsPdf(b))return false;
+    return matchQuery(b);
   });
+  /* Category/PDF filatame keessatti yoo hin argamne, garuu
+     Library guutuu keessatti yoo jiraate, ofumaan "Hunda"tti
+     deebi'ii agarsiisi — barbaachi hin dhokatu. */
+  if(!books.length&&qWords.length&&(libCat!=="all"||libPdfOnly)){
+    var anywhere=allBooks.filter(matchQuery);
+    if(anywhere.length){libCat="all";libPdfOnly=false;books=anywhere}
+  }
+  /* Kan mata duree keessatti argame dura haa dhufu:
+     "SAT" barreessinaan kitaabonni SAT gubbaa mul'atu. */
+  if(qWords.length)books=books.slice().sort(function(x,y){
+    return libScore(y)-libScore(x)});
   var owner=isBarakaOwner();
   var pdfCount=allBooks.filter(libIsPdf).length;
   var examCount=allBooks.filter(function(b){
@@ -17913,7 +17973,11 @@ function renderLibrary(){
       '</div></article>';
   }).join("")
   :'<div class="lib-empty"><span class="lib-ic" aria-hidden="true">📚</span>'+
-    'Kitaabni barbaadde hin argamne.<br>Maqaa biraa yaali, ykn category jijjiiri.</div>';
+    'Kitaabni barbaadde hin argamne.<br>Maqaa biraa yaali — fakkeenya: '+
+    'SAT, America, Ethiopia, Kenya KCSE, England, France, Germany, India JEE.'+
+    '<br><button type="button" data-lib-clear="all">📚 Kitaabota Hunda Ilaali</button></div>';
+  var resultInfo=qWords.length?
+    '🔎 "'+libQuery.trim()+'" — kitaabota '+books.length+' argaman':"";
   var addForm=owner?
     '<section class="lib-add" aria-label="Kitaaba dabali">'+
       '<h4>➕ Kitaaba Dabali (Abbaa Baraka qofa)</h4>'+
@@ -17934,6 +17998,19 @@ function renderLibrary(){
       '<button class="lib-sql-btn" type="button" data-lib-sql>📋 SQL Library Kopii Godhi (Supabase)</button>'+
     '</section>'
     :"";
+  /* Barbaacha/category jijjiirraa: search box fi keyboard osoo
+     hin tuqamin bu'aa qofa haaromsi — qubeen itti aanu hin badu. */
+  if(!full&&$("libSearch")&&$("libGrid")&&$("libCats")){
+    $("libCats").innerHTML=cats;
+    $("libGrid").innerHTML=cards;
+    if($("libResult"))$("libResult").textContent=resultInfo;
+    if($("libCount"))$("libCount").textContent=
+      '📖 Kitaabota '+allBooks.length+' · 📝 Exam Books '+examCount+
+      ' · 📄 PDF '+pdfCount;
+    var clr=$("libSearchClear");
+    if(clr)clr.hidden=!libQuery;
+    return;
+  }
   $("libraryBody").innerHTML=
   '<div class="page-head"><div class="page-head-row">'+
     '<button class="head-act" type="button" data-lib-back>← Deebi\'i</button>'+
@@ -17948,15 +18025,21 @@ function renderLibrary(){
       'entrance paper archive · Barnoota Sayinsii · '+
       'Barnoota Amantii Islaamaa · Qur\'aana · Kitaabota Hadiisaa hunda — '+
       'hundi bilisa, linkii tuqiitii dubbisi.</p>'+
-    '<span class="lib-count">📖 Kitaabota '+allBooks.length+
+    '<span class="lib-count" id="libCount">📖 Kitaabota '+allBooks.length+
       ' · 📝 Exam Books '+examCount+
       ' · 📄 PDF '+pdfCount+'</span></div>'+
   '<div class="lib-search"><input id="libSearch" type="search" '+
     'placeholder="🔎 Maqaa kitaabaa barbaadi… (America SAT, Ethiopia, Kenya KCSE, England, France, Germany, India JEE)" '+
-    'value="'+esc(libQuery)+'" autocomplete="off" '+
-    'aria-label="Maqaa kitaabaatiin barbaadi"></div>'+
-  '<div class="lib-cats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
-  '<div class="lib-grid">'+cards+'</div>'+
+    'value="'+esc(libQuery)+'" autocomplete="off" autocorrect="off" '+
+    'autocapitalize="off" spellcheck="false" enterkeyhint="search" '+
+    'aria-label="Maqaa kitaabaatiin barbaadi">'+
+    '<button class="lib-search-clear" id="libSearchClear" type="button" '+
+    'data-lib-clear="search" aria-label="Barbaacha haqi"'+
+    (libQuery?"":" hidden")+'>✕</button></div>'+
+  '<div class="lib-cats" id="libCats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
+  '<div class="lib-result" id="libResult" aria-live="polite">'+
+    esc(resultInfo)+'</div>'+
+  '<div class="lib-grid" id="libGrid">'+cards+'</div>'+
   addForm+
   '<p class="lib-note">📚 Kitaabonni kun madda bilisaa seera qabeessa irraa: '+
     'OpenStax (CC), Project Gutenberg (public domain), Internet Archive, '+
@@ -17968,22 +18051,35 @@ function renderLibrary(){
     '(India JEE Main/NEET/CUET) fi LibreTexts. 📄 PDF mallattoo qabu PDF bilisaa '+
     'buufachuu dandeessa — 📄 PDF qofa tuqiitii PDF qofa ilaali.</p>';
   var inp=$("libSearch");
-  if(inp)inp.addEventListener("input",function(){
-    libQuery=inp.value;
-    var pos=inp.selectionStart;
-    renderLibrary();
-    var n=$("libSearch");
-    if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
-  });
+  if(inp){
+    /* Input node kun hin badu — renderLibrary() bu'aa qofa
+       haaromsa, kanaaf keyboard fi qubeen barreessitu hin cufamu. */
+    var onLibSearch=function(){
+      libQuery=inp.value;
+      renderLibrary();
+    };
+    inp.addEventListener("input",onLibSearch);
+    inp.addEventListener("search",onLibSearch);
+  }
 }
 function openLibrary(){
   libCat="all";libQuery="";libPdfOnly=false;
-  renderLibrary();
+  renderLibrary(true);
   showView("library");selectNav("profile");
   $("viewLibrary").scrollTop=0;
   libLoadRemote();
 }
 $("libraryBody").addEventListener("click",async function(e){
+  var libClear=e.target.closest("[data-lib-clear]");
+  if(libClear){
+    libQuery="";
+    if(libClear.dataset.libClear==="all"){libCat="all";libPdfOnly=false}
+    var libInp=$("libSearch");
+    if(libInp)libInp.value="";
+    renderLibrary();
+    if(libInp)libInp.focus();
+    return;
+  }
   if(e.target.closest("[data-lib-back]")){openProfile("me");return}
   if(e.target.closest("[data-lib-pdf]")){
     libPdfOnly=!libPdfOnly;renderLibrary();return}
@@ -18023,8 +18119,8 @@ $("libraryBody").addEventListener("click",async function(e){
       pdf:/\.pdf(\?|#|$)/i.test(url2)?1:0};
     libMine=[book].concat(libMine.filter(function(b){return b.u!==url2}));
     libSaveMine();
-    libCat=category;libQuery="";
-    renderLibrary();
+    libCat=category;libQuery="";libPdfOnly=false;
+    renderLibrary(true);
     toast("📚 Kitaabni dabalameera ✓");
     if(typeof sb!=="undefined"&&sb&&sb.from){
       try{
