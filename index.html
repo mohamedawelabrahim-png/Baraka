@@ -1613,12 +1613,6 @@ body.net-offline .login-wrap{padding-top:68px}
   top:calc(8px + env(safe-area-inset-top,0px))}
 .net-banner button{border:0;border-radius:999px;background:#fff;color:#073f34;
   font-weight:900;padding:6px 12px;min-height:36px;flex:none}
-.net-wait-label{position:absolute;z-index:6;left:50%;top:calc(44% + 52px);
-  transform:translateX(-50%);display:none;white-space:nowrap;
-  background:rgba(0,0,0,.55);color:#fff;border-radius:999px;
-  padding:7px 14px;font-size:.85rem;font-weight:850;pointer-events:none}
-.short-card.net-wait .net-wait-label{display:block}
-.short-card.net-wait .play-ic{opacity:1}
 #viewFriends,#viewInbox{background:#fff;overflow-y:auto;color:#161823}
 .page-head{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);
   padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid #eee}
@@ -3888,10 +3882,10 @@ var toastTimer=null;
 function toast(msg,ms){var t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},ms||3400)}
 /* ===== 📶 Internet dadhaba fi jabaa — Baraka lamaanuu irratti hojjeta =====
-   Jabaa (4G/WiFi): video ofumaan taphata, kan itti aanus duraan fe'ama,
-   quality guutuu. Dadhaba (2G/3G laafaa, Data Saver, ykn Settings keessatti
-   "Internet dadhaba" baname): video ofiin hin jalqabu — tuqiitii taphadhu,
-   kan itti aanu hin fe'amu, suuraan lazy, data ni qusatama.
+   Video yeroo hunda ofumaan taphata akka duraa — internet dadhaba
+   irrattis dhaabatee tuqaa hin eegu, barreeffamni irratti hin mul'atu.
+   Dadhaba irratti kan itti aanu duraan hin fe'amu, suuraan lazy,
+   quality xiqqaan yoo jiraate isa fe'a — data ni qusatama.
    Settings → 📶 Internet: Ofumaan (auto) / Banameera (on) / Cufameera (off). */
 var netModePref="auto";
 try{var _ns=JSON.parse(localStorage.getItem("baraka-settings-v1")||"null");
@@ -3914,7 +3908,7 @@ function netTier(){
   return "fast";
 }
 function netSlow(){var t=netTier();return t==="slow"||t==="offline"}
-function netAutoplayOk(){var t=netTier();return t==="fast"||t==="medium"}
+function netAutoplayOk(){return true} /* video ofumaan taphata akka duraa */
 function netLabel(){
   var t=netTier();
   if(t==="offline")return "📴 Internet citeera";
@@ -3933,7 +3927,7 @@ function netStatusText(){
   if(c&&c.downlink)bits.push(c.downlink+" Mbps");
   if(c&&c.saveData)bits.push("Data Saver banameera");
   bits.push(netSlow()
-    ?"video tuqiitii taphadhu, data ni qusatama"
+    ?"video ofumaan taphata, kan itti aanu duraan hin fe'amu"
     :"video ofumaan taphata, kan itti aanus duraan fe'ama");
   return bits.join(" · ");
 }
@@ -3954,8 +3948,8 @@ function syncNetBanner(force){
   }
   if(t==="slow"&&(force||netBannerShownFor!=="slow")){
     b.hidden=false;b.className="net-banner";
-    b.innerHTML="<span>🐢 Internet dadhaba — data qusachaa jira, "+
-      "video tuqiitii taphadhu</span>";
+    b.innerHTML="<span>🐢 Internet dadhaba — video ofumaan "+
+      "taphata, data ni qusatama</span>";
     netBannerShownFor="slow";
     netBannerTimer=setTimeout(function(){b.hidden=true},6000);
     return;
@@ -4024,24 +4018,13 @@ function applyNetMode(announce){
   syncNetBanner(!!announce);
   lazyImgs(document);
   /* Haalli jijjiirame: preload video amma sirreessi */
-  var playing=document.querySelector(".short-card.playing")||
-    document.querySelector(".short-card.net-wait");
+  var playing=document.querySelector(".short-card.playing");
   if(playing&&typeof tuneFeedPreload==="function")tuneFeedPreload(playing);
-  if(t==="slow"||t==="offline"){
-    /* Dadhaba ta'e: video ofiin taphataa jiru dhaabi, tuqaan itti fufa.
-       Kan namni tuqee jalqabe (net-wait hin qabne, _userPlay) hin dhaabnu. */
-    document.querySelectorAll(".short-card.playing").forEach(function(card){
-      if(card._userPlay)return;
-      card.classList.remove("playing");card.classList.add("paused","net-wait");
-      card.querySelectorAll("video").forEach(function(v){v.pause()});
-      if(typeof stopCardSound==="function")stopCardSound(card);
-    });
-  }else{
-    document.querySelectorAll(".short-card.net-wait").forEach(function(card){
-      card.classList.remove("net-wait","paused");card.classList.add("playing");
-      if(typeof resumeFeedCard==="function")resumeFeedCard(card);
-    });
-  }
+  /* Internet dadhaba video hin dhaabu — ofumaan taphata akka duraa.
+     Card duraan dhaabatee ture yoo jiraate itti fufi. */
+  document.querySelectorAll(".short-card.playing").forEach(function(card){
+    if(typeof resumeFeedCard==="function")resumeFeedCard(card);
+  });
   try{if(typeof renderSettings==="function"&&$("viewSettings")&&
     $("viewSettings").classList.contains("on"))renderSettings()}catch(e){}
 }
@@ -4054,7 +4037,7 @@ function setNetMode(mode,announce){
   }
   applyNetMode(announce);
   if(announce)toast(mode==="on"
-    ?"🐢 Internet dadhaba banameera — data ni qusatama, video tuqiitii taphadhu"
+    ?"🐢 Internet dadhaba banameera — video ofumaan taphata, data ni qusatama"
     :mode==="off"
     ?"🚀 Internet jabaa — video ofumaan taphata, quality guutuu"
     :"📶 Internet ofumaan — "+netLabel());
@@ -4586,7 +4569,6 @@ function feedOverlayOpen(){
 }
 function resumeFeedCard(card){
   if(!card||document.hidden||feedOverlayOpen())return;
-  if(card.classList.contains("net-wait"))return;
   if(!$("viewShorts").classList.contains("on"))return;
   card.querySelectorAll("video").forEach(function(v){
     if(feedVideoShouldPlay(card,v)&&v.paused&&!v.ended)
@@ -4652,7 +4634,6 @@ function guardFeedVideo(card,v){
        Browser ykn bilbilli dhaabe yoo ta'e ofumaan itti fufa. */
     setTimeout(function(){
       if(!card.classList.contains("playing")||document.hidden)return;
-      if(card.classList.contains("net-wait"))return;
       if(feedOverlayOpen())return;
       if(!$("viewShorts").classList.contains("on"))return;
       if(!feedVideoShouldPlay(card,v))return;
@@ -4726,18 +4707,17 @@ function tuneFeedPreload(active){
           try{v.load()}catch(e){}
         }
       }else{
-        /* Dadhaba/offline: kan itti aanu hin fe'amu (preload none),
-           data guutuun video namni tuqee taphatu qofaaf ta'a.
-           Kan duraan fe'amee taphataa jiru hin tuqamu. */
-        if(dist!==0){
+        /* Dadhaba/offline: video ammaa ofumaan taphata akka duraa —
+           guutuutti fe'ama. Kan itti aanu qofa duraan hin fe'amu
+           (preload none), data guutuun kan ammaatiif ta'a. */
+        if(dist===0){v.preload="auto";ensureFeedSrc(v)}
+        else{
           v.preload="none";
           if(v.getAttribute("src")&&v.paused){
             v.dataset.t=String(v.currentTime||0);
             v._srcRemoved=true;v.removeAttribute("src");
             try{v.load()}catch(e){}
           }
-        }else if(!c.classList.contains("playing")){
-          v.preload="none";
         }
       }
     });
@@ -4802,7 +4782,6 @@ function unlockFeedSound(){
   if(feedMuted||!$("loginWrap").hidden)return;
   feedSoundBlocked=false;
   document.querySelectorAll(".short-card.playing").forEach(function(card){
-    if(card.classList.contains("net-wait"))return;
     card.querySelectorAll("video").forEach(function(v){
       if(v.hasAttribute("data-stitch-b")&&
          !card.querySelector(".stitch-wrap.show-second"))return;
@@ -4883,7 +4862,6 @@ function makeCard(opts){
     '<span class="play-ic"><svg class="ic fill"><use href="#i-play"/></svg></span></button>'+
   '<div class="heart-burst"><svg class="ic fill"><use href="#i-heart"/></svg></div>'+
   '<div class="short-buffer" aria-hidden="true"></div>'+
-  '<span class="net-wait-label">▶ Tuqiitii taphadhu — internet dadhaba, data ni qusatama</span>'+
   '<div class="short-meta">'+
     '<div class="short-account">'+
       '<button class="acct-name" type="button" data-profile '+
@@ -4993,18 +4971,8 @@ if("IntersectionObserver" in window){
       var card=en.target,vids=card.querySelectorAll("video");
       if(en.isIntersecting&&en.intersectionRatio>0.55){
         tuneFeedPreload(card);
-        if(!netAutoplayOk()&&card.querySelector("video")){
-          /* Internet dadhaba: ofiin hin jalqabu, data hin nyaatu.
-             ▶ mul'ata — namni tuqnaan qofa taphata. */
-          card._seenOffscreen=false;
-          card.classList.remove("playing");
-          card.classList.add("paused","net-wait");
-          vids.forEach(function(v){v.pause()});
-          stopCardSound(card);
-          syncCardTools(card);
-          return;
-        }
-        card.classList.remove("net-wait");
+        /* Internet dadhaba irrattis video ofumaan taphata akka duraa —
+           dhaabatee tuqaa hin eegu. */
         /* Namni tuqee dhaabe yoo ta'e, scroll xiqqoon ofiin
            hin jalqabu; card guutuutti ba'ee deebi'e qofa
            itti fufa akka TikTok. */
@@ -5031,7 +4999,7 @@ if("IntersectionObserver" in window){
       }else{
         card._seenOffscreen=true;
         card._userPlay=false;
-        card.classList.remove("playing","buffering","net-wait");
+        card.classList.remove("playing","buffering");
         vids.forEach(function(v){v.pause()});
         stopCardSound(card);
       }
@@ -5074,7 +5042,6 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("online",function(){
   document.querySelectorAll(".short-card.playing").forEach(function(card){
-    if(card.classList.contains("net-wait"))return;
     card.querySelectorAll("video").forEach(function(v){
       if(v.readyState<3&&!v.ended)reloadFeedVideo(card,v);
       else resumeFeedCard(card);
@@ -5797,7 +5764,7 @@ $("feed").addEventListener("click",async function(e){
             anyPlaying=true});
         if(!anyPlaying){
           card._userPlay=true;
-          card.classList.remove("paused","net-wait");
+          card.classList.remove("paused");
           card.classList.add("playing");
           card.querySelectorAll("video").forEach(function(v){
             playFeedVideo(card,v)});
@@ -17650,14 +17617,19 @@ var LIB_SQL=[
 "grant insert, delete on public.library_books to authenticated;"
 ].join("\n");
 function renderLibrary(){
-  var q=libQuery.trim().toLowerCase();
+  /* Barbaacha salphaa maqaa kitaabaatiin: jecha jechaan,
+     ' fi - hin ilaalu (fakkeenya: "sahih bukhari", "quraana") */
+  var norm=function(x){return String(x||"").toLowerCase()
+    .replace(/['’`]/g,"").replace(/-/g," ")
+    .replace(/\s+/g," ").trim()};
+  var qWords=norm(libQuery).split(" ").filter(Boolean);
   var books=libAllBooks().filter(function(b){
     if(libCat!=="all"&&b.c!==libCat)return false;
     if(libPdfOnly&&!libIsPdf(b))return false;
-    if(!q)return true;
-    return (b.t+" "+(b.a||"")+" "+(b.d||"")+" "+libCatLabel(b.c)+
-      (libIsPdf(b)?" pdf":""))
-      .toLowerCase().indexOf(q)>=0;
+    if(!qWords.length)return true;
+    var hay=norm(b.t+" "+(b.a||"")+" "+(b.d||"")+" "+libCatLabel(b.c)+
+      (libIsPdf(b)?" pdf":""));
+    return qWords.every(function(w){return hay.indexOf(w)>=0});
   });
   var owner=isBarakaOwner();
   var pdfCount=libAllBooks().filter(libIsPdf).length;
@@ -17694,10 +17666,8 @@ function renderLibrary(){
       '<p>Linkii kitaaba bilisaa galchi — Library keessatti mul\'ata. '+
         'Jalqaba bilbila kana irratti kuufama; SQL Library Supabase '+
         'keessatti yoo run goote namoota hundaaf server irratti mul\'ata.</p>'+
-      '<label for="libAddTitle">Mata duree kitaabaa *</label>'+
+      '<label for="libAddTitle">Maqaa kitaabaa *</label>'+
       '<input id="libAddTitle" placeholder="Fakkeenya: Kitaaba Geography Grade 12" autocomplete="off">'+
-      '<label for="libAddAuthor">Barreessaa / Maddaa</label>'+
-      '<input id="libAddAuthor" placeholder="Fakkeenya: Mohamedawel / OpenStax" autocomplete="off">'+
       '<label for="libAddCat">Category</label>'+
       '<select id="libAddCat">'+
         LIB_CATS.filter(function(c){return c.id!=="all"}).map(function(c){
@@ -17706,8 +17676,6 @@ function renderLibrary(){
       '</select>'+
       '<label for="libAddUrl">Linkii kitaabaa (URL) *</label>'+
       '<input id="libAddUrl" type="url" inputmode="url" placeholder="https://..." autocomplete="off">'+
-      '<label for="libAddDesc">Ibsa gabaabaa</label>'+
-      '<textarea id="libAddDesc" rows="2" placeholder="Kitaabni kun waa\'ee maalii?"></textarea>'+
       '<button class="lib-add-btn" type="button" data-lib-add>📚 Kitaaba Dabali</button>'+
       '<button class="lib-sql-btn" type="button" data-lib-sql>📋 SQL Library Kopii Godhi (Supabase)</button>'+
     '</section>'
@@ -17725,9 +17693,9 @@ function renderLibrary(){
     '<span class="lib-count">📖 Kitaabota '+libAllBooks().length+
       ' · 📄 PDF '+pdfCount+'</span></div>'+
   '<div class="lib-search"><input id="libSearch" type="search" '+
-    'placeholder="🔎 Kitaaba barbaadi… (Bukhari, Biology, Qur\'aana)" '+
+    'placeholder="🔎 Maqaa kitaabaa barbaadi… (Bukhari, Biology, Qur\'aana)" '+
     'value="'+esc(libQuery)+'" autocomplete="off" '+
-    'aria-label="Kitaaba barbaadi"></div>'+
+    'aria-label="Maqaa kitaabaatiin barbaadi"></div>'+
   '<div class="lib-cats" role="group" aria-label="Category kitaabaa">'+cats+'</div>'+
   '<div class="lib-grid">'+cards+'</div>'+
   addForm+
@@ -17780,15 +17748,13 @@ $("libraryBody").addEventListener("click",async function(e){
   }
   if(e.target.closest("[data-lib-add]")&&isBarakaOwner()){
     var title=($("libAddTitle").value||"").trim();
-    var author=($("libAddAuthor").value||"").trim();
     var category=$("libAddCat").value;
     var url2=($("libAddUrl").value||"").trim();
-    var desc=($("libAddDesc").value||"").trim();
-    if(!title){toast("📚 Mata duree kitaabaa galchi");return}
+    if(!title){toast("📚 Maqaa kitaabaa galchi");return}
     if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(url2)){
       toast("🔗 Linkii sirrii galchi — https://...");return}
-    var book={t:title,a:author||"Baraka Library",c:category,
-      d:desc,u:url2,dl:url2,mine:true,
+    var book={t:title,a:"Baraka Library",c:category,
+      d:"",u:url2,dl:url2,mine:true,
       pdf:/\.pdf(\?|#|$)/i.test(url2)?1:0};
     libMine=[book].concat(libMine.filter(function(b){return b.u!==url2}));
     libSaveMine();
@@ -17799,7 +17765,7 @@ $("libraryBody").addEventListener("click",async function(e){
       try{
         var res=await sb.from("library_books").insert({
           title:title,author:book.a,category:category,
-          url:url2,description:desc});
+          url:url2,description:""});
         if(res&&!res.error){
           libRemoteTried=false;libLoadRemote();
           toast("📚 Kitaabni server Baraka irrattis kuufameera — namoonni hundi argu ✓");
