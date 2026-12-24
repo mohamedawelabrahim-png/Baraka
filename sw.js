@@ -1,73 +1,40 @@
-/* Baraka SW v7 */
-/* Baraka service worker — bilbilli Baraka cufamee jiraatus haa ga'u.
-   GitHub irratti file kun "sw.js" jedhamee index.html bira (root)
-   olkaa'ama. Push yeroo dhufu notification "Baraka — [maqaa] siif
-   bilbilaa jira" mul'ata; tuqnaan Baraka banamee fuulli simannaa
-   bilbilaa dhufa. */
-self.addEventListener("install", function (event) {
-  self.skipWaiting();
-});
-self.addEventListener("activate", function (event) {
-  event.waitUntil(self.clients.claim());
-});
-function barakaIcon() {
-  var scope = self.registration.scope || "";
-  return scope.endsWith("/assets/")
-    ? scope + "baraka-icon-192.png"
-    : scope + "icon-192.png";
-}
-function barakaOpenUrl() {
-  var scope = self.registration.scope || "./";
-  return scope.endsWith("/assets/")
-    ? scope + "../?call=1"
-    : scope + "?call=1";
-}
-self.addEventListener("push", function (event) {
-  var data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (e) {
-    data = { body: event.data ? event.data.text() : "" };
+/* Baraka service worker v8 */
+self.addEventListener("install",e=>{self.skipWaiting()});
+self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim())});
+function icon(){var s=self.registration.scope||"";return s.endsWith("/assets/")?s+"baraka-icon-192.png":s+"icon-192.png"}
+function openUrl(q){var s=self.registration.scope||"./";return s.endsWith("/assets/")?s+"../"+q:s+q}
+self.addEventListener("push",function(event){
+ var data={};try{data=event.data?event.data.json():{}}catch(e){data={body:event.data?event.data.text():""}}
+ var isChat=data.type==="chat"||data.action==="chat"||(data.tag&&String(data.tag).indexOf("baraka-chat")===0);
+ var title=data.title||(isChat?"Baraka — Ergaa haaraa":"Baraka — Namni siif bilbilaa jira");
+ var url=data.url||openUrl(isChat?("?chat="+(data.from_id||"")):"?call=1");
+ event.waitUntil((async()=>{
+  if(isChat){
+   var clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+   var visible=clients.find(c=>c.visibilityState==="visible");
+   if(visible){try{visible.postMessage({type:"baraka-chat-message",data:data})}catch(e){} return;}
   }
-  var title = data.title || "Baraka — Namni siif bilbilaa jira";
-  var options = {
-    body: data.body || "📞 Bilbila Baraka keessaa simi",
-    icon: barakaIcon(),
-    badge: barakaIcon(),
-    tag: data.tag || "baraka-call",
-    renotify: true,
-    requireInteraction: true,
-    vibrate: [500, 200, 500, 200, 500, 200, 500], silent: false,
-    timestamp: Date.now(),
-    actions: [{ action: "answer", title: "📞 Simi" }],
-    data: { url: data.url || barakaOpenUrl() }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
+  await self.registration.showNotification(title,{
+   body:data.body||(isChat?"💬 Ergaa haaraa":"📞 Bilbila Baraka keessaa simi"),
+   icon:icon(),badge:icon(),tag:data.tag||(isChat?"baraka-chat":"baraka-call"),
+   renotify:true,silent:false,requireInteraction:!isChat,
+   vibrate:isChat?[200,100,200]:[300,150,300,150,300,150,500],
+   timestamp:Date.now(),
+   actions:isChat?[]:[{action:"answer",title:"📞 Simi"},{action:"decline",title:"❌ Didi"}],
+   data:{url:url,type:isChat?"chat":"call",from_id:data.from_id||"",invite_id:data.invite_id||""}
+  });
+ })());
 });
-self.addEventListener("notificationclick", function (event) {
-  event.notification.close();
-  var url = (event.notification.data && event.notification.data.url) ||
-    barakaOpenUrl();
-  event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true })
-      .then(function (clients) {
-        for (var i = 0; i < clients.length; i++) {
-          var client = clients[i];
-          if ("focus" in client) {
-            try {
-              client.postMessage({ type: "baraka-call-open" });
-            } catch (e) {}
-            return client.focus();
-          }
-        }
-        if (self.clients.openWindow) return self.clients.openWindow(url);
-      })
-  );
+self.addEventListener("notificationclick",function(event){
+ event.notification.close();
+ var d=event.notification.data||{};var url=d.url||openUrl("?call=1");
+ event.waitUntil((async()=>{
+  var clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+  for(var i=0;i<clients.length;i++){var c=clients[i];if("focus" in c){try{c.postMessage(d.type==="chat"?{type:"baraka-chat-open",from_id:d.from_id}:{type:"baraka-call-open",action:event.action||"",invite_id:d.invite_id})}catch(e){} return c.focus();}}
+  if(self.clients.openWindow)return self.clients.openWindow(url);
+ })());
 });
-self.addEventListener("pushsubscriptionchange", function (event) {
-  var options = event.oldSubscription && event.oldSubscription.options;
-  if (!options) return;
-  event.waitUntil(
-    self.registration.pushManager.subscribe(options).catch(function () {})
-  );
+self.addEventListener("pushsubscriptionchange",function(event){
+ var o=event.oldSubscription&&event.oldSubscription.options;if(!o)return;
+ event.waitUntil(self.registration.pushManager.subscribe(o).catch(()=>{}));
 });
