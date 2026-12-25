@@ -714,6 +714,31 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
   background:var(--panel2);border:1px solid var(--line)}
 .share-opt .so-ic.wa{background:#25d366;color:#06301f;border-color:#25d366}
 .share-opt .so-ic.live{background:#fe2c55;color:#fff;border-color:#fe2c55}
+/* 📤 Namoota Afeeri: sheet ifa — button WhatsApp guddaa, Copy, Qoodi */
+#inviteWrap .sheet{max-height:88vh;max-height:88dvh}
+.invite-body{padding:4px 18px 20px;overflow-y:auto}
+.invite-preview{width:100%;box-sizing:border-box;border:1.5px solid var(--line);
+  background:var(--panel2);color:var(--ink);border-radius:14px;padding:12px 14px;
+  font:inherit;font-size:.92rem;font-weight:650;line-height:1.55;resize:none}
+.invite-wa-big{display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:64px;margin-top:14px;border-radius:16px;background:#25d366;color:#06301f;
+  font-family:Sora,sans-serif;font-size:1.15rem;font-weight:900;text-decoration:none;
+  text-align:center;padding:14px 16px;box-shadow:0 6px 16px rgba(37,211,102,.35);
+  -webkit-tap-highlight-color:transparent}
+.invite-wa-big:active{transform:scale(.98)}
+.invite-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.invite-row button{min-height:56px;border-radius:14px;padding:12px 8px;
+  font:inherit;font-size:1rem;font-weight:900;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+.invite-row button:active{transform:scale(.98)}
+.invite-copy-btn{border:1.5px solid #0d7a5c;background:linear-gradient(145deg,#f4c95d,#e39a2d);color:#073f34}
+.invite-share-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--ink)}
+body.baraka-dark .invite-share-btn{background:#262626;color:#f2f2f2;border-color:#383838}
+.invite-status{min-height:24px;margin:10px 2px 0;text-align:center;
+  font-weight:850;color:#0d7a5c;line-height:1.45}
+body.baraka-dark .invite-status{color:#3ddc97}
+.invite-hint{margin:2px 2px 0;text-align:center;color:var(--muted);
+  font-weight:650;font-size:.88rem;line-height:1.55}
 .list-rows{overflow-y:auto;padding:6px 18px 22px;min-height:120px}
 .list-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0f1f3}
 .list-row img,.list-row .lr-ava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;
@@ -3530,6 +3555,27 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
       <button class="btn big" id="shareDownloadVideo" type="button" style="width:100%">⬇️ Video buufadhu — watermark Baraka waliin</button>
       <button class="btn big ghost" id="shareVideoFile" type="button" style="width:100%;margin-top:10px">↗️ Video qoodi — watermark waliin</button>
       <p class="hint" style="margin:10px 2px 0">Video buufame/qoodame keessa <b>Baraka</b> fi maqaa account abbaa video ni jiraata — akka TikTok.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 📤 Namoota Afeeri: WhatsApp guddaa (anchor kallattii) + Copy + Qoodi -->
+<div class="sheet-wrap" id="inviteWrap" role="dialog" aria-modal="true" aria-label="Namoota Afeeri">
+  <div class="sheet">
+    <div class="sheet-head"><b>📤 Namoota Afeeri</b>
+      <button id="inviteClose" type="button" aria-label="Cufi"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="invite-body">
+      <textarea class="invite-preview" id="invitePreview" rows="4" readonly
+        aria-label="Barreeffama afeeraa — linkii Baraka keessa jira"></textarea>
+      <a class="invite-wa-big" id="inviteWa"
+        href="https://wa.me/?text=Baraka%20seeni!%0Ahttps%3A%2F%2Fmohamedawelabrahim-png.github.io%2FBaraka%2F">💬 WhatsApp dhaan Ergi</a>
+      <div class="invite-row">
+        <button class="invite-copy-btn" id="inviteCopy" type="button">📋 Copy godhi</button>
+        <button class="invite-share-btn" id="inviteShare" type="button">↗ Qoodi</button>
+      </div>
+      <p class="invite-status" id="inviteStatus" role="status" aria-live="polite"></p>
+      <p class="invite-hint">WhatsApp tuqi → nama filadhu → <b>Ergi</b> tuqi.
+        Linkiin Baraka ergaa keessa jira.</p>
     </div>
   </div>
 </div>
@@ -6383,7 +6429,7 @@ function renderProfile(){
     '</div>'+
     '<div class="p-quick">'+
       '<button class="p-invite-btn" type="button" data-p-invite '+
-        'aria-label="Namoota Afeeri — afeeraa Baraka linkii waliin copy godhi, WhatsApp dhaan ergi">📤 Namoota Afeeri</button>'+
+        'aria-label="Namoota Afeeri — afeeraa Baraka linkii waliin WhatsApp dhaan ergi">📤 Namoota Afeeri</button>'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
         'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa, Audio Call, Video Call">💬 Chat</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
@@ -6776,10 +6822,10 @@ $("photoSave").addEventListener("click",function(){
   if(typeof sbUploadMyPhoto==="function")sbUploadMyPhoto(canvas);
 });
 
-/* 📤 Namoota Afeeri (Profile): barreeffama afeeraa — linkiin
-   Baraka barreeffama keessa jira, Copy fi WhatsApp lamaanuu
-   linkii waliin ergamu. Tuqnaan copy ta'ee, share sheet
-   (WhatsApp / Qoodi / Copy) bana. */
+/* 📤 Namoota Afeeri (Profile): sheet ifa bana — button WhatsApp
+   guddaa (anchor kallattii wa.me, target hin jiru, popup hin
+   cufamu), Copy fi Qoodi. Linkiin Baraka barreeffama keessa
+   jira. Auto-copy hin jiru: erguun WhatsApp tuquu qofa. */
 var BARAKA_INVITE_LINK="https://mohamedawelabrahim-png.github.io/Baraka/";
 function barakaInviteText(){
   var who=(typeof myDisplayName!=="undefined"&&myDisplayName&&
@@ -6793,14 +6839,48 @@ function barakaInviteText(){
     "Linkii baniitii account uumi — bilbila keetti buufachuuf "+
     "⋮ / Share tuqiitii \u201cInstall app / Add to Home screen\u201d filadhu.";
 }
-async function openBarakaInvite(){
-  openShareSheet("📤 Namoota Afeeri",barakaInviteText());
-  /* Copy ta'uun isaa linkii waliin mirkanaa'a: sharePayload.text
-     keessa linkiin jira (barakaInviteText + openShareSheet). */
-  if(sharePayload.text.indexOf(BARAKA_INVITE_LINK)>=0&&
-     await copyText(sharePayload.text))
-    toast("✓ Copy ta'eera — linkii Baraka keessa jira",3000);
+function openBarakaInvite(){
+  var text=barakaInviteText();
+  sharePayload={title:"Baraka",text:text};
+  $("invitePreview").value=text;
+  /* href tuqaa dura qophaa'a: anchor kallattiin wa.me bana,
+     Chrome Android irratti WhatsApp filannoo namaa agarsiisa. */
+  $("inviteWa").href="https://wa.me/?text="+encodeURIComponent(text);
+  $("inviteStatus").textContent="";
+  $("inviteCopy").textContent="📋 Copy godhi";
+  $("inviteWrap").classList.add("on");
 }
+function closeBarakaInvite(){$("inviteWrap").classList.remove("on")}
+$("inviteClose").addEventListener("click",closeBarakaInvite);
+$("inviteWrap").addEventListener("click",function(e){
+  if(e.target===this)closeBarakaInvite()});
+$("inviteWa").addEventListener("click",function(){
+  /* preventDefault hin jiru — anchor ofiisaa WhatsApp bana. */
+  $("inviteStatus").textContent="💬 WhatsApp banamaa jira — nama filadhuutii Ergi tuqi";
+});
+$("inviteCopy").addEventListener("click",async function(){
+  var btn=this;
+  if(await copyText(sharePayload.text)){
+    btn.textContent="✓ Copy ta'eera";
+    $("inviteStatus").textContent=
+      "✓ Copy ta'eera — WhatsApp irratti paste godhiitii ergi";
+    setTimeout(function(){btn.textContent="📋 Copy godhi"},2600);
+  }else{
+    var ta=$("invitePreview");ta.focus();ta.select();
+    ta.setSelectionRange(0,ta.value.length);
+    $("inviteStatus").textContent=
+      "Barreeffama filatameera — dheeressii tuqiitii Copy filadhu";
+  }
+});
+$("inviteShare").addEventListener("click",async function(){
+  if(navigator.share){
+    try{
+      await navigator.share({title:"Baraka",text:sharePayload.text});
+      closeBarakaInvite();return;
+    }catch(e){if(e&&e.name==="AbortError")return}
+  }
+  $("inviteCopy").click();
+});
 
 /* share sheet akka TikTok */
 var shareCard=null;
