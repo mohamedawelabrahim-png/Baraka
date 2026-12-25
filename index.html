@@ -2804,7 +2804,7 @@ span.salam-ava{display:grid;place-items:center;background:linear-gradient(145deg
 .app.app-dark .salam-mind{background:#3a3b3c;border-color:#4e4f50;color:#e4e6eb}
 .salam-mind:focus{outline:2px solid #0d7a5c;border-color:#0d7a5c}
 .salam-story-ic{flex:none;width:42px;height:42px;border:0;background:transparent;
-  color:#0d7a5c;display:grid;place-items:center;padding:0}
+  color:#0d7a5c;display:grid;place-items:center;padding:0;cursor:pointer}
 .salam-story-ic svg{width:27px;height:27px}
 .salam-composer-foot{display:flex;align-items:center;gap:10px;margin-top:9px}
 .salam-composer-foot .hint{flex:1;margin:0;color:#65676b;font-weight:650;
@@ -2813,14 +2813,8 @@ span.salam-ava{display:grid;place-items:center;background:linear-gradient(145deg
 .salam-post-btn{border:0;border-radius:9px;background:#0d7a5c;color:#fff;
   font-weight:900;padding:10px 22px;min-height:44px;font-size:.95rem}
 .salam-post-btn:active{transform:scale(.96)}
-.salam-photo-actions{display:flex;gap:8px;flex-wrap:wrap}
-.salam-photo-actions label{display:inline-flex;align-items:center;
-  min-height:44px;padding:9px 13px;border-radius:999px;cursor:pointer;
-  background:#e7f3ec;color:#0b6b4f;font-weight:900;font-size:.88rem}
 .salam-composer-foot .salam-char{margin-left:auto}
 .salam-composer-foot .salam-post-btn{padding:10px 18px}
-.app.app-dark .salam-photo-actions label{background:#123528;color:#9fe8c0}
-.salam-photo-actions label:active{transform:scale(.96)}
 .salam-post-prev{margin-top:11px;position:relative;border-radius:14px;
   overflow:hidden;background:#f0f2f5}
 .app.app-dark .salam-post-prev{background:#3a3b3c}
@@ -19633,10 +19627,12 @@ function renderSalam(){
           'maxlength="1000" placeholder="What\'s on your mind?" '+
           'aria-label="Write a post — text, photo, or both">'+
           esc(salamDraft)+'</textarea>'+
-        '<button class="salam-story-ic" type="button" '+
-          'data-salam-story-add aria-label="Create story">'+
+        '<label class="salam-story-ic" for="salamPostFile" '+
+          'role="button" tabindex="0" aria-label="Add a photo">'+
           '<svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>'+
-        '</button></div>'+
+        '</label>'+
+        '<input type="file" id="salamPostFile" '+
+          'accept="image/*" hidden></div>'+
       (salamDraftImg
         ?'<div class="salam-post-prev"><img src="'+
           esc(salamDraftImg)+'" alt="Selected post photo">'+
@@ -19645,16 +19641,6 @@ function renderSalam(){
           '✕ Remove photo</button></div>'
         :"")+
       '<div class="salam-composer-foot">'+
-        '<div class="salam-photo-actions">'+
-          '<label for="salamPostFile" role="button" '+
-            'tabindex="0">🖼 Photo</label>'+
-          '<input type="file" id="salamPostFile" '+
-            'accept="image/*" hidden>'+
-          '<label for="salamPostCamera" role="button" '+
-            'tabindex="0">📷 Camera</label>'+
-          '<input type="file" id="salamPostCamera" '+
-            'accept="image/*" capture="environment" hidden>'+
-        '</div>'+
         '<span class="salam-char" id="salamChar">'+
           salamDraft.length+' / 1000</span>'+
         '<button class="salam-post-btn" type="button" data-salam-post>'+
@@ -20337,8 +20323,7 @@ function salamCompressPhoto(file,steps){
 }
 $("salamBody").addEventListener("change",async function(e){
   var isStory=e.target.id==="salamStoryFile";
-  var isPost=e.target.id==="salamPostFile"||
-    e.target.id==="salamPostCamera";
+  var isPost=e.target.id==="salamPostFile";
   if(!isStory&&!isPost)return;
   var file=e.target.files&&e.target.files[0];
   if(!file)return;
