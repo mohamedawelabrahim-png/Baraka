@@ -18818,8 +18818,9 @@ $("jobsBody").addEventListener("click",async function(e){
    Table Supabase salam_* yoo jiraate hundi server irratti
    kuufamee namoota hundaaf mul'ata; table yoo hin jirre ykn
    keessummaan seene, bilbila kana irratti (localStorage) kuufama
-   — app hin citu. Abbaan Baraka SQL Salam Website Koo ykn Salam
-   keessaa copy godhee Supabase SQL Editor keessatti Run godha. */
+   — app hin citu. Abbaan Baraka SQL Salam Website Koo keessaa
+   qofa copy godhee Supabase SQL Editor keessatti Run godha;
+   Salam Menu keessa hin jiru. */
 var SALAM_KEY="baraka-salam-v1";
 var salamMine=[],salamRemote=[],salamStoriesMine=[],salamStoriesRemote=[];
 var salamState={reactions:{},saves:{},shares:{},comments:{}};
@@ -19439,20 +19440,17 @@ function renderSalam(){
     ?inboxItems.filter(function(i){return !i.read}).length:0;
   var sharePendingTotal=Object.keys(salamSharePending).reduce(
     function(a,k){return a+(Number(salamSharePending[k])||0)},0);
+  /* SQL Salam copy Website Koo (abbaa qofa) keessa qofa jira —
+     Salam Menu/feed keessa hin jiru. */
   var sqlBanner=(owner&&salamServerOk===false)
-    ?'<div class="salam-sql"><b>🕊 Salam SQL</b> — Run this '+
-      'SQL once in the Supabase SQL Editor so Salam is saved '+
-      'on the server. Until then, posts are saved on this '+
-      'phone only.'+
-      '<button type="button" data-salam-sql>'+
-      '📋 Copy Salam SQL (Supabase)</button></div>'
+    ?'<div class="salam-sql"><b>🕊 Salam</b> — Posts are saved '+
+      'on this phone only for now. Owner: Profile → 🌐 Website '+
+      'Koo → 🕊 SQL Salam, then Run it in the Supabase SQL Editor.</div>'
     :(owner&&sharePendingTotal>0)
-    ?'<div class="salam-sql"><b>🕊 Salam SQL Update</b> — '+
+    ?'<div class="salam-sql"><b>🕊 Salam</b> — '+
       ''+sharePendingTotal+' share(s) not saved on the server yet. '+
-      'Run this update SQL in the Supabase SQL Editor — '+
-      'every share will be counted.'+
-      '<button type="button" data-salam-sql-update>'+
-      '📋 Copy Salam SQL Update (Share)</button></div>'
+      'Owner: Profile → 🌐 Website Koo → 🕊 SQL Salam Haaromsi '+
+      '(Share), then Run it in the Supabase SQL Editor.</div>'
     :"";
   var myPhoto=(typeof myPhotoUrl!=="undefined"&&myPhotoUrl)?myPhotoUrl:"";
   var storyRow='<button class="salam-scard create" type="button" '+
@@ -19514,13 +19512,6 @@ function renderSalam(){
         '<span aria-hidden="true">⭕</span>Create story</button>'+
       '<button type="button" data-salam-menu="baraka">'+
         '<span aria-hidden="true">🏠</span>Baraka Home</button>'+
-      (owner
-        ?'<button type="button" data-salam-sql>'+
-          '<span aria-hidden="true">📋</span>Copy Salam SQL</button>'+
-          '<button type="button" data-salam-sql-update>'+
-          '<span aria-hidden="true">🕊</span>Copy Salam SQL Update '+
-          '(Share)</button>'
-        :"")+
       '</div></section>'
     :"";
   body.innerHTML='<div class="salam-wrap">'+
@@ -20240,24 +20231,6 @@ async function salamClick(e){
     salamMenuPost=salamMenuPost===mk?"":mk;renderSalam();return}
   if(e.target.closest("[data-salam-back]")){
     openProfile("me");return}
-  if(e.target.closest("[data-salam-sql-update]")){
-    var sqlUpdBtn=e.target.closest("[data-salam-sql-update]");
-    if(await copyText(SALAM_SQL_UPDATE)){
-      flashCopied(sqlUpdBtn,
-        "✅ Copied — paste it in the Supabase SQL Editor");
-      toast("📋 Salam SQL Update copied — Supabase → SQL Editor → Run",6000);
-    }else toast("SQL was not copied — try again");
-    return;
-  }
-  if(e.target.closest("[data-salam-sql]")){
-    var sqlBtn=e.target.closest("[data-salam-sql]");
-    if(await copyText(SALAM_SQL)){
-      flashCopied(sqlBtn,
-        "✅ Copied — paste it in the Supabase SQL Editor");
-      toast("📋 Salam SQL copied — Supabase → SQL Editor → Run",6000);
-    }else toast("SQL was not copied — try again");
-    return;
-  }
   if(e.target.closest("[data-salam-write]")){
     salamFilter="all";renderSalam();
     var ta=$("salamPostText");
