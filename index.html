@@ -2813,6 +2813,31 @@ span.salam-ava{display:grid;place-items:center;background:linear-gradient(145deg
 .salam-post-btn{border:0;border-radius:9px;background:#0d7a5c;color:#fff;
   font-weight:900;padding:10px 22px;min-height:44px;font-size:.95rem}
 .salam-post-btn:active{transform:scale(.96)}
+.salam-photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.salam-photo-actions label{display:inline-flex;align-items:center;
+  min-height:44px;padding:9px 13px;border-radius:999px;cursor:pointer;
+  background:#e7f3ec;color:#0b6b4f;font-weight:900;font-size:.88rem}
+.salam-composer-foot .salam-char{margin-left:auto}
+.salam-composer-foot .salam-post-btn{padding:10px 18px}
+.app.app-dark .salam-photo-actions label{background:#123528;color:#9fe8c0}
+.salam-photo-actions label:active{transform:scale(.96)}
+.salam-post-prev{margin-top:11px;position:relative;border-radius:14px;
+  overflow:hidden;background:#f0f2f5}
+.app.app-dark .salam-post-prev{background:#3a3b3c}
+.salam-post-prev img{width:100%;max-height:420px;object-fit:cover;
+  display:block}
+.salam-post-prev .ready{position:absolute;left:9px;bottom:9px;
+  background:rgba(4,18,13,.72);color:#fff;border-radius:999px;
+  padding:6px 12px;font-weight:900;font-size:.82rem}
+.salam-post-prev button{position:absolute;top:9px;right:9px;border:0;
+  border-radius:999px;background:rgba(4,18,13,.78);color:#fff;
+  font-weight:900;padding:9px 14px;min-height:40px}
+.salam-post-img-btn{display:block;width:calc(100% + 28px);
+  margin:11px -14px 2px;padding:0;border:0;background:#eef3f0;
+  cursor:pointer}
+.app.app-dark .salam-post-img-btn{background:#18191a}
+.salam-post-img{width:100%;max-height:560px;object-fit:cover;
+  display:block}
 .salam-stories2{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 14px;
   background:#fff;margin-top:9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .salam-stories2::-webkit-scrollbar{display:none}
@@ -3423,7 +3448,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
     <div id="jobsBody"></div>
   </section>
 
-  <!-- ===== 🕊 SALAM akka Facebook: profile, story, barreeffama qofa ===== -->
+  <!-- ===== 🕊 SALAM akka Facebook: profile, story, barreeffama + suuraa ===== -->
   <section class="view" id="viewSalam" aria-label="Salam">
     <div id="salamBody"></div>
     <div class="salam-viewer" id="salamViewer" role="dialog" aria-modal="true" aria-label="Salam Story">
@@ -6487,7 +6512,7 @@ function renderProfile(){
       '<button class="p-invite-btn" type="button" data-p-invite '+
         'aria-label="Namoota Afeeri — afeeraa Baraka linkii waliin WhatsApp dhaan ergi">📤 Namoota Afeeri</button>'+
       '<button class="p-salam-btn" type="button" data-p-salam '+
-        'aria-label="Salam — stories and text posts">🕊 Salam</button>'+
+        'aria-label="Salam — stories, text and photo posts">🕊 Salam</button>'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
         'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa, Audio Call, Video Call">💬 Chat</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
@@ -13820,7 +13845,7 @@ function pfOverviewHtml(st){
     pfCard(s.salamFollowing==null?"—":s.salamFollowing,
       "🕊 Salam Following","server irratti kuufameera")+
     pfCard(s.salamPosts==null?"—":s.salamPosts,
-      "🕊 Salam Maxxansa","barreeffama server irratti")+
+      "🕊 Salam Maxxansa","barreeffama + suuraa server irratti")+
     '</div>';
   if(!st.eventsOk){
     html+=pfSetupNoteHtml();
@@ -13992,7 +14017,7 @@ function pfFollowersHtml(st){
       "🕊 Salam Following",
       serverSaved?"server irratti kuufameera":"bilbila kana qofa")+
     pfCard(s.salamPosts==null?"—":s.salamPosts,
-      "🕊 Salam Maxxansa","barreeffama server irratti kuufame")+
+      "🕊 Salam Maxxansa","barreeffama + suuraa server irratti kuufame")+
     pfCard(s.salamStories==null?"—":s.salamStories,
       "⭕ Salam Story","sa'aatii 24 keessatti")+
     '</div>'+
@@ -15133,8 +15158,8 @@ function renderOwner(){
         ownerAct("engage-sql","gold","❤️","SQL Like/Comment/Favorite","Copy godhiitii Supabase SQL Editor keessatti Run godhi")+
         ownerAct("follow-sql","green","👥","SQL Follow","Copy godhiitii Supabase SQL Editor keessatti Run godhi — follow server irratti kuufama")+
         ownerAct("view-sql","blue","👁","SQL View","Copy godhiitii Supabase SQL Editor keessatti Run godhi — view video server irratti kuufama")+
-        ownerAct("salam-sql","green","🕊","SQL Salam","Copy godhiitii Supabase SQL Editor keessatti Run godhi — Salam: story, barreeffama, like/dislike/yaada/qoodi/kuusi server irratti kuufama")+
-        ownerAct("salam-sql-update","gold","🕊","SQL Salam Haaromsi (Share)","Copy godhiitii Supabase SQL Editor keessatti Run godhi — share hundi lakkaa'ama, profile/maqaa/suuraan haaroma")+
+        ownerAct("salam-sql","green","🕊","SQL Salam","Copy godhiitii Supabase SQL Editor keessatti Run godhi — Salam: story, barreeffama + suuraa, like/dislike/yaada/qoodi/kuusi server irratti kuufama")+
+        ownerAct("salam-sql-update","gold","🕊","SQL Salam Haaromsi (Share + Photo)","Copy godhiitii Supabase SQL Editor keessatti Run godhi — suuraan maxxanfama, share hundi lakkaa'ama, profile/maqaa/suuraan haaroma")+
       '</div></section>'+
     '<section class="card join-card"><h3>'+esc(ot("statusTitle"))+'</h3><div class="owner-rows">'+
       ownerRow(ot("identity"),esc(myDisplayName)+" · "+esc(myHandle()),"")+
@@ -18812,8 +18837,12 @@ $("jobsBody").addEventListener("click",async function(e){
 
 /* ---------- 🕊 SALAM — akka Facebook, Baraka keessatti ----------
    Maqaan isaa Salam qofa. Profile mataa isaa qaba, Story
-   (barreeffama ykn suuraa, sa'aatii 24 booda bada) qaba, ergaan
-   barreeffamaa qofa irratti maxxanfama. Post hundi Like, Dislike,
+   (barreeffama ykn suuraa, sa'aatii 24 booda bada) qaba, maxxansi
+   barreeffama, suuraa qofa, ykn lamaanuu ta'uu danda'a. Suuraan
+   xiqqaatee (max 1080px JPEG) storage 'reels' keessatti kuufama,
+   salam_posts.image_url linkii isaa qofa qaba — feed fe'uun
+   egress xiqqaa dha, suuraan lazy-load + cache ta'a.
+   Post hundi Like, Dislike,
    Yaada (comment), Qoodi (share) fi Kuusi (save) qaba.
    Table Supabase salam_* yoo jiraate hundi server irratti
    kuufamee namoota hundaaf mul'ata; table yoo hin jirre ykn
@@ -18824,7 +18853,8 @@ $("jobsBody").addEventListener("click",async function(e){
 var SALAM_KEY="baraka-salam-v1";
 var salamMine=[],salamRemote=[],salamStoriesMine=[],salamStoriesRemote=[];
 var salamState={reactions:{},saves:{},shares:{},comments:{}};
-var salamFilter="all",salamDraft="",salamStoryDraft="",salamStoryImg="",
+var salamFilter="all",salamDraft="",salamDraftImg="",
+    salamStoryDraft="",salamStoryImg="",
     salamStoryFormOpen=false,salamOpenComments={},salamCommentDrafts={};
 var salamServerOk=null,salamLoading=false,salamSyncing=false,salamLoadedAt=0;
 var salamViewerList=[],salamViewerIdx=0,salamViewerTimer=null;
@@ -18834,6 +18864,7 @@ var salamHidden={},salamMenuOpen=false,salamMenuPost="";
    salamSharePending: {key:lakkoofsa share hin kuufamne} */
 var salamPending={},salamSharePending={},salamLocalOwner="";
 var salamStoriesLoadedAt=0,salamWarnedAt=0,salamPendingSyncing=false;
+var salamPhotoSqlNeeded=false;
 function salamMarkPending(key,what){
   if(!salamPending[key])salamPending[key]={};
   salamPending[key][what]=1;
@@ -18858,12 +18889,30 @@ function salamPhotoOk(p){
   p=String(p||"");
   return (/^https:\/\//.test(p)&&p.length<=500)?p:"";
 }
+/* Suuraa maxxansaa: local yoo ta'e data JPEG xiqqaate,
+   server irratti yoo ta'e linkii storage Baraka qofa. */
+function salamPostImgOk(p){
+  p=String(p||"");
+  if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)&&
+     p.length<=420000)return p;
+  if(typeof SB_URL!=="undefined"&&SB_URL&&
+     p.indexOf(SB_URL+"/storage/v1/object/public/reels/")===0&&
+     p.length<=500)return p;
+  return "";
+}
+function salamImgPathFromUrl(url){
+  var pre=(typeof SB_URL!=="undefined"&&SB_URL)
+    ?SB_URL+"/storage/v1/object/public/reels/":"";
+  if(!pre||String(url||"").indexOf(pre)!==0)return "";
+  try{return decodeURIComponent(String(url).slice(pre.length))}
+  catch(e){return String(url).slice(pre.length)}
+}
 function salamLoadLocal(){
   try{
     var raw=JSON.parse(localStorage.getItem(SALAM_KEY)||"null");
     if(!raw)return;
     if(Array.isArray(raw.posts))salamMine=raw.posts.filter(function(p){
-      return p&&p.body});
+      return p&&(p.body||p.img)});
     if(Array.isArray(raw.stories))salamStoriesMine=raw.stories.filter(
       function(s){return s&&(s.text||s.img)});
     if(raw.state&&typeof raw.state==="object"){
@@ -18911,7 +18960,9 @@ function salamPruneStories(){
     return Number(s.ts||0)>cut});
 }
 function salamNormPost(r,local){
-  if(!r||!String(r.body||"").trim())return null;
+  if(!r)return null;
+  var img=salamPostImgOk(r.image_url||r.img||"");
+  if(!String(r.body||"").trim()&&!img)return null;
   return {
     key:local?("local-"+String(r.id)):("srv-"+String(r.id)),
     remoteId:local?"":String(r.id||""),
@@ -18920,7 +18971,8 @@ function salamNormPost(r,local){
     name:String(r.author_name||r.name||"Baraka"),
     handle:String(r.author_handle||r.handle||""),
     photo:String(r.author_photo||r.photo||""),
-    body:String(r.body||""),
+    body:String(r.body||""),img:img,
+    imagePath:String(r.imagePath||""),
     ts:r.created_at?Date.parse(r.created_at)||0:(Number(r.ts)||0),
     likes:Number(r.likes)||0,dislikes:Number(r.dislikes)||0,
     shares:Number(r.shares)||0,
@@ -19001,7 +19053,7 @@ function salamStoryLeft(ts){
 }
 var SALAM_SQL=[
 "-- 🕊 Baraka Salam: akka Facebook — profile, story",
-"-- (sa'aatii 24), ergaa barreeffamaa qofa, Like / Dislike /",
+"-- (sa'aatii 24), maxxansa barreeffamaa + suuraa, Like /",
 "-- Yaada / Qoodi / Kuusi. Supabase -> SQL Editor keessatti",
 "-- yeroo tokko Run godhi.",
 "create table if not exists public.salam_posts (",
@@ -19013,9 +19065,13 @@ var SALAM_SQL=[
 "    check (char_length(author_handle) <= 80),",
 "  author_photo text not null default ''",
 "    check (char_length(author_photo) <= 500),",
-"  body text not null",
-"    check (char_length(body) between 1 and 1000),",
-"  created_at timestamptz not null default now());",
+"  body text not null default ''",
+"    check (char_length(body) <= 1000),",
+"  image_url text not null default ''",
+"    check (char_length(image_url) <= 500",
+"      and (image_url = '' or image_url like 'https://%')),",
+"  created_at timestamptz not null default now(),",
+"  check (body <> '' or image_url <> ''));",
 "create table if not exists public.salam_stories (",
 "  id uuid primary key default gen_random_uuid(),",
 "  owner_id uuid not null,",
@@ -19251,13 +19307,41 @@ var SALAM_SQL=[
 "grant insert, delete on public.salam_saves to authenticated;",
 "grant insert on public.salam_shares to authenticated;"
 ].join("\n");
-/* SQL Salam duraan Run ta'eef haaromsi: share hundi (yeroo
-   meeqa share godhame) lakkaa'ama, maqaa/handle/suuraan
-   profile maxxansa, story fi yaada durii irratti haaroma. */
+/* SQL Salam duraan Run ta'eef haaromsi: suuraa maxxansaa
+   (image_url; barreeffama, suuraa qofa ykn lamaanuu), share
+   hundi lakkaa'ama, maqaa/handle/suuraan profile haaroma. */
 var SALAM_SQL_UPDATE=[
 "-- 🕊 SQL Salam Haaromsi (Update) — Baraka Salam",
 "-- Supabase -> SQL Editor keessatti yeroo tokko Run godhi.",
-"-- Share hundi lakkaa'ama; profile/maqaa/suuraan haaroma.",
+"-- Suuraan maxxanfama; share lakkaa'ama; profile haaroma.",
+"-- Maxxansa suuraa: barreeffama, suuraa qofa, ykn lamaanuu.",
+"alter table public.salam_posts",
+"  add column if not exists image_url text not null default '';",
+"alter table public.salam_posts",
+"  alter column body set default '';",
+"alter table public.salam_posts",
+"  drop constraint if exists salam_posts_body_check;",
+"do $$ begin",
+"  if not exists (select 1 from pg_constraint",
+"    where conname = 'salam_posts_body_check') then",
+"    alter table public.salam_posts add constraint",
+"      salam_posts_body_check",
+"      check (char_length(body) <= 1000);",
+"  end if;",
+"  if not exists (select 1 from pg_constraint",
+"    where conname = 'salam_posts_image_url_check') then",
+"    alter table public.salam_posts add constraint",
+"      salam_posts_image_url_check check (",
+"        char_length(image_url) <= 500 and",
+"        (image_url = '' or image_url like 'https://%'));",
+"  end if;",
+"  if not exists (select 1 from pg_constraint",
+"    where conname = 'salam_posts_content_check') then",
+"    alter table public.salam_posts add constraint",
+"      salam_posts_content_check",
+"      check (body <> '' or image_url <> '');",
+"  end if;",
+"end $$;",
 "alter table public.salam_shares",
 "  add column if not exists id uuid not null",
 "  default gen_random_uuid();",
@@ -19401,8 +19485,15 @@ function salamPostHtml(p){
         esc(p.key)+'" aria-label="Hide this post">'+
         '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>'+
     '</div>'+moreMenu+
-    '<p class="salam-body'+(p.body.length<=90?" big":"")+'">'+
-      esc(p.body)+'</p>'+
+    (p.body?'<p class="salam-body'+
+      (!p.img&&p.body.length<=90?" big":"")+'">'+
+      esc(p.body)+'</p>':"")+
+    (p.img?'<button class="salam-post-img-btn" type="button" '+
+      'data-salam-img="'+esc(p.key)+'" '+
+      'aria-label="View photo by '+esc(p.name)+'">'+
+      '<img class="salam-post-img" src="'+esc(p.img)+'" '+
+      'alt="Photo by '+esc(p.name)+'" loading="lazy" '+
+      'decoding="async"></button>':"")+
     '<div class="salam-counts">'+
       '<span>👍 '+p.likes+'</span><span>👎 '+p.dislikes+'</span>'+
       '<span class="spacer"></span>'+
@@ -19446,11 +19537,17 @@ function renderSalam(){
     ?'<div class="salam-sql"><b>🕊 Salam</b> — Posts are saved '+
       'on this phone only for now. Owner: Profile → 🌐 Website '+
       'Koo → 🕊 SQL Salam, then Run it in the Supabase SQL Editor.</div>'
+    :(owner&&salamPhotoSqlNeeded)
+    ?'<div class="salam-sql"><b>🕊 Salam</b> — 📷 Photo posts '+
+      'need one update. Owner: Profile → 🌐 Website Koo → '+
+      '🕊 SQL Salam Haaromsi (Share + Photo), then Run it in '+
+      'the Supabase SQL Editor. Your photo post is saved on '+
+      'this phone and will upload after that.</div>'
     :(owner&&sharePendingTotal>0)
     ?'<div class="salam-sql"><b>🕊 Salam</b> — '+
       ''+sharePendingTotal+' share(s) not saved on the server yet. '+
       'Owner: Profile → 🌐 Website Koo → 🕊 SQL Salam Haaromsi '+
-      '(Share), then Run it in the Supabase SQL Editor.</div>'
+      '(Share + Photo), then Run it in the Supabase SQL Editor.</div>'
     :"";
   var myPhoto=(typeof myPhotoUrl!=="undefined"&&myPhotoUrl)?myPhotoUrl:"";
   var storyRow='<button class="salam-scard create" type="button" '+
@@ -19534,15 +19631,30 @@ function renderSalam(){
           salamAvaHtml(myDisplayName,"",true)+'</button>'+
         '<textarea class="salam-mind" id="salamPostText" rows="1" '+
           'maxlength="1000" placeholder="What\'s on your mind?" '+
-          'aria-label="Write a text post">'+
+          'aria-label="Write a post — text, photo, or both">'+
           esc(salamDraft)+'</textarea>'+
         '<button class="salam-story-ic" type="button" '+
           'data-salam-story-add aria-label="Create story">'+
           '<svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>'+
         '</button></div>'+
+      (salamDraftImg
+        ?'<div class="salam-post-prev"><img src="'+
+          esc(salamDraftImg)+'" alt="Selected post photo">'+
+          '<span class="ready">📷 Photo ready</span>'+
+          '<button type="button" data-salam-post-img-del>'+
+          '✕ Remove photo</button></div>'
+        :"")+
       '<div class="salam-composer-foot">'+
-        '<p class="hint">📝 Text only — Salam posts have '+
-          'no video or photos.</p>'+
+        '<div class="salam-photo-actions">'+
+          '<label for="salamPostFile" role="button" '+
+            'tabindex="0">🖼 Photo</label>'+
+          '<input type="file" id="salamPostFile" '+
+            'accept="image/*" hidden>'+
+          '<label for="salamPostCamera" role="button" '+
+            'tabindex="0">📷 Camera</label>'+
+          '<input type="file" id="salamPostCamera" '+
+            'accept="image/*" capture="environment" hidden>'+
+        '</div>'+
         '<span class="salam-char" id="salamChar">'+
           salamDraft.length+' / 1000</span>'+
         '<button class="salam-post-btn" type="button" data-salam-post>'+
@@ -19563,8 +19675,8 @@ function renderSalam(){
           :"No posts on Salam yet")+'</b>'+
         (salamFilter==="saved"
           ?"Tap 🔖 Save on a post — it will show here."
-          :"Be the first to post — people can Like, "+
-           "Dislike, Comment, Share and Save.")+'</div>')+
+          :"Be the first to post — text, a photo, or both. "+
+           "People can Like, Dislike, Comment, Share and Save.")+'</div>')+
     '</div>';
   var salamNavEl=$("salamBottomNav");
   if(salamNavEl)salamNavEl.innerHTML=
@@ -19640,14 +19752,25 @@ async function salamLoadRemote(){
     var wantStories=salamServerOk!==true||
       Date.now()-salamStoriesLoadedAt>60000;
     var since=new Date(Date.now()-24*3600*1000).toISOString();
-    var queries=[sb.from("salam_posts")
-      .select("id,owner_id,author_name,author_handle,author_photo,body,created_at")
+    var postCols="id,owner_id,author_name,author_handle,"+
+      "author_photo,body,image_url,created_at";
+    var postColsOld="id,owner_id,author_name,author_handle,"+
+      "author_photo,body,created_at";
+    var queries=[sb.from("salam_posts").select(postCols)
       .order("created_at",{ascending:false}).limit(100)];
     if(wantStories)queries.push(sb.from("salam_stories")
       .select("id,owner_id,author_name,author_handle,author_photo,body,image_data,created_at")
       .gte("created_at",since)
       .order("created_at",{ascending:false}).limit(100));
     var res=await Promise.all(queries);
+    /* SQL suuraa amma hin Run taane: image_url hin jiru —
+       maxxansi barreeffamaa akka durii fe'ama, hin badu. */
+    if(res[0]&&res[0].error&&
+       /image_url/.test(String(res[0].error.message||""))){
+      salamPhotoSqlNeeded=true;
+      res[0]=await sb.from("salam_posts").select(postColsOld)
+        .order("created_at",{ascending:false}).limit(100);
+    }else if(res[0]&&!res[0].error)salamPhotoSqlNeeded=false;
     if(!res[0]||res[0].error||(wantStories&&res[1].error)){
       salamServerOk=false;
       if($("viewSalam").classList.contains("on"))renderSalam();
@@ -19674,7 +19797,7 @@ async function salamLoadRemote(){
               return id&&!have[id]});
           if(missing.length){
             var extra=await sb.from("salam_posts")
-              .select("id,owner_id,author_name,author_handle,author_photo,body,created_at")
+              .select(salamPhotoSqlNeeded?postColsOld:postCols)
               .in("id",missing.slice(0,100));
             if(extra&&!extra.error)
               salamRemote=salamRemote.concat((extra.data||[])
@@ -19859,14 +19982,44 @@ async function salamSyncMine(){
     for(var i=0;i<posts.length;i++){
       var p=posts[i];
       if(p.ownerId&&p.ownerId!==me)continue;
-      var res=await sb.from("salam_posts").insert({
-        owner_id:me,author_name:myDisplayName,
+      /* Suuraan dura storage 'reels' (public, cache dheeraa)
+         keessatti kuufama; salam_posts linkii qofa qaba —
+         feed fe'uun egress xiqqaa dha. Upload yoo kufe
+         maxxansi bilbila irratti hafa, irra deebi'amee yaalama.
+         Linkiin argame local kuufama: insert yoo kufe suuraan
+         irra deebi'ee hin upload ta'u. */
+      var imgUrl=(p.img&&/^https:\/\//.test(p.img))?p.img:"";
+      if(p.img&&!imgUrl){
+        try{
+          var blob=await (await fetch(p.img)).blob();
+          var imgPath=me+"/salam-"+Date.now()+"-"+
+            Math.random().toString(36).slice(2,8)+".jpg";
+          var up=await sb.storage.from("reels")
+            .upload(imgPath,blob,{contentType:"image/jpeg",
+              upsert:false,cacheControl:"31536000"});
+          if(up&&up.error)throw up.error;
+          var pub=sb.storage.from("reels").getPublicUrl(imgPath);
+          imgUrl=pub&&pub.data?pub.data.publicUrl:"";
+          if(!imgUrl)throw new Error("photo url hin argamne");
+          p.img=imgUrl;p.imagePath=imgPath;salamSaveLocal();
+        }catch(upErr){failed=true;continue}
+      }
+      var payload={owner_id:me,author_name:myDisplayName,
         author_handle:myHandle(),
-        author_photo:salamPhotoOk(myPhotoUrl),body:p.body})
-        .select("id,owner_id,author_name,author_handle,author_photo,body,created_at")
+        author_photo:salamPhotoOk(myPhotoUrl),body:p.body||""};
+      if(imgUrl)payload.image_url=imgUrl;
+      var res=await sb.from("salam_posts").insert(payload)
+        .select("id,owner_id,author_name,author_handle,"+
+          "author_photo,body,"+(imgUrl?"image_url,":"")+
+          "created_at")
         .single();
+      if(res&&res.error&&imgUrl&&
+         /image_url/.test(String(res.error.message||"")))
+        salamPhotoSqlNeeded=true;
       if(res&&!res.error&&res.data){
         var remote=salamNormPost(res.data,false);
+        if(remote&&!remote.img&&imgUrl)remote.img=imgUrl;
+        if(imgUrl)salamPhotoSqlNeeded=false;
         remote.likes=p.likes||0;remote.dislikes=p.dislikes||0;
         remote.shares=p.shares||0;
         /* Yaada, reaction, save fi share bilbila irratti turan
@@ -19976,9 +20129,13 @@ async function salamSyncMine(){
     salamSyncPending();
   }
   if(failed)
-    salamWarnSave("⚠️ Salam was not saved on the server — it is saved "+
-      "on this phone. Check your internet; it will retry "+
-      "when you reopen Salam");
+    salamWarnSave(salamPhotoSqlNeeded&&isBarakaOwner()
+      ?"📷 Photo post is saved on this phone — run 🕊 SQL "+
+       "Salam Haaromsi (Share + Photo) from Website Koo in "+
+       "Supabase, then reopen Salam and it will upload"
+      :"⚠️ Salam was not saved on the server — it is saved "+
+       "on this phone. Check your internet; it will retry "+
+       "when you reopen Salam");
 }
 function salamOpenViewer(idx){
   salamViewerList=salamAllStories();
@@ -20129,6 +20286,12 @@ $("salamBody").addEventListener("input",function(e){
   if(ci)salamCommentDrafts[ci.dataset.salamCInput]=ci.value;
 });
 $("salamBody").addEventListener("keydown",function(e){
+  var lab=e.target.closest?e.target.closest("label[for]"):null;
+  if(lab&&(e.key==="Enter"||e.key===" ")){
+    var inp=document.getElementById(lab.htmlFor);
+    if(inp&&inp.type==="file"){
+      e.preventDefault();inp.click();return}
+  }
   var ci=e.target.closest?e.target.closest("[data-salam-c-input]"):null;
   if(ci&&e.key==="Enter"){
     e.preventDefault();
@@ -20137,31 +20300,71 @@ $("salamBody").addEventListener("keydown",function(e){
     if(btn)btn.click();
   }
 });
-$("salamBody").addEventListener("change",function(e){
-  if(e.target.id!=="salamStoryFile")return;
-  var file=e.target.files&&e.target.files[0];
-  if(!file)return;
-  if(!/^image\//.test(file.type)){
-    toast("📷 Please choose a photo");return}
-  var reader=new FileReader();
-  reader.onload=function(){
+/* Suuraa xiqqeessi: tarkaanfiiwwan [maxPx, quality, maxChars]
+   keessaa kan jalqaba maxChars jala galu fudhatama — kuusaa fi
+   egress qusata. Post: max 1080px, ~270KB; Story: 720px. */
+function salamCompressPhoto(file,steps){
+  return new Promise(function(resolve){
+    var url=URL.createObjectURL(file);
     var img=new Image();
     img.onload=function(){
-      var max=720,scale=Math.min(1,max/Math.max(img.width,img.height));
-      var canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(img.width*scale));
-      canvas.height=Math.max(1,Math.round(img.height*scale));
-      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-      salamStoryImg=canvas.toDataURL("image/jpeg",0.72);
-      if(salamStoryImg.length>390000)
-        salamStoryImg=canvas.toDataURL("image/jpeg",0.5);
-      renderSalam();
-      toast("📷 Story photo is ready — tap 🕊 Post Story");
+      try{
+        var out="";
+        for(var i=0;i<steps.length;i++){
+          var max=steps[i][0];
+          var scale=Math.min(1,
+            max/Math.max(img.naturalWidth,img.naturalHeight));
+          var canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,
+            Math.round(img.naturalWidth*scale));
+          canvas.height=Math.max(1,
+            Math.round(img.naturalHeight*scale));
+          var cx=canvas.getContext("2d");
+          cx.fillStyle="#fff";
+          cx.fillRect(0,0,canvas.width,canvas.height);
+          cx.drawImage(img,0,0,canvas.width,canvas.height);
+          out=canvas.toDataURL("image/jpeg",steps[i][1]);
+          if(out.length<=steps[i][2])break;
+        }
+        URL.revokeObjectURL(url);
+        resolve(out);
+      }catch(err){URL.revokeObjectURL(url);resolve("")}
     };
-    img.onerror=function(){toast("📷 Could not open that photo — choose another")};
-    img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
+    img.onerror=function(){
+      URL.revokeObjectURL(url);resolve("")};
+    img.src=url;
+  });
+}
+$("salamBody").addEventListener("change",async function(e){
+  var isStory=e.target.id==="salamStoryFile";
+  var isPost=e.target.id==="salamPostFile"||
+    e.target.id==="salamPostCamera";
+  if(!isStory&&!isPost)return;
+  var file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(!/^image\//.test(file.type||"")&&
+     !/\.(heic|heif)$/i.test(file.name||"")){
+    toast("📷 Please choose a photo");return}
+  if(file.size>25*1024*1024){
+    toast("📷 That photo is too big — choose a smaller one");
+    return}
+  toast("📷 Preparing photo…");
+  var data=isStory
+    ?await salamCompressPhoto(file,
+      [[720,0.72,390000],[720,0.5,390000],[560,0.45,Infinity]])
+    :await salamCompressPhoto(file,
+      [[1080,0.72,360000],[1080,0.55,360000],
+       [800,0.55,360000],[640,0.5,Infinity]]);
+  if(!data){
+    toast("📷 Could not open that photo — choose another");
+    renderSalam();return}
+  if(isStory){
+    salamStoryImg=data;renderSalam();
+    toast("📷 Story photo is ready — tap 🕊 Post Story");
+  }else{
+    salamDraftImg=data;renderSalam();
+    toast("📷 Photo ready — add text or tap Post");
+  }
 });
 async function salamClick(e){
   var salamNav=e.target.closest("[data-salam-nav]");
@@ -20254,6 +20457,21 @@ async function salamClick(e){
     salamOpenViewer(Number(storyBtn.dataset.salamStory)||0);return}
   if(e.target.closest("[data-salam-story-img-del]")){
     salamStoryImg="";renderSalam();return}
+  if(e.target.closest("[data-salam-post-img-del]")){
+    salamDraftImg="";renderSalam();return}
+  var imgBtn=e.target.closest("[data-salam-img]");
+  if(imgBtn){
+    var ip=salamFindPost(imgBtn.dataset.salamImg);
+    if(ip&&ip.img){
+      $("imgLightboxTitle").textContent=
+        "🕊 Salam · "+ip.name;
+      $("imgLightboxImg").src=ip.img;
+      $("imgLightboxCap").textContent=ip.body||"";
+      $("imgLightboxCap").hidden=!ip.body;
+      $("imgLightbox").hidden=false;
+    }
+    return;
+  }
   if(e.target.closest("[data-salam-story-post]")){
     var text=salamStoryDraft.trim().slice(0,280);
     if(!text&&!salamStoryImg){
@@ -20273,15 +20491,17 @@ async function salamClick(e){
   }
   if(e.target.closest("[data-salam-post]")){
     var body=salamDraft.trim().slice(0,1000);
-    if(!body){toast("✍️ Write your post first");return}
+    if(!body&&!salamDraftImg){
+      toast("✍️ Write a post or add a photo");return}
     var post=salamNormPost({
       id:"p"+Date.now().toString(36)+
         Math.random().toString(36).slice(2,8),
       ownerId:salamMyId(),name:myDisplayName,handle:myHandle(),
-      photo:salamPhotoOk(myPhotoUrl),body:body,ts:Date.now(),
-      likes:0,dislikes:0,shares:0},true);
+      photo:salamPhotoOk(myPhotoUrl),body:body,img:salamDraftImg,
+      ts:Date.now(),likes:0,dislikes:0,shares:0},true);
+    if(!post){toast("📷 That photo could not be used — choose another");return}
     salamMine=[post].concat(salamMine);
-    salamDraft="";salamFilter="all";
+    salamDraft="";salamDraftImg="";salamFilter="all";
     salamSaveLocal();renderSalam();
     $("viewSalam").scrollTop=0;
     toast(salamMyId()
@@ -20402,8 +20622,10 @@ async function salamClick(e){
     salamSaveLocal();renderSalam();
     openShareSheet("🕊 Salam",
       "🕊 Salam — on Baraka\n"+
-      "👤 "+shp.name+(shp.handle?" ("+shp.handle+")":"")+"\n"+
-      shp.body);
+      "👤 "+shp.name+(shp.handle?" ("+shp.handle+")":"")+
+      (shp.body?"\n"+shp.body:"")+
+      (shp.img?"\n📷 Photo"+
+        (/^https:\/\//.test(shp.img)?"\n"+shp.img:""):""));
     var sme=salamMyId();
     if(shp.remoteId&&sme&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
@@ -20458,13 +20680,21 @@ async function salamClick(e){
     delete salamSharePending[post2.key];
     salamSaveLocal();renderSalam();
     toast("🗑 Post deleted");
+    var delOk=!post2.remoteId;
     if(post2.remoteId&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
         var dres=await sb.from("salam_posts").delete()
           .eq("id",post2.remoteId);
         if(dres&&dres.error)
           toast("⚠️ Not deleted from the server — check the Salam SQL",5000);
+        else delOk=true;
       }catch(err){}
+    }
+    /* Suuraan storage keessaa illee haa badu (egress/kuusaa). */
+    var delPath=post2.imagePath||salamImgPathFromUrl(post2.img);
+    if(delOk&&delPath&&typeof sb!=="undefined"&&sb&&sb.storage){
+      try{await sb.storage.from("reels").remove([delPath])}
+      catch(err){}
     }
     return;
   }
