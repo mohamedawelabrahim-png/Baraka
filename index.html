@@ -1647,6 +1647,9 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .tone-row.sel{border-color:#0d7a5c;background:#e7f5ee;
   box-shadow:inset 0 0 0 1.5px #e39a2d}
 .tone-row.sel .tone-check{visibility:visible}
+.tone-group{margin:12px 2px 0;font-weight:900;color:#17a374;
+  font-size:.98rem;line-height:1.4}
+.tone-group:first-of-type{margin-top:2px}
 .tone-row.playing .tone-play{background:linear-gradient(145deg,#e39a2d,#b97716)}
 .tone-row:active{transform:scale(.99)}
 @media(prefers-reduced-motion:reduce){.tone-row:active{transform:none}}
@@ -9635,9 +9638,17 @@ var TONE_PARTIALS={
   marimba:[[1,1],[2,.14],[3.9,.34],[9.8,.05]],
   bell:[[1,1],[2.76,.34],[5.4,.12]],
   kalimba:[[1,1],[4.2,.18],[8.1,.04]],
-  warm:[[1,1],[2,.26],[3,.09]]};
+  warm:[[1,1],[2,.26],[3,.09]],
+  /* Babyish: sanduuqa muuziqaa (music box) — sagalee xiqqaa
+     ifaa, daa'imaa fakkaatu */
+  musicbox:[[1,1],[3,.22],[6.2,.10],[9.5,.04]],
+  xylo:[[1,1],[3.9,.42],[9,.08]],
+  harp:[[1,1],[2,.38],[3,.16],[4,.06]],
+  flute:[[1,1],[2,.12],[3,.03]],
+  glass:[[1,1],[2.4,.28],[4.1,.14],[6.8,.05]]};
 var BARAKA_TONES=[
  {id:"baraka",icon:"💚",name:"Baraka Bareedduu",kind:"marimba",loop:3.4,
+  group:"💚 Sagalee Bareedduu",
   sub:"Marimba miidhagaa — sagalee Baraka mataa isaa",
   notes:[[1318.51,0,.95,.70],[1046.50,.20,.78,.60],[783.99,.40,.72,.55],
    [1046.50,.60,.82,.60],[1318.51,.80,.95,.70],[1567.98,1.00,1,.75],
@@ -9692,7 +9703,126 @@ var BARAKA_TONES=[
    [1174.66,1.06,.85,.90],[1046.50,1.40,.82,.85],[880.00,1.78,.78,.85],
    [783.99,2.12,.70,.80],[880.00,2.50,.90,1.25],[1046.50,3.05,.55,.85]],
   ding:[[880.00,0],[1046.50,.20]]},
+ /* --- 👶 Babyish: sagalee daa'imaa miidhagaa, music box --- */
+ {id:"daaima",icon:"👶",name:"Daa'ima Bareedduu",kind:"musicbox",loop:3.8,
+  group:"👶 Babyish — Sagalee Daa'imaa",
+  sub:"Music box miidhagaa — daa'imaa fakkaatu, laafaa",
+  notes:[[1318.51,0,.90,.80],[1567.98,.28,.95,.80],[1760.00,.56,1,.85],
+   [1567.98,.84,.90,.80],[1318.51,1.12,.88,.80],[1174.66,1.40,.82,.75],
+   [1318.51,1.68,.95,1.05],[1046.50,2.24,.65,.80],[1318.51,2.52,.88,1.10]],
+  ding:[[1318.51,0],[1760.00,.16]]},
+ {id:"sanduuqa",icon:"🎁",name:"Sanduuqa Muuziqaa",kind:"musicbox",loop:4.3,
+  sub:"Music box waltz suuta — sanduuqa daa'imaa fakkaatu",
+  notes:[[1046.50,0,.85,.75],[1318.51,.26,.90,.75],[1567.98,.52,.95,.80],
+   [1760.00,.84,1,.85],[1567.98,1.10,.90,.75],[1318.51,1.36,.85,.75],
+   [1396.91,1.68,.92,.80],[1760.00,1.94,.98,.85],[1567.98,2.20,.90,.80],
+   [1318.51,2.52,.85,.75],[1174.66,2.78,.80,.75],[1046.50,3.04,.92,1.10]],
+  ding:[[1046.50,0],[1567.98,.18]]},
+ {id:"hirriba",icon:"🧸",name:"Hirriba Daa'imaa",kind:"flute",loop:4.4,
+  sub:"Sagalee hirribaa laafaa — suuta, nagaa, daa'imaaf",
+  notes:[[880.00,0,.85,1.00],[1046.50,.42,.90,1.00],[1318.51,.84,.95,1.05],
+   [1174.66,1.30,.85,.95],[1046.50,1.72,.82,.95],[880.00,2.14,.80,.95],
+   [783.99,2.56,.72,.90],[880.00,3.00,.90,1.30]],
+  ding:[[880.00,0],[1318.51,.24]]},
+ {id:"kolfa",icon:"😊",name:"Kolfa Daa'imaa",kind:"xylo",loop:3.6,
+  sub:"Xylophone gammachuu — kolfa daa'imaa fakkaatu",
+  notes:[[1567.98,0,.92,.42],[1567.98,.20,.88,.42],[1760.00,.40,1,.50],
+   [1567.98,.72,.88,.42],[1318.51,.92,.85,.42],[1174.66,1.22,.82,.42],
+   [1318.51,1.42,.88,.45],[1567.98,1.64,.95,.50],[1760.00,1.96,1,.55],
+   [1567.98,2.28,.90,.50],[1318.51,2.56,.92,.85]],
+  ding:[[1567.98,0],[1760.00,.14],[1567.98,.28]]},
+ {id:"abjuu",icon:"🌙",name:"Abjuu Miidhagaa",kind:"musicbox",loop:4.3,
+  sub:"Music box abjuu — halkan laafaa, daa'imaa fakkaatu",
+  notes:[[1760.00,0,.92,.90],[1567.98,.34,.85,.85],[1318.51,.68,.88,.85],
+   [1174.66,1.02,.80,.80],[1318.51,1.36,.88,.85],[1567.98,1.74,.92,.90],
+   [1318.51,2.12,.82,.85],[1046.50,2.50,.78,.85],[1318.51,2.92,.90,1.15]],
+  ding:[[1760.00,0],[1318.51,.20]]},
+ {id:"simbirroo",icon:"🐣",name:"Simbirroo Xiqqoo",kind:"xylo",loop:3.4,
+  sub:"Sagalee simbirroo xiqqoo — chirp miidhagaa saffisaa",
+  notes:[[1760.00,0,.90,.38],[1975.53,.14,.95,.38],[1760.00,.28,.88,.42],
+   [1567.98,.56,.88,.38],[1760.00,.70,.92,.38],[1567.98,.84,.85,.45],
+   [1318.51,1.14,.85,.50],[1567.98,1.40,.92,.55],[1760.00,1.72,1,.65],
+   [1567.98,2.08,.88,.55],[1318.51,2.40,.90,.90]],
+  ding:[[1760.00,0],[1975.53,.13],[1760.00,.26]]},
+ /* --- 🌸 Bareedduu dabalataa: harp, flute, glass, warm --- */
+ {id:"aduu",icon:"☀️",name:"Aduu Ganamaa",kind:"harp",loop:3.6,
+  group:"🌸 Bareedduu Dabalataa",
+  sub:"Harp ol ka'u — aduu ganamaa ifaa fakkaatu",
+  notes:[[523.25,0,.82,.70],[659.25,.18,.86,.70],[783.99,.36,.90,.72],
+   [1046.50,.54,.94,.78],[1318.51,.72,.98,.85],[1567.98,.92,1,.90],
+   [1760.00,1.16,.95,.85],[1567.98,1.44,.88,.80],[1318.51,1.72,.85,.80],
+   [1046.50,2.04,.88,.85],[1318.51,2.40,.92,1.05]],
+  ding:[[783.99,0],[1318.51,.16]]},
+ {id:"jia",icon:"🌕",name:"Ji'a Guutuu",kind:"glass",loop:4.6,
+  sub:"Glass laafaa — ji'a halkanii tasgabbaa'aa",
+  notes:[[880.00,0,.88,.95],[1318.51,.40,.95,1.00],[1046.50,.84,.85,.90],
+   [987.77,1.24,.80,.85],[880.00,1.64,.82,.90],[783.99,2.04,.74,.85],
+   [880.00,2.48,.88,.95],[1046.50,2.92,.80,.90],[880.00,3.36,.85,1.00]],
+  ding:[[880.00,0],[1318.51,.22]]},
+ {id:"bakkalcha",icon:"⭐",name:"Bakkalcha",kind:"bell",loop:3.8,
+  sub:"Bell calaqqisu — bakkalcha samii fakkaatu",
+  notes:[[1567.98,0,.95,.85],[1318.51,.36,.85,.80],[1975.53,.72,1,.90],
+   [1760.00,1.12,.92,.85],[1567.98,1.48,.88,.80],[1318.51,1.84,.82,.80],
+   [1174.66,2.20,.78,.78],[1318.51,2.60,.95,1.10]],
+  ding:[[1567.98,0],[1975.53,.18]]},
+ {id:"dambalii",icon:"🐚",name:"Dambalii Galaanaa",kind:"warm",loop:3.8,
+  sub:"Sagalee ho'aa dambalii — galaana suuta fakkaatu",
+  notes:[[523.25,0,.88,.85],[783.99,.30,.90,.85],[659.25,.60,.82,.80],
+   [880.00,.90,.92,.88],[783.99,1.22,.86,.82],[659.25,1.52,.80,.80],
+   [587.33,1.84,.76,.78],[783.99,2.14,.88,.85],[1046.50,2.48,.95,1.05],
+   [783.99,3.00,.60,.80]],
+  ding:[[523.25,0],[880.00,.18]]},
+ {id:"qilleensa",icon:"🍃",name:"Qilleensa Laafaa",kind:"flute",loop:3.6,
+  sub:"Flute laafaa — qilleensa baala keessa fakkaatu",
+  notes:[[1174.66,0,.86,.75],[1318.51,.24,.90,.75],[1567.98,.48,.95,.80],
+   [1760.00,.74,1,.85],[1567.98,1.04,.90,.78],[1318.51,1.30,.85,.75],
+   [1174.66,1.56,.80,.72],[1318.51,1.84,.88,.80],[1567.98,2.14,.92,.85],
+   [1318.51,2.52,.88,1.00]],
+  ding:[[1174.66,0],[1567.98,.16]]},
+ {id:"abaaboo",icon:"🌸",name:"Abaaboo",kind:"harp",loop:4.1,
+  sub:"Harp abaaboo — miidhagina laafaa fi ifaa",
+  notes:[[698.46,0,.85,.80],[880.00,.26,.90,.80],[1046.50,.52,.94,.85],
+   [1396.91,.80,1,.90],[1318.51,1.12,.90,.82],[1174.66,1.40,.85,.80],
+   [1046.50,1.68,.86,.80],[880.00,1.96,.80,.78],[698.46,2.26,.82,.82],
+   [880.00,2.58,.88,.85],[1046.50,2.92,.92,1.00]],
+  ding:[[880.00,0],[1396.91,.18]]},
+ {id:"bunaa",icon:"☕",name:"Bunaa",kind:"marimba",loop:3.4,
+  sub:"Marimba ho'aa — bunaa waliin gammachuu",
+  notes:[[440.00,0,.88,.60],[523.25,.22,.90,.60],[659.25,.44,.94,.65],
+   [880.00,.78,1,.70],[783.99,.95,.88,.60],[659.25,1.18,.85,.60],
+   [587.33,1.50,.82,.60],[659.25,1.72,.88,.65],[440.00,2.05,.90,.85],
+   [659.25,2.40,.70,.75]],
+  ding:[[523.25,0],[880.00,.15]]},
+ {id:"caffee",icon:"🌿",name:"Caffee Magariisa",kind:"kalimba",loop:3.6,
+  sub:"Kalimba magariisa — caffee haaraa fakkaatu",
+  notes:[[659.25,0,.86,.70],[783.99,.26,.90,.70],[987.77,.52,.94,.75],
+   [1318.51,.80,1,.85],[1174.66,1.12,.88,.75],[987.77,1.40,.85,.72],
+   [783.99,1.68,.80,.70],[880.00,1.98,.86,.75],[987.77,2.26,.90,.78],
+   [1318.51,2.60,.95,1.00]],
+  ding:[[659.25,0],[1318.51,.18]]},
+ {id:"tulluu",icon:"⛰️",name:"Tulluu Ol'aanaa",kind:"warm",loop:4.1,
+  sub:"Sagalee gadi irraa ol — tulluu guddaa fakkaatu",
+  notes:[[392.00,0,.88,.80],[493.88,.30,.90,.80],[587.33,.60,.92,.82],
+   [783.99,.90,.95,.88],[987.77,1.22,.98,.90],[1174.66,1.56,1,.92],
+   [1567.98,1.92,1,.95],[1479.98,2.28,.90,.85],[1174.66,2.60,.85,.82],
+   [783.99,2.96,.88,.95]],
+  ding:[[392.00,0],[783.99,.20]]},
+ {id:"jaalala",icon:"❤️",name:"Jaalala",kind:"harp",loop:4.2,
+  sub:"Harp jaalalaa — ho'aa, laafaa, miidhagaa",
+  notes:[[1046.50,0,.90,.85],[880.00,.32,.85,.80],[698.46,.64,.80,.78],
+   [880.00,.96,.88,.82],[1046.50,1.28,.94,.88],[1318.51,1.64,1,.92],
+   [1174.66,2.00,.88,.82],[1046.50,2.32,.86,.80],[880.00,2.64,.82,.80],
+   [1046.50,3.00,.90,.95]],
+  ding:[[880.00,0],[1046.50,.18]]},
+ {id:"ifaa",icon:"💡",name:"Ifa Baraka",kind:"glass",loop:3.9,
+  sub:"Glass ifaa — ifa Baraka calaqqisu fakkaatu",
+  notes:[[1046.50,0,.90,.70],[1318.51,.20,.94,.72],[1567.98,.40,.98,.78],
+   [2093.00,.62,1,.90],[1975.53,.92,.92,.80],[1567.98,1.20,.88,.75],
+   [1760.00,1.48,.92,.80],[1567.98,1.76,.86,.75],[1318.51,2.04,.85,.75],
+   [1567.98,2.34,.92,.85],[1046.50,2.72,.80,.95]],
+  ding:[[1046.50,0],[2093.00,.16]]},
  {id:"callisa",icon:"🔇",name:"Callisa",kind:"marimba",loop:3.4,
+  group:"🔇 Callisa",
   sub:"Sagalee hin jiru — vibrate qofa",
   notes:[],ding:[]}];
 var TONE_KINDS={
@@ -17444,7 +17574,9 @@ function openTonePicker(kind){
   if(!TONE_KINDS[kind])kind="audio";
   var meta=TONE_KINDS[kind],sel=toneChoiceId(kind);
   var html='<div class="tone-list">'+
-    '<p class="tone-note">Tuqi — sagaleen battalumatti '+
+    '<p class="tone-note">🎵 Ring tone bareedduu '+
+    (BARAKA_TONES.length-1)+' jira — babyish dabalatee. '+
+    'Tuqi — sagaleen battalumatti '+
     'dhaga\'ama, filannoon kuufama ✓ Ergaan/voice yoo dhufu '+
     'sagalee kana sirriitti dhageessa (Baraka banamee yoo '+
     'jiraate). Baraka cufamee yoo jiraate notification '+
@@ -17453,7 +17585,9 @@ function openTonePicker(kind){
     'notification tuqtee yoo bantu sagaleen filatame kun '+
     'dhaga\'ama, vibrate message fi voice adda adda.</p>'+
     BARAKA_TONES.map(function(t){
-      return '<button class="tone-row'+(t.id===sel?" sel":"")+
+      return (t.group
+        ?'<div class="tone-group">'+esc(t.group)+'</div>':"")+
+        '<button class="tone-row'+(t.id===sel?" sel":"")+
         '" type="button" data-tone-pick="'+kind+":"+t.id+'" '+
         'aria-pressed="'+(t.id===sel?"true":"false")+'" '+
         'aria-label="'+esc(t.name)+' — dhageeffadhu, filadhu">'+
