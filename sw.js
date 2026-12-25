@@ -1,4 +1,4 @@
-/* Baraka service worker v8 */
+/* Baraka service worker v9 */
 self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim())});
 function icon(){var s=self.registration.scope||"";return s.endsWith("/assets/")?s+"baraka-icon-192.png":s+"icon-192.png"}
@@ -18,7 +18,7 @@ self.addEventListener("push",function(event){
    body:data.body||(isChat?"💬 Ergaa haaraa":"📞 Bilbila Baraka keessaa simi"),
    icon:icon(),badge:icon(),tag:data.tag||(isChat?"baraka-chat":"baraka-call"),
    renotify:true,silent:false,requireInteraction:!isChat,
-   vibrate:isChat?[200,100,200]:[300,150,300,150,300,150,500],
+   vibrate:isChat?((data.kind==="voice"||/sagalee|voice/i.test(data.body||""))?[120,80,120,80,320]:[200,100,200]):[300,150,300,150,300,150,500],
    timestamp:Date.now(),
    actions:isChat?[]:[{action:"answer",title:"📞 Simi"},{action:"decline",title:"❌ Didi"}],
    data:{url:url,type:isChat?"chat":"call",from_id:data.from_id||"",invite_id:data.invite_id||""}
