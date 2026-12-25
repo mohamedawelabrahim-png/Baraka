@@ -2772,6 +2772,162 @@ span.salam-ava{display:grid;place-items:center;background:linear-gradient(145deg
   .salam-actions button{font-size:.72rem}
 }
 
+/* ===== SALAM bifaa Facebook: gubbaa Salam + composer + story card
+   + feed; jala Home/Friends/Notifications/Menu qofa.
+   Iddoon qalaman tuqe (Watch/video fi Marketplace/shop) hin jiru. ===== */
+#viewSalam{background:#f0f2f5}
+.app.app-light #viewSalam{background:#f0f2f5;color:#050505}
+.app.app-dark #viewSalam{background:#18191a;color:#e4e6eb}
+.salam-wrap{max-width:640px;margin:0 auto;padding-bottom:18px}
+.salam-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  background:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;
+  box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.app.app-dark .salam-top{background:#242526;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.salam-wordmark{flex:1;min-width:0;font-family:Sora,sans-serif;font-size:1.95rem;
+  font-weight:900;letter-spacing:-.03em;color:#0d7a5c;line-height:1.15;margin:0}
+.salam-wordmark i{font-style:normal;color:#e39a2d}
+.salam-top-btn{flex:none;width:42px;height:42px;border-radius:50%;border:0;
+  background:#e4e6eb;color:#050505;display:grid;place-items:center;padding:0}
+.salam-top-btn svg{width:24px;height:24px}
+.salam-top-btn:active{transform:scale(.93)}
+.app.app-dark .salam-top-btn{background:#3a3b3c;color:#e4e6eb}
+.salam-composer2{background:#fff;padding:12px 14px 10px;margin-top:0}
+.app.app-dark .salam-composer2{background:#242526}
+.salam-composer-row{display:flex;align-items:center;gap:10px}
+.salam-composer-row .salam-ava{width:42px;height:42px;border-width:0}
+.salam-ava-btn{border:0;background:transparent;padding:0;flex:none;border-radius:50%}
+.salam-mind{flex:1;min-width:0;border:1.5px solid #ccd0d5;border-radius:999px;
+  padding:10px 16px;font-size:1rem;font-weight:600;color:#050505;background:#fff;
+  font-family:inherit;resize:none;max-height:120px}
+.app.app-dark .salam-mind{background:#3a3b3c;border-color:#4e4f50;color:#e4e6eb}
+.salam-mind:focus{outline:2px solid #0d7a5c;border-color:#0d7a5c}
+.salam-story-ic{flex:none;width:42px;height:42px;border:0;background:transparent;
+  color:#0d7a5c;display:grid;place-items:center;padding:0}
+.salam-story-ic svg{width:27px;height:27px}
+.salam-composer-foot{display:flex;align-items:center;gap:10px;margin-top:9px}
+.salam-composer-foot .hint{flex:1;margin:0;color:#65676b;font-weight:650;
+  font-size:.82rem;line-height:1.4;min-width:120px}
+.app.app-dark .salam-composer-foot .hint{color:#b0b3b8}
+.salam-post-btn{border:0;border-radius:9px;background:#0d7a5c;color:#fff;
+  font-weight:900;padding:10px 22px;min-height:44px;font-size:.95rem}
+.salam-post-btn:active{transform:scale(.96)}
+.salam-stories2{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 14px;
+  background:#fff;margin-top:9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.salam-stories2::-webkit-scrollbar{display:none}
+.app.app-dark .salam-stories2{background:#242526}
+.salam-scard{flex:none;width:106px;height:188px;border:0;border-radius:14px;
+  padding:0;position:relative;overflow:hidden;text-align:left;color:#fff;
+  background:linear-gradient(160deg,#0d7a5c,#073f34);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.salam-scard:active{transform:scale(.97)}
+.salam-scard>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.salam-scard .shade{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 40%,rgba(0,0,0,.55))}
+.salam-scard .s-ring{position:absolute;top:9px;left:9px;width:40px;height:40px;
+  border-radius:50%;border:3.5px solid #0d7a5c;overflow:hidden;background:#073f34;
+  display:grid;place-items:center;color:#ffe9b0;font-weight:900;font-size:.85rem}
+.salam-scard .s-ring img{width:100%;height:100%;object-fit:cover}
+.salam-scard .s-txt{position:absolute;left:10px;right:10px;top:58px;
+  font-weight:850;font-size:.86rem;line-height:1.4;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.salam-scard .s-who{position:absolute;left:10px;right:8px;bottom:9px;
+  font-weight:800;font-size:.84rem;line-height:1.25;overflow-wrap:anywhere}
+.salam-scard.create{background:#fff;color:#050505}
+.app.app-dark .salam-scard.create{background:#3a3b3c;color:#e4e6eb}
+.salam-scard.create .c-photo{position:absolute;inset:0 0 52px;overflow:hidden;
+  background:linear-gradient(160deg,#17a374,#073f34);display:grid;place-items:center;
+  color:#ffe9b0;font-size:2.4rem;font-weight:900}
+.salam-scard.create .c-photo img{width:100%;height:100%;object-fit:cover}
+.salam-scard.create .c-plus{position:absolute;left:50%;bottom:38px;
+  transform:translateX(-50%);width:40px;height:40px;border-radius:50%;
+  background:#0d7a5c;color:#fff;border:4px solid #fff;display:grid;
+  place-items:center;font-size:1.5rem;font-weight:900;line-height:1;z-index:2}
+.app.app-dark .salam-scard.create .c-plus{border-color:#3a3b3c}
+.salam-scard.create .c-label{position:absolute;left:0;right:0;bottom:10px;
+  text-align:center;font-weight:800;font-size:.86rem}
+.salam-story-form2{background:#fff;padding:4px 14px 14px}
+.app.app-dark .salam-story-form2{background:#242526}
+.salam-feed-head{display:flex;align-items:center;gap:9px;margin:9px 0 0;
+  background:#fff;padding:11px 14px;font-weight:900}
+.app.app-dark .salam-feed-head{background:#242526}
+.salam-feed-head button{border:0;border-radius:999px;background:#e7f3ec;
+  color:#0b6b4f;font-weight:900;padding:8px 15px;min-height:40px}
+.app.app-dark .salam-feed-head button{background:#123528;color:#9fe8c0}
+.salam-post{margin:9px 0 0;background:#fff;border:0;border-radius:0;
+  padding:13px 14px 8px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.app.app-dark .salam-post{background:#242526}
+.salam-post .salam-ava{width:42px;height:42px;border-width:0}
+.salam-post-who b{font-size:.98rem}
+.salam-post-who span{color:#65676b;font-size:.82rem;font-weight:650;
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.app.app-dark .salam-post-who span{color:#b0b3b8}
+.salam-post-who span svg{width:14px;height:14px}
+.salam-icon-btn{flex:none;width:40px;height:40px;border:0;border-radius:50%;
+  background:transparent;color:#65676b;display:grid;place-items:center;padding:0;
+  font-size:1.25rem;font-weight:900}
+.app.app-dark .salam-icon-btn{color:#b0b3b8}
+.salam-icon-btn:active{background:#e4e6eb}
+.salam-more-menu{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;
+  border-top:1px solid #e4e6eb;padding-top:10px}
+.app.app-dark .salam-more-menu{border-color:#3e4042}
+.salam-more-menu button{border:0;border-radius:999px;background:#e7f3ec;
+  color:#0b6b4f;font-weight:900;padding:10px 16px;min-height:44px}
+.app.app-dark .salam-more-menu button{background:#123528;color:#9fe8c0}
+.salam-more-menu button.salam-del{background:#fdecec;color:#b4232a}
+.salam-more-menu button.salam-del.armed{background:#e5484d;color:#fff}
+.salam-body{font-size:1.02rem;line-height:1.55;font-weight:600;margin:10px 0 2px}
+.salam-body.big{font-size:1.22rem;font-weight:750}
+.salam-counts{margin-top:10px;color:#65676b;font-size:.86rem;font-weight:650;
+  display:flex;gap:6px;flex-wrap:wrap}
+.app.app-dark .salam-counts{color:#b0b3b8}
+.salam-counts span{background:transparent;padding:0}
+.salam-counts .spacer{flex:1}
+.salam-actions{border-top:1px solid #ced0d4;margin-top:9px;padding-top:4px;gap:2px}
+.app.app-dark .salam-actions{border-color:#3e4042}
+.salam-actions button{display:flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;font-size:.8rem;color:#65676b;border-radius:8px;padding:8px 1px}
+.app.app-dark .salam-actions button{color:#b0b3b8}
+.salam-actions button .a-ic{display:inline;font-size:1.05rem}
+.salam-actions button.on-like,.salam-actions button.on-dislike,
+.salam-actions button.on-save{background:transparent;box-shadow:none}
+.salam-actions button.on-like{color:#0b6b4f}
+.salam-actions button.on-dislike{color:#b4232a}
+.salam-actions button.on-save{color:#8a6a1d}
+.salam-empty{margin:9px 0 0;border:0;border-radius:0;background:#fff}
+.app.app-dark .salam-empty{background:#242526}
+.salam-sql{margin:9px 0 0;border-radius:0;border-left:0;border-right:0}
+.salam-menu-panel{background:#fff;margin-top:9px;padding:8px 14px 14px}
+.app.app-dark .salam-menu-panel{background:#242526}
+.salam-menu-panel h3{font-family:Sora,sans-serif;font-size:1.25rem;margin:8px 0 10px}
+.salam-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.salam-menu-grid button{border:0;border-radius:14px;background:#f0f2f5;color:#050505;
+  padding:16px 13px;text-align:left;font-weight:900;min-height:78px;font-size:.95rem;
+  line-height:1.45}
+.app.app-dark .salam-menu-grid button{background:#3a3b3c;color:#e4e6eb}
+.salam-menu-grid button span{display:block;font-size:1.55rem;margin-bottom:5px}
+.salam-menu-grid button:active{transform:scale(.97)}
+.salam-bottomnav{position:fixed;z-index:60;left:50%;transform:translateX(-50%);
+  bottom:0;width:min(540px,100%);height:calc(var(--nav-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);display:grid;grid-template-columns:repeat(4,1fr);
+  background:#fff;border-top:1px solid #dddfe2;box-shadow:0 -1px 6px rgba(0,0,0,.1)}
+.app.app-dark ~ .salam-bottomnav{background:#242526;border-top-color:#3e4042}
+.app.app-dark ~ .salam-bottomnav button{color:#b0b3b8}
+.app.app-dark ~ .salam-bottomnav button.sel{color:#2ecc8f}
+.salam-bottomnav button{position:relative;border:0;background:transparent;
+  color:#65676b;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;font-size:.68rem;font-weight:850;padding:6px 2px}
+.salam-bottomnav button svg{width:27px;height:27px}
+.salam-bottomnav button.sel{color:#0d7a5c}
+.salam-bottomnav button.sel::before{content:"";position:absolute;top:0;left:14%;
+  right:14%;height:3.5px;border-radius:0 0 4px 4px;background:#0d7a5c}
+.salam-nav-badge{position:absolute;top:5px;inset-inline-end:calc(50% - 26px);
+  min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e41e3f;
+  color:#fff;font-size:.68rem;font-weight:900;display:grid;place-items:center;
+  border:2px solid #fff;line-height:1}
+@media(max-width:380px){
+  .salam-actions button{font-size:.72rem;gap:3px}
+  .salam-wordmark{font-size:1.7rem}
+}
+
 </style>
 </head>
 <body>
@@ -3817,6 +3973,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
     <img class="nav-ava" id="navProfileAva" alt="" hidden>
     <span data-i18n="navProfile">Profile</span></button>
 </nav>
+<nav class="salam-bottomnav" id="salamBottomNav" aria-label="Salam" hidden></nav>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="net-banner" id="netBanner" role="status" hidden></div>
@@ -4421,6 +4578,7 @@ function showView(name){
   $("viewLibrary").classList.toggle("on",name==="library");
   $("viewJobs").classList.toggle("on",name==="jobs");
   $("viewSalam").classList.toggle("on",name==="salam");
+  var sbn=$("salamBottomNav");if(sbn)sbn.hidden=name!=="salam";
   document.body.classList.toggle("nav-light",name!=="shorts");
   var navFor={shorts:"home",friends:"friends",inbox:"inbox",profile:"profile"};
   document.querySelectorAll(".app-nav button").forEach(function(b){
@@ -18562,6 +18720,7 @@ var salamFilter="all",salamDraft="",salamStoryDraft="",salamStoryImg="",
     salamStoryFormOpen=false,salamOpenComments={},salamCommentDrafts={};
 var salamServerOk=null,salamLoading=false,salamSyncing=false;
 var salamViewerList=[],salamViewerIdx=0,salamViewerTimer=null;
+var salamHidden={},salamMenuOpen=false,salamMenuPost="";
 function salamMyId(){
   var u=(typeof sbUser!=="undefined")?sbUser:null;
   return u&&u.id?String(u.id):"";
@@ -18970,24 +19129,39 @@ function salamPostHtml(p){
         '<button type="button" data-salam-c-send="'+esc(p.key)+
           '">Ergi</button></div></div>';
   }
+  var moreMenu=salamMenuPost===p.key
+    ?'<div class="salam-more-menu">'+
+      '<button type="button" data-salam-save="'+esc(p.key)+'">🔖 '+
+        (saved?"Kuufameera":"Save")+'</button>'+
+      '<button type="button" data-salam-share="'+esc(p.key)+
+        '">↗ Share</button>'+
+      (canDel?'<button class="salam-del" type="button" data-salam-del="'+
+        esc(p.key)+'">🗑 Haqi</button>':"")+
+      '</div>'
+    :"";
   return '<article class="salam-post">'+
     '<div class="salam-post-head">'+
       salamAvaHtml(p.name,p.photo,mine)+
       '<div class="salam-post-who"><b>'+esc(p.name)+'</b>'+
-      '<span>'+(p.handle?esc(p.handle)+' · ':"")+
-        esc(salamTime(p.ts))+' · 🌍 Salam'+
+      '<span>'+esc(salamTime(p.ts))+' · '+
+        '<svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>'+
         (p.local?' · 📱 bilbila kana qofa':"")+'</span></div>'+
-      (canDel?'<button class="salam-del" type="button" data-salam-del="'+
-        esc(p.key)+'" aria-label="Maxxansa haqi">🗑 Haqi</button>':"")+
-    '</div>'+
+      '<button class="salam-icon-btn" type="button" data-salam-more="'+
+        esc(p.key)+'" aria-label="Dabalata" aria-expanded="'+
+        (salamMenuPost===p.key)+'">···</button>'+
+      '<button class="salam-icon-btn" type="button" data-salam-hide="'+
+        esc(p.key)+'" aria-label="Maxxansa kana dhoksi">'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>'+
+    '</div>'+moreMenu+
     '<p class="salam-body'+(p.body.length<=90?" big":"")+'">'+
       esc(p.body)+'</p>'+
     '<div class="salam-counts">'+
-      '<span>👍 '+p.likes+' Like</span>'+
-      '<span>👎 '+p.dislikes+' Dislike</span>'+
-      '<span>💬 '+comments.length+' Yaada</span>'+
-      '<span>↗ '+p.shares+' Qoodame</span></div>'+
-    '<div class="salam-actions" role="group" aria-label="Like, Dislike, Yaada, Qoodi, Kuusi">'+
+      '<span>👍 '+p.likes+'</span><span>👎 '+p.dislikes+'</span>'+
+      '<span class="spacer"></span>'+
+      '<span>'+comments.length+' Comment</span>'+
+      '<span>· '+p.shares+' Share</span></div>'+
+    '<div class="salam-actions" role="group" '+
+      'aria-label="Like, Dislike, Comment, Share, Save">'+
       '<button type="button" data-salam-like="'+esc(p.key)+'"'+
         (reaction==="like"?' class="on-like" aria-pressed="true"':' aria-pressed="false"')+
         '><span class="a-ic" aria-hidden="true">👍</span>Like</button>'+
@@ -18995,24 +19169,27 @@ function salamPostHtml(p){
         (reaction==="dislike"?' class="on-dislike" aria-pressed="true"':' aria-pressed="false"')+
         '><span class="a-ic" aria-hidden="true">👎</span>Dislike</button>'+
       '<button type="button" data-salam-comment="'+esc(p.key)+'"'+
-        ' aria-expanded="'+open+'"><span class="a-ic" aria-hidden="true">💬</span>Yaada</button>'+
+        ' aria-expanded="'+open+'"><span class="a-ic" aria-hidden="true">💬</span>Comment</button>'+
       '<button type="button" data-salam-share="'+esc(p.key)+
-        '"><span class="a-ic" aria-hidden="true">↗</span>Qoodi</button>'+
+        '"><span class="a-ic" aria-hidden="true">↗</span>Share</button>'+
       '<button type="button" data-salam-save="'+esc(p.key)+'"'+
         (saved?' class="on-save" aria-pressed="true"':' aria-pressed="false"')+
         '><span class="a-ic" aria-hidden="true">🔖</span>'+
-        (saved?"Kuufameera":"Kuusi")+'</button>'+
+        (saved?"Saved":"Save")+'</button>'+
     '</div>'+commentsHtml+'</article>';
 }
 function renderSalam(){
   var body=$("salamBody");if(!body)return;
-  var posts=salamAllPosts(),stories=salamAllStories();
+  var posts=salamAllPosts().filter(function(p){return !salamHidden[p.key]});
+  var stories=salamAllStories();
   var savedCount=posts.filter(function(p){
     return salamState.saves[p.key]}).length;
   var shown=salamFilter==="saved"
     ?posts.filter(function(p){return salamState.saves[p.key]})
     :posts;
   var owner=isBarakaOwner();
+  var unread=(typeof inboxItems!=="undefined"&&Array.isArray(inboxItems))
+    ?inboxItems.filter(function(i){return !i.read}).length:0;
   var sqlBanner=(owner&&salamServerOk===false)
     ?'<div class="salam-sql"><b>🕊 SQL Salam</b> — Salam server '+
       'irratti akka kuufamuuf SQL kana yeroo tokko Supabase SQL '+
@@ -19021,25 +19198,32 @@ function renderSalam(){
       '<button type="button" data-salam-sql>'+
       '📋 SQL Salam Kopii Godhi (Supabase)</button></div>'
     :"";
-  var storyRow='<button class="salam-story add" type="button" '+
-    'data-salam-story-add aria-label="Story dabali">'+
-    '<span class="ring"><span class="plus" aria-hidden="true">+</span></span>'+
-    '<span class="s-name">Story Dabali</span>'+
-    '<span class="s-time">sa\'aatii 24</span></button>'+
+  var myPhoto=(typeof myPhotoUrl!=="undefined"&&myPhotoUrl)?myPhotoUrl:"";
+  var storyRow='<button class="salam-scard create" type="button" '+
+    'data-salam-story-add aria-label="Story uumi">'+
+    '<span class="c-photo">'+
+      (myPhoto?'<img src="'+esc(myPhoto)+'" alt="">'
+              :esc(initials(myDisplayName||"Baraka")))+'</span>'+
+    '<span class="c-plus" aria-hidden="true">+</span>'+
+    '<span class="c-label">Story Uumi</span></button>'+
     stories.map(function(s,i){
       var mine=salamIsMine(s.ownerId,s.local);
-      return '<button class="salam-story" type="button" '+
+      var ringPhoto=mine&&myPhoto?myPhoto:s.photo;
+      return '<button class="salam-scard" type="button" '+
         'data-salam-story="'+i+'" aria-label="Story '+
         esc(s.name)+' ilaali">'+
-        '<span class="ring">'+
-        (s.img?'<img src="'+esc(s.img)+'" alt="">'
-              :salamAvaHtml(s.name,s.photo,mine,"s-ava"))+
-        '</span><span class="s-name">'+esc(mine?"Story Koo":s.name)+
-        '</span><span class="s-time">'+esc(salamStoryLeft(s.ts))+
-        '</span></button>';
+        (s.img?'<img class="bg" src="'+esc(s.img)+'" alt="">':"")+
+        '<span class="shade"></span>'+
+        '<span class="s-ring">'+
+          (ringPhoto&&/^(https:|data:image\/)/.test(ringPhoto)
+            ?'<img src="'+esc(ringPhoto)+'" alt="">'
+            :esc(initials(s.name||"Baraka")))+'</span>'+
+        (!s.img&&s.text?'<span class="s-txt">'+esc(s.text)+'</span>':"")+
+        '<span class="s-who">'+esc(mine?"Story Koo":s.name)+'</span>'+
+        '</button>';
     }).join("");
   var storyForm=salamStoryFormOpen
-    ?'<div class="salam-story-form">'+
+    ?'<div class="salam-story-form2"><div class="salam-story-form">'+
       '<textarea id="salamStoryText" rows="3" maxlength="280" '+
         'placeholder="Story kee barreessi… (barreeffama ykn suuraa)" '+
         'aria-label="Story barreessi">'+esc(salamStoryDraft)+'</textarea>'+
@@ -19057,80 +19241,97 @@ function renderSalam(){
           'data-salam-story-post>🕊 Story Maxxansi</button>'+
       '</div>'+
       '<p class="salam-sub" style="margin-top:10px">Story sa\'aatii '+
-        '24 booda ofumaan bada.</p></div>'
+        '24 booda ofumaan bada.</p></div></div>'
+    :"";
+  var menuPanel=salamMenuOpen
+    ?'<section class="salam-menu-panel" aria-label="Menu Salam">'+
+      '<h3>Menu</h3><div class="salam-menu-grid">'+
+      '<button type="button" data-salam-menu="profile">'+
+        '<span aria-hidden="true">👤</span>'+esc(myDisplayName)+
+        '<br><small>'+esc(myHandle())+'</small></button>'+
+      '<button type="button" data-salam-menu="saved">'+
+        '<span aria-hidden="true">🔖</span>Saved ('+savedCount+')</button>'+
+      '<button type="button" data-salam-menu="story">'+
+        '<span aria-hidden="true">⭕</span>Story Uumi</button>'+
+      '<button type="button" data-salam-menu="baraka">'+
+        '<span aria-hidden="true">🏠</span>Baraka Home</button>'+
+      (owner
+        ?'<button type="button" data-salam-sql>'+
+          '<span aria-hidden="true">📋</span>SQL Salam Kopii Godhi</button>'
+        :"")+
+      '</div></section>'
     :"";
   body.innerHTML='<div class="salam-wrap">'+
-    '<header class="salam-cover">'+
-      '<div class="salam-cover-top">'+
-        '<button class="salam-back" type="button" data-salam-back>'+
-          '← Deebi\'i</button><span class="spacer"></span>'+
-        '<span class="salam-page-tag">🕊 Baraka keessatti</span></div>'+
-      '<div class="salam-id"><span class="salam-medal" aria-hidden="true">S</span>'+
-        '<div><h2>Salam <span class="salam-verified" aria-label="Mirkanaa\'eera">✓</span></h2>'+
-        '<p class="salam-handle">@Salam · Baraka keessatti</p></div></div>'+
-      '<p class="salam-bio">Ergaa barreeffamaa qofa asitti '+
-        'maxxanfama — yaada kee qoodi, story dabali, walii '+
-        'like, dislike, yaada, qoodi fi kuusi. 🕊</p>'+
-      '<div class="salam-stats">'+
-        '<span>✍️ Maxxansa <b>'+posts.length+'</b></span>'+
-        '<span>⭕ Story <b>'+stories.length+'</b></span>'+
-        '<span>🔖 Kuufame <b>'+savedCount+'</b></span></div>'+
-      '<div class="salam-head-btns">'+
-        '<button class="salam-btn-post" type="button" data-salam-write>'+
-          '✍️ Barreeffama Maxxansi</button>'+
-        '<button class="salam-btn-saved'+(salamFilter==="saved"?" on":"")+
-          '" type="button" data-salam-filter="saved">'+
-          '🔖 Kuufame Ilaali</button>'+
-      '</div></header>'+
-    sqlBanner+
-    '<section class="salam-card" aria-label="Story Salam">'+
-      '<h3>⭕ Story</h3>'+
-      '<p class="salam-sub">Story barreeffama ykn suuraa dabali — '+
-        'sa\'aatii 24 qofa jiraata. Story tuqiitii ilaali.</p>'+
-      '<div class="salam-stories">'+storyRow+'</div>'+storyForm+
-    '</section>'+
-    '<section class="salam-card salam-composer" aria-label="Barreeffama maxxansi">'+
-      '<h3>✍️ Salam irratti maxxansi</h3>'+
-      '<p class="salam-sub" style="margin-bottom:13px">'+
-        esc(myDisplayName)+' · '+esc(myHandle())+'</p>'+
-      '<div class="salam-composer-top">'+
-        salamAvaHtml(myDisplayName,"",true)+
-        '<textarea id="salamPostText" rows="3" maxlength="1000" '+
-          'placeholder="Maali yaadaa jirta? Barreeffama qofa asitti barreessi…" '+
+    '<header class="salam-top">'+
+      '<h2 class="salam-wordmark">Salam<i>.</i></h2>'+
+      '<button class="salam-top-btn" type="button" data-salam-top="add" '+
+        'aria-label="Barreeffama maxxansi">'+
+        '<svg class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
+      '<button class="salam-top-btn" type="button" data-salam-top="search" '+
+        'aria-label="Barbaadi">'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>'+
+      '<button class="salam-top-btn" type="button" data-salam-top="chat" '+
+        'aria-label="Chat">'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></button>'+
+    '</header>'+
+    '<section class="salam-composer2" aria-label="Barreeffama maxxansi">'+
+      '<div class="salam-composer-row">'+
+        '<button class="salam-ava-btn" type="button" data-salam-profile '+
+          'aria-label="Profile koo">'+
+          salamAvaHtml(myDisplayName,"",true)+'</button>'+
+        '<textarea class="salam-mind" id="salamPostText" rows="1" '+
+          'maxlength="1000" placeholder="Maali yaadaa jirta?" '+
           'aria-label="Ergaa barreeffamaa barreessi">'+
-          esc(salamDraft)+'</textarea></div>'+
+          esc(salamDraft)+'</textarea>'+
+        '<button class="salam-story-ic" type="button" '+
+          'data-salam-story-add aria-label="Story uumi">'+
+          '<svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>'+
+        '</button></div>'+
       '<div class="salam-composer-foot">'+
         '<p class="hint">📝 Barreeffama qofa — video fi suuraan '+
           'maxxansa Salam keessa hin jiru.</p>'+
         '<span class="salam-char" id="salamChar">'+
           salamDraft.length+' / 1000</span>'+
-        '<button class="salam-main-btn" type="button" data-salam-post>'+
-          '🕊 Maxxansi</button></div></section>'+
-    '<div class="salam-tabs" role="group" aria-label="Maxxansa filadhu">'+
-      '<button type="button" data-salam-filter="all"'+
-        (salamFilter==="all"?' class="sel"':"")+'>🕊 Maxxansa Hunda ('+
-        posts.length+')</button>'+
-      '<button type="button" data-salam-filter="saved"'+
-        (salamFilter==="saved"?' class="sel"':"")+'>🔖 Kuufame ('+
-        savedCount+')</button></div>'+
+        '<button class="salam-post-btn" type="button" data-salam-post>'+
+          'Maxxansi</button></div></section>'+
+    '<section class="salam-stories2" aria-label="Story Salam">'+
+      storyRow+'</section>'+storyForm+
+    sqlBanner+menuPanel+
+    (salamFilter==="saved"
+      ?'<div class="salam-feed-head"><span>🔖 Saved ('+savedCount+
+        ')</span><span style="flex:1"></span>'+
+        '<button type="button" data-salam-filter="all">← Hunda</button></div>'
+      :"")+
     (shown.length?shown.map(salamPostHtml).join("")
       :'<div class="salam-empty"><span class="e-ic" aria-hidden="true">'+
         (salamFilter==="saved"?"🔖":"🕊")+'</span><b>'+
         (salamFilter==="saved"
-          ?"Kuufame hin jiru"
+          ?"Saved hin jiru"
           :"Salam irratti maxxansi hin jiru")+'</b>'+
         (salamFilter==="saved"
-          ?"Maxxansa irratti 🔖 Kuusi tuqi — asitti mul'ata."
-          :"Jalqaba ati barreeffama maxxansi — namoonni like, "+
-           "dislike, yaada, qoodi fi kuusi godhu.")+'</div>')+
-    (owner&&salamServerOk!==false
-      ?'<div class="salam-sql"><b>🕊 SQL Salam (Abbaa Baraka qofa)</b> — '+
-        'server yoo hin kuufne SQL kana Supabase SQL Editor '+
-        'keessatti Run godhi.'+
-        '<button type="button" data-salam-sql>'+
-        '📋 SQL Salam Kopii Godhi (Supabase)</button></div>'
-      :"")+
+          ?"Maxxansa irratti 🔖 Save tuqi — asitti mul\'ata."
+          :"Jalqaba ati barreeffama maxxansi — namoonni Like, "+
+           "Dislike, Comment, Share fi Save godhu.")+'</div>')+
     '</div>';
+  var salamNavEl=$("salamBottomNav");
+  if(salamNavEl)salamNavEl.innerHTML=
+      '<button type="button" data-salam-nav="home"'+
+        (!salamMenuOpen&&salamFilter!=="saved"
+          ?' class="sel" aria-current="page"':"")+'>'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>'+
+        '<span>Home</span></button>'+
+      '<button type="button" data-salam-nav="friends">'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>'+
+        '<span>Friends</span></button>'+
+      '<button type="button" data-salam-nav="notifications">'+
+        (unread?'<span class="salam-nav-badge">'+
+          (unread>99?"99+":unread)+'</span>':"")+
+        '<svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>'+
+        '<span>Notifications</span></button>'+
+      '<button type="button" data-salam-nav="menu"'+
+        (salamMenuOpen?' class="sel" aria-current="page"':"")+'>'+
+        '<svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>'+
+        '<span>Menu</span></button>';
 }
 function openSalam(){
   salamLoadLocal();
@@ -19454,7 +19655,60 @@ $("salamBody").addEventListener("change",function(e){
   };
   reader.readAsDataURL(file);
 });
-$("salamBody").addEventListener("click",async function(e){
+async function salamClick(e){
+  var salamNav=e.target.closest("[data-salam-nav]");
+  if(salamNav){
+    var navTo=salamNav.dataset.salamNav;
+    if(navTo==="home"){
+      salamMenuOpen=false;salamFilter="all";renderSalam();
+      $("viewSalam").scrollTo({top:0,behavior:"smooth"});return}
+    if(navTo==="friends"){openFriends();return}
+    if(navTo==="notifications"){openInbox();return}
+    if(navTo==="menu"){
+      salamMenuOpen=!salamMenuOpen;renderSalam();
+      if(salamMenuOpen){
+        var mp=document.querySelector(".salam-menu-panel");
+        if(mp)mp.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+      return}
+    return;
+  }
+  var salamTop=e.target.closest("[data-salam-top]");
+  if(salamTop){
+    var topTo=salamTop.dataset.salamTop;
+    if(topTo==="search"){openDiscover(true);return}
+    if(topTo==="chat"){openChat();return}
+    salamFilter="all";salamMenuOpen=false;renderSalam();
+    $("viewSalam").scrollTop=0;
+    var ta2=$("salamPostText");if(ta2)ta2.focus();
+    return;
+  }
+  if(e.target.closest("[data-salam-profile]")){
+    openProfile("me");return}
+  var salamMenu=e.target.closest("[data-salam-menu]");
+  if(salamMenu){
+    var menuTo=salamMenu.dataset.salamMenu;
+    if(menuTo==="profile"){openProfile("me");return}
+    if(menuTo==="baraka"){showView("shorts");selectNav("home");return}
+    if(menuTo==="saved"){
+      salamFilter="saved";salamMenuOpen=false;renderSalam();
+      $("viewSalam").scrollTop=0;return}
+    if(menuTo==="story"){
+      salamMenuOpen=false;salamStoryFormOpen=true;renderSalam();
+      var st2=$("salamStoryText");
+      if(st2){st2.scrollIntoView({behavior:"smooth",block:"center"});
+        setTimeout(function(){st2.focus()},400)}
+      return}
+    return;
+  }
+  var hideBtn=e.target.closest("[data-salam-hide]");
+  if(hideBtn){
+    salamHidden[hideBtn.dataset.salamHide]=1;renderSalam();
+    toast("🙈 Maxxansi dhokfameera");return}
+  var moreBtn=e.target.closest("[data-salam-more]");
+  if(moreBtn){
+    var mk=moreBtn.dataset.salamMore;
+    salamMenuPost=salamMenuPost===mk?"":mk;renderSalam();return}
   if(e.target.closest("[data-salam-back]")){
     openProfile("me");return}
   if(e.target.closest("[data-salam-sql]")){
@@ -19661,7 +19915,9 @@ $("salamBody").addEventListener("click",async function(e){
     }
     return;
   }
-});
+}
+$("salamBody").addEventListener("click",salamClick);
+$("salamBottomNav").addEventListener("click",salamClick);
 salamLoadLocal();
 
 
