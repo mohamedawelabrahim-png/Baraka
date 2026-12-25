@@ -3558,7 +3558,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
     </div>
     <div class="reels-panel">
       <p class="reels-status" id="reelsStatus" role="status"></p>
-      <p class="reels-session" data-i18n="reelsSession">✅ Account keetiin seentee Reels public maxxansite server Baraka irratti kuufama — fuula cuftee yoo bantus ni jiraata, namni hundinuu Home irratti ilaala. Video hanga 50 MB.</p>
+      <p class="reels-session" data-i18n="reelsSession">✅ Account keetiin seentee Reels public maxxansite server Baraka irratti kuufama — fuula cuftee yoo bantus ni jiraata, namni hundinuu Home irratti ilaala. Video hanga 50 MB. 📍 Yeroo maxxansitu biyyaa, magaalaa fi bakki kee hayyama keetiin fudhatamee abbaa Baraka qofaaf kuufama — public irratti hin mul'atu.</p>
       <label class="f" for="reelsTitleInput" data-i18n="reelsTitleLabel">Mata-duree Reels *</label>
       <input class="field" id="reelsTitleInput" placeholder="Fakkeenya: Mountains of Ethiopia" autocomplete="off">
       <label class="f" for="reelsCaptionInput" data-i18n="reelsCaptionLabel">Ibsa / caption</label>
@@ -4251,7 +4251,7 @@ reelsPickBtn:"📁 Choose a Video to Upload",
 reelsCamNote:"After recording, write a title and tap “Publish Reel” — it uploads and appears on Home. Up to 5 minutes.",
 reelsCamHint:"Tap the red circle to start recording — your voice is recorded too.",
 reelsRecStart:"🔴 Record",reelsRecordAgain:"🤳 Record Again",
-reelsSession:"✅ A public Reel you publish while signed in is saved on the Baraka server — it stays after you close the page, and everyone sees it on Home. Videos up to 50 MB.",
+reelsSession:"✅ A public Reel you publish while signed in is saved on the Baraka server — it stays after you close the page, and everyone sees it on Home. Videos up to 50 MB. 📍 When you publish, your country, city and place are taken with your permission and saved for the Baraka owner only — never shown publicly.",
 reelsTitleLabel:"Reels title *",reelsCaptionLabel:"Description / caption",
 reelsPublish:"🎬 Publish Reel",reelsChange:"📁 Choose Another Video",
 shareWorld:"🌍 Share to the World",navReels:"Reels",navHome:"Home",navFriends:"Friends",navInbox:"Inbox",
@@ -4322,7 +4322,7 @@ reelsPickBtn:"📁 اختر فيديو للرفع",
 reelsCamNote:"بعد التسجيل اكتب عنواناً واضغط «نشر الـReel» — يتم رفعه ويظهر في الرئيسية. حتى 5 دقائق.",
 reelsCamHint:"اضغط الدائرة الحمراء لبدء التسجيل — يُسجَّل صوتك أيضاً.",
 reelsRecStart:"🔴 سجّل",reelsRecordAgain:"🤳 سجّل من جديد",
-reelsSession:"✅ يُحفظ الـReel العام الذي تنشره وأنت مسجّل الدخول على خادم Baraka — يبقى بعد إغلاق الصفحة، ويراه الجميع في الرئيسية. فيديو حتى 50 MB.",
+reelsSession:"✅ يُحفظ الـReel العام الذي تنشره وأنت مسجّل الدخول على خادم Baraka — يبقى بعد إغلاق الصفحة، ويراه الجميع في الرئيسية. فيديو حتى 50 MB. 📍 عند النشر تُؤخذ دولتك ومدينتك ومكانك بإذنك وتُحفظ لمالك Baraka فقط — ولا تظهر للعامة أبداً.",
 reelsTitleLabel:"عنوان الـReels *",reelsCaptionLabel:"الوصف",
 reelsPublish:"🎬 نشر الـReel",reelsChange:"📁 اختر فيديو آخر",
 shareWorld:"🌍 شارك مع العالم",navReels:"Reels",navHome:"الرئيسية",navFriends:"الأصدقاء",navInbox:"البريد",
@@ -13459,7 +13459,8 @@ var BARAKA_WEBSITE="https://mohamedawelabrahim-png.github.io/Baraka/";
 var ownerServer={state:"idle",users:null,videos:null,people:[],reels:[],
   events:[],eventsState:"idle",
   salamPosts:null,salamStories:null,
-  salamFollowers:null,salamFollowing:null};
+  salamFollowers:null,salamFollowing:null,
+  reelLocs:[],reelLocState:"idle"};
 var ownerServerLoading=false;
 var ownerTab="overview",ownerRange=28,ownerPeopleQuery="";
 var OT={
@@ -13668,6 +13669,41 @@ var PF_SQL=[
 "-- policy qofaan hin gahu. RLS eenyu akka dubbisu to'ata.",
 "grant insert on public.app_events to anon, authenticated;",
 "grant select on public.app_events to authenticated;"].join("\n");
+/* SQL Bakka Video: namni video maxxansee biyyaa/magaalaa/bakki
+   isaa gabatee addaa reel_locations keessatti kuufama. Dubbisuun
+   abbaa Baraka qofaaf dha (RLS) — public hin mul'atu, namni
+   biraa hin argu. Maxxansaan kan ofii galchuu qofa danda'a. */
+var REEL_LOC_SQL=[
+"-- Baraka Bakka Video: biyyaa, magaalaa, bakka maxxansaa.",
+"-- Dubbisuun abbaa Baraka qofaaf dha; public hin mul'atu.",
+"create table if not exists public.reel_locations (",
+"  reel_id text primary key check (char_length(reel_id) <= 64),",
+"  owner_id text not null check (char_length(owner_id) <= 64),",
+"  country text not null default '' check (char_length(country) <= 80),",
+"  city text not null default '' check (char_length(city) <= 80),",
+"  place text not null default '' check (char_length(place) <= 120),",
+"  created_at timestamptz not null default now());",
+"create index if not exists reel_locations_created_idx",
+"  on public.reel_locations (created_at desc);",
+"alter table public.reel_locations enable row level security;",
+"drop policy if exists \"baraka reel loc insert\" on public.reel_locations;",
+"create policy \"baraka reel loc insert\" on public.reel_locations",
+"  for insert to authenticated",
+"  with check (owner_id = auth.uid()::text);",
+"drop policy if exists \"baraka reel loc update\" on public.reel_locations;",
+"create policy \"baraka reel loc update\" on public.reel_locations",
+"  for update to authenticated",
+"  using (owner_id = auth.uid()::text)",
+"  with check (owner_id = auth.uid()::text);",
+"drop policy if exists \"baraka reel loc owner read\" on public.reel_locations;",
+"create policy \"baraka reel loc owner read\" on public.reel_locations",
+"  for select to authenticated using (",
+"    exists (select 1 from public.profiles",
+"      where id = auth.uid()",
+"        and handle = 'mohamedawelabrahim_49ca'));",
+"-- Hayyama (grant): RLS eenyu akka dubbisu to'ata.",
+"grant select, insert, update on public.reel_locations to authenticated;"].join("\n");
+
 /* SQL gabaabaa Report haaraa qofa — category, akeekkachiisa (warn),
    status warned/banned. Supabase SQL Editor keessatti yeroo tokko
    Run godhi; yeroo hedduu run gochuunis ni danda'ama. SQL kun
@@ -13918,9 +13954,11 @@ function pfPeopleHtml(st){
 }
 function pfContentHtml(st){
   var s=ownerServer,cut=pfCutoff();
-  var names={};
+  var names={},handles={};
   s.people.forEach(function(p){
-    if(p&&p.id)names[p.id]=String(p.name||"Baraka").slice(0,40)});
+    if(p&&p.id){names[p.id]=String(p.name||"Baraka").slice(0,40);
+      handles[p.id]=p.handle?"@"+String(p.handle).replace(/^@/,"")
+        .slice(0,30):""}});
   var inRange=s.reels.filter(function(r){
     return r&&pfTime(r.created_at)>=cut});
   var top=inRange.slice().sort(function(a,b){
@@ -13952,9 +13990,71 @@ function pfContentHtml(st){
         '</span></li>';
     }).join("")+'</ul>';
   }
+  html+=pfReelLocHtml(names,handles);
   html+='<p class="hint" style="margin:12px 0 0">Video namaa hanga '+
     'dhumaatti ilaaluu (retention) amma hin safaramu — lakkoofsi '+
     'sobaan hin guutamu.</p>';
+  return html;
+}
+/* 📍 Bakka video maxxanfame — abbaa Baraka qofaaf (Website Koo).
+   Video hundaaf: maqaa/@handle maxxansaa, biyyaa, magaalaa,
+   bakka fi yeroo maxxanfame. Public irratti hin mul'atu. */
+function pfDateTime(iso){
+  var t=pfTime(iso);if(!t)return "";
+  var d=new Date(t),hh=d.getHours(),mm=d.getMinutes();
+  return pfDate(iso)+" · "+(hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+}
+function pfReelLocHtml(names,handles){
+  var s=ownerServer;
+  var html='<h4 class="srv-h">📍 Bakka Video Maxxanfame — si qofaaf</h4>';
+  if(s.reelLocState!=="ok"){
+    html+='<div class="pf-note" style="margin-top:10px"><b>📍 Bakki '+
+      'video amma hin mul\'atu.</b> SQL tokko Supabase SQL Editor '+
+      'keessatti yeroo tokko Run gochuu barbaada — sana booda namni '+
+      'video maxxansee biyyaa, magaalaa fi bakki isaa asitti '+
+      'si qofaaf mul\'ata. SQL duraan yoo goote, “🔄 Haaromsi” tuqi.'+
+      '<button class="btn" type="button" data-owner-act="reel-loc-sql">'+
+      '📋 SQL Bakka Video Copy Godhi</button></div>';
+    return html;
+  }
+  var locByReel={};
+  s.reelLocs.forEach(function(l){
+    if(l&&l.reel_id)locByReel[String(l.reel_id)]=l});
+  var recent=s.reels.slice(0,50);
+  if(!recent.length){
+    html+='<p class="hint" style="margin:10px 0 0">Amma video '+
+      'maxxanfame hin jiru — namni Reels maxxansee booda bakki '+
+      'isaa asitti mul\'ata.</p>';
+  }else{
+    html+='<ul class="srv-list">'+recent.map(function(r){
+      var loc=locByReel[String(r.id)]||null;
+      var author=(r.owner&&names[r.owner])?names[r.owner]:"Baraka";
+      var handle=(r.owner&&handles[r.owner])?handles[r.owner]:"";
+      var where=loc?[loc.country,loc.city,loc.place]
+        .filter(function(x){return x&&String(x).trim()})
+        .join(" · "):"";
+      return '<li><span class="pf-rank" aria-hidden="true">📍</span>'+
+        '<span class="grow"><b>'+
+        esc(String(r.title||"Reels Baraka").slice(0,60))+'</b>'+
+        '<span class="sub">👤 '+esc(author)+
+        (handle?" ("+esc(handle)+")":"")+'</span>'+
+        '<span class="sub">📍 '+
+        esc(where||"Biyyaa/magaalaa/bakka: hin beekamne")+'</span>'+
+        '<span class="sub">🕐 '+
+        esc(pfDateTime((loc&&loc.created_at)||r.created_at)||"—")+
+        '</span></span></li>';
+    }).join("")+'</ul>';
+    if(s.reels.length>recent.length)
+      html+='<p class="hint" style="margin:10px 0 0">Video '+
+        recent.length+' isa haaraa qofa mul\'ata (walii gala '+
+        s.reels.length+').</p>';
+  }
+  html+='<p class="hint" style="margin:10px 0 0">Biyyaa, magaalaa '+
+    'fi bakki kun si qofaaf mul\'ata — public irratti hin '+
+    'mul\'atu. Hayyamni yoo dhorkame “hin beekamne” jedhama.</p>'+
+    '<button class="btn ghost" type="button" '+
+    'data-owner-act="reel-loc-sql" style="min-height:44px">'+
+    '📋 SQL Bakka Video Copy Godhi</button>';
   return html;
 }
 function pfViewersHtml(st){
@@ -13988,8 +14088,10 @@ function pfViewersHtml(st){
     '<h4 class="srv-h">🕐 Yeroo itti fayyadaman</h4>'+
     '<div class="analytics-chart">'+st.buckets.map(function(n,i){
       return pfBarRow(bucketNames[i],n,maxBucket)}).join("")+'</div>'+
-    '<p class="hint" style="margin:12px 0 0">Umrii, saala fi bakka '+
-    '(location) Baraka hin gaafatu — kanaaf asitti hin mul\'atu. '+
+    '<p class="hint" style="margin:12px 0 0">Umrii fi saala '+
+    'Baraka hin gaafatu — kanaaf asitti hin mul\'atu. Bakki '+
+    '(biyyaa/magaalaa) yeroo video maxxanfamu qofa, hayyama '+
+    'maxxansaa waliin, si qofaaf kuufama — 🎬 Video keessatti ilaali. '+
     'TikTok tilmaama; nuti lakkoofsa sobaa hin uumnu.</p>';
 }
 function pfFollowersHtml(st){
@@ -14036,7 +14138,8 @@ function pfFollowersHtml(st){
        'hordofnaan server irratti kuufama.')+
     ' Namoota haaraa galmaa\'an fi app buufatanis server '+
     'irraa dhugaan dhufa — guddina Baraka isaan hordoofta. '+
-    'Umrii, saala fi bakka hin gaafannu, kanaaf hin mul\'atu.</div>';
+    'Umrii fi saala hin gaafannu. Bakki video maxxanfamee si qofaaf '+
+    '🎬 Video keessatti mul\'ata.</div>';
 }
 function pfLiveHtml(st){
   var liveNow=(typeof liveApi!=="undefined"&&liveApi);
@@ -14125,7 +14228,10 @@ async function ownerLoadServer(){
         ?q(sb.from("follow_counts")
             .select("user_id,followers,following")
             .eq("user_id",sbUser.id).maybeSingle())
-        :Promise.resolve(null)
+        :Promise.resolve(null),
+      q(sb.from("reel_locations")
+        .select("reel_id,owner_id,country,city,place,created_at")
+        .order("created_at",{ascending:false}).limit(300))
     ]);
     var ok=false;
     if(results[0]&&!results[0].error&&typeof results[0].count==="number"){
@@ -14165,6 +14271,15 @@ async function ownerLoadServer(){
         Number(results[7].data.followers||0);
       ownerServer.salamFollowing=
         Number(results[7].data.following||0);
+    }
+    if(results[8]&&!results[8].error&&Array.isArray(results[8].data)){
+      ownerServer.reelLocs=results[8].data;
+      ownerServer.reelLocState="ok";ok=true;
+    }else{
+      ownerServer.reelLocState=secErrState(
+        results[8]&&results[8].error);
+      if(ownerServer.reelLocState==="ok")
+        ownerServer.reelLocState="error";
     }
     if(typeof followLoad==="function")followLoad(true);
     ownerServer.state=ok?"done":"error";
@@ -15260,6 +15375,12 @@ $("ownerBody").addEventListener("click",async function(e){
     else toast("SQL copy hin taane — irra deebi'ii yaali");
     return;
   }
+  if(act==="reel-loc-sql"){
+    if(await copyText(REEL_LOC_SQL))
+      toast("📋 SQL Bakka Video copy ta'eera — Supabase → SQL Editor → paste → Run",6000);
+    else toast("SQL copy hin taane — irra deebi'ii yaali");
+    return;
+  }
   if(act==="salam-sql"){
     if(await copyText(SALAM_SQL))
       toast("📋 SQL Salam copy ta'eera — Supabase → SQL Editor → paste → Run",6000);
@@ -15854,6 +15975,88 @@ function reelsTusUpload(file,path,token,contentType,onProgress){
     }).catch(function(){upload.start()});
   });
 }
+
+/* 📍 Bakka maxxansaa: yeroo video maxxanfamu biyyaa, magaalaa fi
+   bakki hayyama browser (location permission) waliin fudhatama.
+   Hayyamni yoo dhorkame ykn hin argamne, "hin beekamne" ta'ee
+   kuufama — maxxansi hin dhaabbatu. Bakki kun gabatee addaa
+   reel_locations keessatti kuufama, abbaa Baraka qofaatu
+   Website Koo keessatti arga — public irratti hin mul'atu.
+   Coordinate sirrii hin kuufamu; maqaa biyyaa/magaalaa/bakkaa qofa. */
+function barakaLocFetch(url){
+  return new Promise(function(resolve){
+    var done=false;
+    function fin(v){if(!done){done=true;resolve(v)}}
+    var timer=setTimeout(function(){fin(null)},6000);
+    try{
+      fetch(url).then(function(r){
+        return r&&r.ok?r.json():null;
+      }).then(function(j){clearTimeout(timer);fin(j)},
+        function(){clearTimeout(timer);fin(null)});
+    }catch(e){clearTimeout(timer);fin(null)}
+  });
+}
+function barakaReelLocation(){
+  var unknown={country:"",city:"",place:""};
+  return new Promise(function(resolve){
+    if(!navigator.geolocation||window.isSecureContext===false){
+      resolve(unknown);return;
+    }
+    var settled=false;
+    function fin(v){if(!settled){settled=true;resolve(v)}}
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat=pos.coords.latitude,lng=pos.coords.longitude;
+        if(!isFinite(lat)||!isFinite(lng)){fin(unknown);return}
+        barakaLocFetch("https://api.bigdatacloud.net/data/"+
+          "reverse-geocode-client?latitude="+lat+"&longitude="+lng+
+          "&localityLanguage=en").then(function(j){
+          if(j&&(j.countryName||j.city||j.locality)){
+            var city=String(j.city||j.locality||"").slice(0,80);
+            var place=String(j.locality||"").slice(0,120);
+            if(!place||place===city)
+              place=String(j.principalSubdivision||"").slice(0,120);
+            if(place===city)place="";
+            fin({country:String(j.countryName||"").slice(0,80),
+              city:city,place:place});
+            return;
+          }
+          barakaLocFetch("https://nominatim.openstreetmap.org/"+
+            "reverse?format=jsonv2&zoom=10&lat="+lat+"&lon="+lng)
+          .then(function(n){
+            var a=(n&&n.address)||{};
+            var city2=String(a.city||a.town||a.village||
+              a.municipality||a.county||"").slice(0,80);
+            var place2=String(a.suburb||a.neighbourhood||
+              a.city_district||a.state||"").slice(0,120);
+            if(place2===city2)place2="";
+            fin({country:String(a.country||"").slice(0,80),
+              city:city2,place:place2});
+          });
+        });
+      },function(){fin(unknown)},
+        {enableHighAccuracy:false,timeout:8000,maximumAge:600000});
+    }catch(e){fin(unknown)}
+  });
+}
+async function barakaSaveReelLocation(reelId,uid,locPromise){
+  if(!reelId||!uid||typeof sb==="undefined"||!sb)return;
+  try{
+    var loc=await Promise.race([locPromise,
+      new Promise(function(r){
+        setTimeout(function(){
+          r({country:"",city:"",place:""})},10000)})]);
+    var res=await sb.from("reel_locations").upsert({
+      reel_id:String(reelId),owner_id:String(uid),
+      country:loc.country||"",city:loc.city||"",
+      place:loc.place||""},{onConflict:"reel_id"});
+    if(res&&res.error&&typeof isBarakaOwner==="function"&&
+       isBarakaOwner())
+      toast("📍 Bakki video hin kuufamne — Profile → 🌐 Website "+
+        "Koo → 🎬 Video → 📋 SQL Bakka Video copy godhiitii "+
+        "Supabase keessatti Run godhi",7000);
+  }catch(e){}
+}
 async function publishReel(){
   if(!reelsFile||reelsUploading)return false;
   if(!reelsRuleGate())return false;
@@ -15893,6 +16096,9 @@ async function publishReel(){
     pubBtn.disabled=true;pubBtn.textContent="⏳ Video kuufamaa jira… eegi, fuula hin cufin";
     reelsStatus("⏳ Video kee server Baraka irratti kuufamaa jira ("+
       reelsFileSize(file.size)+") — internet kee irratti hundaa'a, xiqqoo eegi…");
+    /* 📍 Bakka maxxansaa hayyama waliin fudhadhu — upload waliin
+       wal faana deema, maxxansi hin turu. */
+    var locPromise=barakaReelLocation();
     try{
       /* Session haaromsi: token dhumee yoo jiraate upload
          RLS dhaan kufee sababni hin mul'atu ture. */
@@ -15958,6 +16164,9 @@ async function publishReel(){
       if(ins.error)throw ins.error;
       reelId=ins.data&&ins.data.id?String(ins.data.id):"";
       saved=true;pendingReelUpload=null;
+      /* 📍 Biyyaa/magaalaa/bakka abbaa qofaaf kuusi — yoo kufe
+         maxxansi hin kufu. */
+      await barakaSaveReelLocation(reelId,uid,locPromise);
     }catch(err){
       saveError=String((err&&err.message)||err||"");
       videoUrl=localUrl;reelId="";storagePath="";
