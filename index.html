@@ -3019,7 +3019,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
       <button class="feed-tab" id="tabFollowing" type="button" data-i18n="following">Hordofaa</button>
       <button class="feed-tab sel" id="tabForYou" type="button" data-i18n="foryou">Siif</button>
       <button type="button" data-home-go="discover">🔎<span>Discover</span></button>
-      <button type="button" class="home-salam-btn" data-home-go="salam" aria-label="Salam bani">🕊<span>Salam</span></button>
+      <button type="button" class="home-salam-btn" data-home-go="salam" aria-label="Open Salam">🕊<span>Salam</span></button>
     </div>
     <button class="push-banner" id="pushBanner" type="button" hidden></button>
   </section>
@@ -3426,7 +3426,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
   <!-- ===== 🕊 SALAM akka Facebook: profile, story, barreeffama qofa ===== -->
   <section class="view" id="viewSalam" aria-label="Salam">
     <div id="salamBody"></div>
-    <div class="salam-viewer" id="salamViewer" role="dialog" aria-modal="true" aria-label="Story Salam">
+    <div class="salam-viewer" id="salamViewer" role="dialog" aria-modal="true" aria-label="Salam Story">
       <div class="salam-v-bars" id="salamViewerBars"></div>
       <div class="salam-v-head" id="salamViewerHead"></div>
       <div class="salam-v-stage" id="salamViewerStage"></div>
@@ -6487,7 +6487,7 @@ function renderProfile(){
       '<button class="p-invite-btn" type="button" data-p-invite '+
         'aria-label="Namoota Afeeri — afeeraa Baraka linkii waliin WhatsApp dhaan ergi">📤 Namoota Afeeri</button>'+
       '<button class="p-salam-btn" type="button" data-p-salam '+
-        'aria-label="Salam — story fi ergaa barreeffamaa">🕊 Salam</button>'+
+        'aria-label="Salam — stories and text posts">🕊 Salam</button>'+
       '<button class="p-chat-btn" type="button" data-p-chat '+
         'aria-label="Chat — ergaa, emoji, sagalee, location, suuraa, Audio Call, Video Call">💬 Chat</button>'+
       '<button type="button" data-p-ads><svg class="ic"><use href="#i-ads"/></svg>'+esc(nt("ads"))+'</button>'+
@@ -18986,17 +18986,17 @@ function salamAvaHtml(name,photo,mine,cls){
 }
 function salamTime(ts){
   var d=Date.now()-Number(ts||0);
-  if(d<60*1000)return "amma";
-  if(d<3600*1000)return "daqiiqaa "+Math.floor(d/60000)+" dura";
-  if(d<24*3600*1000)return "sa'aatii "+Math.floor(d/3600000)+" dura";
-  try{return new Date(ts).toLocaleDateString(undefined,
+  if(d<60*1000)return "now";
+  if(d<3600*1000)return Math.floor(d/60000)+" min ago";
+  if(d<24*3600*1000)return Math.floor(d/3600000)+" hr ago";
+  try{return new Date(ts).toLocaleDateString("en-GB",
     {day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}
 }
 function salamStoryLeft(ts){
   var left=24*3600*1000-(Date.now()-Number(ts||0));
   if(left<=0)return "";
   var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
-  return h>0?("⏳ sa'aatii "+h+" hafe"):("⏳ daqiiqaa "+m+" hafe");
+  return h>0?("⏳ "+h+" hr left"):("⏳ "+m+" min left");
 }
 var SALAM_SQL=[
 "-- 🕊 Baraka Salam: akka Facebook — profile, story",
@@ -19351,29 +19351,29 @@ function salamPostHtml(p){
           ((cMine||isBarakaOwner())
             ?'<button class="salam-c-del" type="button" data-salam-c-del="'+
               esc(p.key)+'" data-salam-c-id="'+
-              esc(c.remoteId||c.id)+'" aria-label="Yaada haqi">✕</button>'
+              esc(c.remoteId||c.id)+'" aria-label="Delete comment">✕</button>'
             :"")+'</div>';
       }).join("")
-      :'<p class="salam-sub" style="margin:0 0 12px">Yaadni hin jiru — '+
-        'jalqaba yaada kenni 💬</p>')+
+      :'<p class="salam-sub" style="margin:0 0 12px">No comments yet — '+
+        'be the first to comment 💬</p>')+
       '<div class="salam-c-form">'+
         salamAvaHtml(myDisplayName,"",true)+
         '<input type="text" data-salam-c-input="'+esc(p.key)+
-          '" maxlength="500" placeholder="Yaada kee barreessi…" '+
+          '" maxlength="500" placeholder="Write a comment…" '+
           'value="'+esc(salamCommentDrafts[p.key]||"")+
           '" autocomplete="off" enterkeyhint="send" '+
-          'aria-label="Yaada barreessi">'+
+          'aria-label="Write a comment">'+
         '<button type="button" data-salam-c-send="'+esc(p.key)+
-          '">Ergi</button></div></div>';
+          '">Send</button></div></div>';
   }
   var moreMenu=salamMenuPost===p.key
     ?'<div class="salam-more-menu">'+
       '<button type="button" data-salam-save="'+esc(p.key)+'">🔖 '+
-        (saved?"Kuufameera":"Save")+'</button>'+
+        (saved?"Saved":"Save")+'</button>'+
       '<button type="button" data-salam-share="'+esc(p.key)+
         '">↗ Share</button>'+
       (canDel?'<button class="salam-del" type="button" data-salam-del="'+
-        esc(p.key)+'">🗑 Haqi</button>':"")+
+        esc(p.key)+'">🗑 Delete</button>':"")+
       '</div>'
     :"";
   return '<article class="salam-post">'+
@@ -19385,7 +19385,7 @@ function salamPostHtml(p){
         (authorCounts?' · 👥 '+authorCounts.followers+
           ' Follower · '+authorCounts.following+' Following':"")+
         ' · <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>'+
-        (p.local?' · 📱 bilbila kana qofa':"")+'</span></div>'+
+        (p.local?' · 📱 On this phone only':"")+'</span></div>'+
       (!mine&&p.ownerId
         ?'<button class="salam-follow-btn'+(iFollow?" on":"")+
           '" type="button" data-salam-follow="'+esc(p.ownerId)+
@@ -19394,10 +19394,10 @@ function salamPostHtml(p){
           (iFollow?"✓ Following":"＋ Follow")+'</button>'
         :"")+
       '<button class="salam-icon-btn" type="button" data-salam-more="'+
-        esc(p.key)+'" aria-label="Dabalata" aria-expanded="'+
+        esc(p.key)+'" aria-label="More options" aria-expanded="'+
         (salamMenuPost===p.key)+'">···</button>'+
       '<button class="salam-icon-btn" type="button" data-salam-hide="'+
-        esc(p.key)+'" aria-label="Maxxansa kana dhoksi">'+
+        esc(p.key)+'" aria-label="Hide this post">'+
         '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>'+
     '</div>'+moreMenu+
     '<p class="salam-body'+(p.body.length<=90?" big":"")+'">'+
@@ -19440,34 +19440,34 @@ function renderSalam(){
   var sharePendingTotal=Object.keys(salamSharePending).reduce(
     function(a,k){return a+(Number(salamSharePending[k])||0)},0);
   var sqlBanner=(owner&&salamServerOk===false)
-    ?'<div class="salam-sql"><b>🕊 SQL Salam</b> — Salam server '+
-      'irratti akka kuufamuuf SQL kana yeroo tokko Supabase SQL '+
-      'Editor keessatti Run godhi. Hanga sana maxxansi bilbila '+
-      'kana irratti qofa kuufama.'+
+    ?'<div class="salam-sql"><b>🕊 Salam SQL</b> — Run this '+
+      'SQL once in the Supabase SQL Editor so Salam is saved '+
+      'on the server. Until then, posts are saved on this '+
+      'phone only.'+
       '<button type="button" data-salam-sql>'+
-      '📋 SQL Salam Kopii Godhi (Supabase)</button></div>'
+      '📋 Copy Salam SQL (Supabase)</button></div>'
     :(owner&&sharePendingTotal>0)
-    ?'<div class="salam-sql"><b>🕊 SQL Salam Haaromsi</b> — '+
-      'share '+sharePendingTotal+' server irratti hin kuufamne. '+
-      'SQL haaromsaa kana Supabase SQL Editor keessatti Run '+
-      'godhi — share hundi lakkaa\'ama.'+
+    ?'<div class="salam-sql"><b>🕊 Salam SQL Update</b> — '+
+      ''+sharePendingTotal+' share(s) not saved on the server yet. '+
+      'Run this update SQL in the Supabase SQL Editor — '+
+      'every share will be counted.'+
       '<button type="button" data-salam-sql-update>'+
-      '📋 SQL Salam Haaromsi Kopii Godhi (Share)</button></div>'
+      '📋 Copy Salam SQL Update (Share)</button></div>'
     :"";
   var myPhoto=(typeof myPhotoUrl!=="undefined"&&myPhotoUrl)?myPhotoUrl:"";
   var storyRow='<button class="salam-scard create" type="button" '+
-    'data-salam-story-add aria-label="Story uumi">'+
+    'data-salam-story-add aria-label="Create story">'+
     '<span class="c-photo">'+
       (myPhoto?'<img src="'+esc(myPhoto)+'" alt="">'
               :esc(initials(myDisplayName||"Baraka")))+'</span>'+
     '<span class="c-plus" aria-hidden="true">+</span>'+
-    '<span class="c-label">Story Uumi</span></button>'+
+    '<span class="c-label">Create story</span></button>'+
     stories.map(function(s,i){
       var mine=salamIsMine(s.ownerId,s.local);
       var ringPhoto=mine&&myPhoto?myPhoto:s.photo;
       return '<button class="salam-scard" type="button" '+
-        'data-salam-story="'+i+'" aria-label="Story '+
-        esc(s.name)+' ilaali">'+
+        'data-salam-story="'+i+'" aria-label="View story: '+
+        esc(s.name)+'">'+
         (s.img?'<img class="bg" src="'+esc(s.img)+'" alt="">':"")+
         '<span class="shade"></span>'+
         '<span class="s-ring">'+
@@ -19475,32 +19475,32 @@ function renderSalam(){
             ?'<img src="'+esc(ringPhoto)+'" alt="">'
             :esc(initials(s.name||"Baraka")))+'</span>'+
         (!s.img&&s.text?'<span class="s-txt">'+esc(s.text)+'</span>':"")+
-        '<span class="s-who">'+esc(mine?"Story Koo":s.name)+'</span>'+
+        '<span class="s-who">'+esc(mine?"Your story":s.name)+'</span>'+
         '</button>';
     }).join("");
   var storyForm=salamStoryFormOpen
     ?'<div class="salam-story-form2"><div class="salam-story-form">'+
       '<textarea id="salamStoryText" rows="3" maxlength="280" '+
-        'placeholder="Story kee barreessi… (barreeffama ykn suuraa)" '+
-        'aria-label="Story barreessi">'+esc(salamStoryDraft)+'</textarea>'+
+        'placeholder="Write your story… (text or photo)" '+
+        'aria-label="Write a story">'+esc(salamStoryDraft)+'</textarea>'+
       (salamStoryImg
         ?'<div class="salam-story-prev"><img src="'+esc(salamStoryImg)+
-          '" alt="Suuraa story filatame">'+
+          '" alt="Selected story photo">'+
           '<button type="button" data-salam-story-img-del>'+
-          '✕ Suuraa baasi</button></div>'
+          '✕ Remove photo</button></div>'
         :"")+
       '<div class="salam-row-btns">'+
         '<label class="salam-photo-btn" for="salamStoryFile" '+
-          'role="button" tabindex="0">📷 Suuraa Filadhu</label>'+
+          'role="button" tabindex="0">📷 Choose Photo</label>'+
         '<input type="file" id="salamStoryFile" accept="image/*" hidden>'+
         '<button class="salam-main-btn grow-btn" type="button" '+
-          'data-salam-story-post>🕊 Story Maxxansi</button>'+
+          'data-salam-story-post>🕊 Post Story</button>'+
       '</div>'+
-      '<p class="salam-sub" style="margin-top:10px">Story sa\'aatii '+
-        '24 booda ofumaan bada.</p></div></div>'
+      '<p class="salam-sub" style="margin-top:10px">Stories disappear after '+
+        '24 hours.</p></div></div>'
     :"";
   var menuPanel=salamMenuOpen
-    ?'<section class="salam-menu-panel" aria-label="Menu Salam">'+
+    ?'<section class="salam-menu-panel" aria-label="Salam Menu">'+
       '<h3>Menu</h3><div class="salam-menu-grid">'+
       '<button type="button" data-salam-menu="profile">'+
         '<span aria-hidden="true">👤</span>'+esc(myDisplayName)+
@@ -19511,14 +19511,14 @@ function renderSalam(){
       '<button type="button" data-salam-menu="saved">'+
         '<span aria-hidden="true">🔖</span>Saved ('+savedCount+')</button>'+
       '<button type="button" data-salam-menu="story">'+
-        '<span aria-hidden="true">⭕</span>Story Uumi</button>'+
+        '<span aria-hidden="true">⭕</span>Create story</button>'+
       '<button type="button" data-salam-menu="baraka">'+
         '<span aria-hidden="true">🏠</span>Baraka Home</button>'+
       (owner
         ?'<button type="button" data-salam-sql>'+
-          '<span aria-hidden="true">📋</span>SQL Salam Kopii Godhi</button>'+
+          '<span aria-hidden="true">📋</span>Copy Salam SQL</button>'+
           '<button type="button" data-salam-sql-update>'+
-          '<span aria-hidden="true">🕊</span>SQL Salam Haaromsi Kopii '+
+          '<span aria-hidden="true">🕊</span>Copy Salam SQL Update '+
           '(Share)</button>'
         :"")+
       '</div></section>'
@@ -19527,53 +19527,53 @@ function renderSalam(){
     '<header class="salam-top">'+
       '<h2 class="salam-wordmark">Salam<i>.</i></h2>'+
       '<button class="salam-top-btn" type="button" data-salam-top="add" '+
-        'aria-label="Barreeffama maxxansi">'+
+        'aria-label="Create post">'+
         '<svg class="ic" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>'+
       '<button class="salam-top-btn" type="button" data-salam-top="search" '+
-        'aria-label="Barbaadi">'+
+        'aria-label="Search">'+
         '<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>'+
       '<button class="salam-top-btn" type="button" data-salam-top="chat" '+
         'aria-label="Chat">'+
         '<svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></button>'+
     '</header>'+
-    '<section class="salam-composer2" aria-label="Barreeffama maxxansi">'+
+    '<section class="salam-composer2" aria-label="Create post">'+
       '<div class="salam-composer-row">'+
         '<button class="salam-ava-btn" type="button" data-salam-profile '+
-          'aria-label="Profile koo">'+
+          'aria-label="My profile">'+
           salamAvaHtml(myDisplayName,"",true)+'</button>'+
         '<textarea class="salam-mind" id="salamPostText" rows="1" '+
-          'maxlength="1000" placeholder="Maali yaadaa jirta?" '+
-          'aria-label="Ergaa barreeffamaa barreessi">'+
+          'maxlength="1000" placeholder="What\'s on your mind?" '+
+          'aria-label="Write a text post">'+
           esc(salamDraft)+'</textarea>'+
         '<button class="salam-story-ic" type="button" '+
-          'data-salam-story-add aria-label="Story uumi">'+
+          'data-salam-story-add aria-label="Create story">'+
           '<svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>'+
         '</button></div>'+
       '<div class="salam-composer-foot">'+
-        '<p class="hint">📝 Barreeffama qofa — video fi suuraan '+
-          'maxxansa Salam keessa hin jiru.</p>'+
+        '<p class="hint">📝 Text only — Salam posts have '+
+          'no video or photos.</p>'+
         '<span class="salam-char" id="salamChar">'+
           salamDraft.length+' / 1000</span>'+
         '<button class="salam-post-btn" type="button" data-salam-post>'+
-          'Maxxansi</button></div></section>'+
-    '<section class="salam-stories2" aria-label="Story Salam">'+
+          'Post</button></div></section>'+
+    '<section class="salam-stories2" aria-label="Salam Story">'+
       storyRow+'</section>'+storyForm+
     sqlBanner+menuPanel+
     (salamFilter==="saved"
       ?'<div class="salam-feed-head"><span>🔖 Saved ('+savedCount+
         ')</span><span style="flex:1"></span>'+
-        '<button type="button" data-salam-filter="all">← Hunda</button></div>'
+        '<button type="button" data-salam-filter="all">← All</button></div>'
       :"")+
     (shown.length?shown.map(salamPostHtml).join("")
       :'<div class="salam-empty"><span class="e-ic" aria-hidden="true">'+
         (salamFilter==="saved"?"🔖":"🕊")+'</span><b>'+
         (salamFilter==="saved"
-          ?"Saved hin jiru"
-          :"Salam irratti maxxansi hin jiru")+'</b>'+
+          ?"No saved posts"
+          :"No posts on Salam yet")+'</b>'+
         (salamFilter==="saved"
-          ?"Maxxansa irratti 🔖 Save tuqi — asitti mul\'ata."
-          :"Jalqaba ati barreeffama maxxansi — namoonni Like, "+
-           "Dislike, Comment, Share fi Save godhu.")+'</div>')+
+          ?"Tap 🔖 Save on a post — it will show here."
+          :"Be the first to post — people can Like, "+
+           "Dislike, Comment, Share and Save.")+'</div>')+
     '</div>';
   var salamNavEl=$("salamBottomNav");
   if(salamNavEl)salamNavEl.innerHTML=
@@ -19981,13 +19981,13 @@ async function salamSyncMine(){
   if(changed||failed)salamSaveLocal();
   if(changed){
     if($("viewSalam").classList.contains("on"))renderSalam();
-    toast("🕊 Salam server Baraka irratti kuufameera — namoonni hundi argu ✓");
+    toast("🕊 Salam is saved on the Baraka server — everyone can see it ✓");
     salamSyncPending();
   }
   if(failed)
-    salamWarnSave("⚠️ Salam server irratti hin kuufamne — bilbila "+
-      "kana irratti kuufameera, internet ilaali; Salam deebistee "+
-      "banuutti irra deebi'amee yaalama");
+    salamWarnSave("⚠️ Salam was not saved on the server — it is saved "+
+      "on this phone. Check your internet; it will retry "+
+      "when you reopen Salam");
 }
 function salamOpenViewer(idx){
   salamViewerList=salamAllStories();
@@ -20010,21 +20010,21 @@ function salamShowViewer(){
       i===salamViewerIdx?"now":"")+'"><b></b></i>'}).join("");
   $("salamViewerHead").innerHTML=
     salamAvaHtml(s.name,s.photo,mine)+
-    '<span class="who"><b>'+esc(mine?"Story Koo":s.name)+'</b>'+
+    '<span class="who"><b>'+esc(mine?"Your story":s.name)+'</b>'+
     '<span>'+(s.handle?esc(s.handle)+' · ':"")+
       esc(salamTime(s.ts))+' · '+esc(salamStoryLeft(s.ts))+
       '</span></span>'+
     ((mine||isBarakaOwner())
       ?'<button type="button" data-salam-story-del="'+esc(s.key)+
-        '">🗑 Haqi</button>':"")+
-    '<button type="button" data-salam-viewer-close aria-label="Cufi">✕</button>';
+        '">🗑 Delete</button>':"")+
+    '<button type="button" data-salam-viewer-close aria-label="Close">✕</button>';
   $("salamViewerStage").innerHTML=
     (s.img?'<img src="'+esc(s.img)+'" alt="Story '+esc(s.name)+'">'
           :'<div class="salam-v-text">'+esc(s.text)+'</div>')+
     '<button class="salam-v-zone prev" type="button" '+
-      'data-salam-viewer-prev aria-label="Story dura"></button>'+
+      'data-salam-viewer-prev aria-label="Previous story"></button>'+
     '<button class="salam-v-zone next" type="button" '+
-      'data-salam-viewer-next aria-label="Story itti aanu"></button>';
+      'data-salam-viewer-next aria-label="Next story"></button>';
   $("salamViewerCaption").textContent=s.img?s.text:"";
   salamViewerTimer=setTimeout(function(){
     if(salamViewerIdx<salamViewerList.length-1){
@@ -20053,13 +20053,13 @@ $("salamViewer").addEventListener("click",async function(e){
     salamStoriesRemote=salamStoriesRemote.filter(function(x){
       return x.key!==key});
     salamSaveLocal();salamCloseViewer();renderSalam();
-    toast("🗑 Story haqameera");
+    toast("🗑 Story deleted");
     if(s&&s.remoteId&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
         var sdel=await sb.from("salam_stories").delete()
           .eq("id",s.remoteId);
         if(sdel&&sdel.error)
-          toast("⚠️ Story server irraa hin haqamne — irra deebi'ii yaali",5000);
+          toast("⚠️ Story was not deleted from the server — try again",5000);
       }catch(err){}
     }
   }
@@ -20086,14 +20086,14 @@ async function salamReact(p,kind){
       if(res&&!res.error)salamClearPending(p.key,"reaction");
       else{
         salamMarkPending(p.key,"reaction");
-        salamWarnSave("⚠️ Like/Dislike server irratti hin kuufamne — "+
-          "irra deebi'amee yaalama, internet ilaali");
+        salamWarnSave("⚠️ Like/Dislike was not saved on the server — "+
+          "it will retry, check your internet");
       }
     }catch(e){salamMarkPending(p.key,"reaction")}
     salamSaveLocal();
   }else if(p.remoteId&&!me){
     salamMarkPending(p.key,"reaction");salamSaveLocal();
-    salamWarnSave("👤 Like/Dislike akka kuufamuuf Baraka seeni");
+    salamWarnSave("👤 Sign in to Baraka to save your Like/Dislike");
   }
 }
 async function salamToggleSave(p){
@@ -20101,8 +20101,8 @@ async function salamToggleSave(p){
   if(saved)salamState.saves[p.key]=1;
   else delete salamState.saves[p.key];
   salamSaveLocal();renderSalam();
-  toast(saved?"🔖 Kuufameera — Salam 🔖 Kuufame keessatti ilaali"
-             :"🔖 Kuufama irraa baafameera");
+  toast(saved?"🔖 Saved — see it in Salam 🔖 Saved"
+             :"🔖 Removed from Saved");
   var me=salamMyId();
   if(p.remoteId&&me&&typeof sb!=="undefined"&&sb&&sb.from){
     try{
@@ -20115,14 +20115,14 @@ async function salamToggleSave(p){
         salamClearPending(p.key,"save");
       else{
         salamMarkPending(p.key,"save");
-        salamWarnSave("⚠️ Save server irratti hin kuufamne — "+
-          "irra deebi'amee yaalama, internet ilaali");
+        salamWarnSave("⚠️ Save was not saved on the server — "+
+          "it will retry, check your internet");
       }
     }catch(e){salamMarkPending(p.key,"save")}
     salamSaveLocal();
   }else if(p.remoteId&&!me){
     salamMarkPending(p.key,"save");salamSaveLocal();
-    salamWarnSave("👤 Save akka kuufamuuf Baraka seeni");
+    salamWarnSave("👤 Sign in to Baraka to save this post");
   }
 }
 $("salamBody").addEventListener("input",function(e){
@@ -20151,7 +20151,7 @@ $("salamBody").addEventListener("change",function(e){
   var file=e.target.files&&e.target.files[0];
   if(!file)return;
   if(!/^image\//.test(file.type)){
-    toast("📷 Suuraa qofa filadhu");return}
+    toast("📷 Please choose a photo");return}
   var reader=new FileReader();
   reader.onload=function(){
     var img=new Image();
@@ -20165,9 +20165,9 @@ $("salamBody").addEventListener("change",function(e){
       if(salamStoryImg.length>390000)
         salamStoryImg=canvas.toDataURL("image/jpeg",0.5);
       renderSalam();
-      toast("📷 Suuraan story qophaa'eera — 🕊 Story Maxxansi tuqi");
+      toast("📷 Story photo is ready — tap 🕊 Post Story");
     };
-    img.onerror=function(){toast("📷 Suuraa sana banuu hin dandeenye — kan biraa filadhu")};
+    img.onerror=function(){toast("📷 Could not open that photo — choose another")};
     img.src=reader.result;
   };
   reader.readAsDataURL(file);
@@ -20233,7 +20233,7 @@ async function salamClick(e){
   var hideBtn=e.target.closest("[data-salam-hide]");
   if(hideBtn){
     salamHidden[hideBtn.dataset.salamHide]=1;renderSalam();
-    toast("🙈 Maxxansi dhokfameera");return}
+    toast("🙈 Post hidden");return}
   var moreBtn=e.target.closest("[data-salam-more]");
   if(moreBtn){
     var mk=moreBtn.dataset.salamMore;
@@ -20244,18 +20244,18 @@ async function salamClick(e){
     var sqlUpdBtn=e.target.closest("[data-salam-sql-update]");
     if(await copyText(SALAM_SQL_UPDATE)){
       flashCopied(sqlUpdBtn,
-        "✅ Kopii ta'eera — Supabase SQL Editor keessatti paste godhi");
-      toast("📋 SQL Salam Haaromsi kopii ta'eera — Supabase → SQL Editor → Run",6000);
-    }else toast("SQL copy hin taane — irra deebi'ii yaali");
+        "✅ Copied — paste it in the Supabase SQL Editor");
+      toast("📋 Salam SQL Update copied — Supabase → SQL Editor → Run",6000);
+    }else toast("SQL was not copied — try again");
     return;
   }
   if(e.target.closest("[data-salam-sql]")){
     var sqlBtn=e.target.closest("[data-salam-sql]");
     if(await copyText(SALAM_SQL)){
       flashCopied(sqlBtn,
-        "✅ Kopii ta'eera — Supabase SQL Editor keessatti paste godhi");
-      toast("📋 SQL Salam kopii ta'eera — Supabase → SQL Editor → Run",6000);
-    }else toast("SQL kopii hin taane — irra deebi'ii yaali");
+        "✅ Copied — paste it in the Supabase SQL Editor");
+      toast("📋 Salam SQL copied — Supabase → SQL Editor → Run",6000);
+    }else toast("SQL was not copied — try again");
     return;
   }
   if(e.target.closest("[data-salam-write]")){
@@ -20284,7 +20284,7 @@ async function salamClick(e){
   if(e.target.closest("[data-salam-story-post]")){
     var text=salamStoryDraft.trim().slice(0,280);
     if(!text&&!salamStoryImg){
-      toast("⭕ Story barreessi ykn suuraa filadhu");return}
+      toast("⭕ Write a story or choose a photo");return}
     var story=salamNormStory({
       id:"s"+Date.now().toString(36)+
         Math.random().toString(36).slice(2,8),
@@ -20294,13 +20294,13 @@ async function salamClick(e){
     salamStoriesMine=[story].concat(salamStoriesMine);
     salamStoryDraft="";salamStoryImg="";salamStoryFormOpen=false;
     salamSaveLocal();renderSalam();
-    toast("⭕ Story maxxanfameera — sa'aatii 24 jiraata ✓");
+    toast("⭕ Story posted — it stays for 24 hours ✓");
     salamSyncMine();salamLoadRemote();
     return;
   }
   if(e.target.closest("[data-salam-post]")){
     var body=salamDraft.trim().slice(0,1000);
-    if(!body){toast("✍️ Barreeffama barreessi");return}
+    if(!body){toast("✍️ Write your post first");return}
     var post=salamNormPost({
       id:"p"+Date.now().toString(36)+
         Math.random().toString(36).slice(2,8),
@@ -20312,8 +20312,8 @@ async function salamClick(e){
     salamSaveLocal();renderSalam();
     $("viewSalam").scrollTop=0;
     toast(salamMyId()
-      ?"🕊 Salam irratti maxxanfameera ✓"
-      :"🕊 Maxxanfameera — namoonni hundi akka arganiif Baraka seeni",5000);
+      ?"🕊 Posted on Salam ✓"
+      :"🕊 Posted — sign in to Baraka so everyone can see it",5000);
     salamSyncMine();salamLoadRemote();
     return;
   }
@@ -20344,7 +20344,7 @@ async function salamClick(e){
     var key=send.dataset.salamCSend;
     var cp=salamFindPost(key);if(!cp)return;
     var cbody=(salamCommentDrafts[key]||"").trim().slice(0,500);
-    if(!cbody){toast("💬 Yaada kee barreessi");return}
+    if(!cbody){toast("💬 Write your comment");return}
     var comment={id:"c"+Date.now().toString(36)+
         Math.random().toString(36).slice(2,8),
       remoteId:"",userId:salamMyId(),name:myDisplayName,
@@ -20355,11 +20355,11 @@ async function salamClick(e){
     salamCommentDrafts[key]="";
     salamOpenComments[key]=true;
     salamSaveLocal();renderSalam();
-    toast("💬 Yaadni ergameera ✓");
+    toast("💬 Comment sent ✓");
     var me=salamMyId();
     if(cp.remoteId&&!me){
       salamMarkPending(key,"comments");salamSaveLocal();
-      salamWarnSave("👤 Yaadni akka kuufamuuf Baraka seeni");
+      salamWarnSave("👤 Sign in to Baraka to save your comment");
     }
     if(cp.remoteId&&me&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
@@ -20389,8 +20389,8 @@ async function salamClick(e){
           if($("viewSalam").classList.contains("on"))renderSalam();
         }else{
           salamMarkPending(key,"comments");salamSaveLocal();
-          salamWarnSave("⚠️ Yaadni server irratti hin kuufamne — "+
-            "irra deebi'amee yaalama, internet ilaali");
+          salamWarnSave("⚠️ Comment was not saved on the server — "+
+            "it will retry, check your internet");
         }
       }catch(err){
         salamMarkPending(key,"comments");salamSaveLocal();
@@ -20408,13 +20408,13 @@ async function salamClick(e){
     if(dpost)dpost.commentsRemote=(dpost.commentsRemote||[]).filter(
       function(c){return c.remoteId!==cid});
     salamSaveLocal();renderSalam();
-    toast("🗑 Yaadni haqameera");
+    toast("🗑 Comment deleted");
     if(dpost&&cid&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
         var cdel=await sb.from("salam_comments").delete()
           .eq("id",cid);
         if(cdel&&cdel.error)
-          toast("⚠️ Yaadni server irraa hin haqamne — irra deebi'ii yaali",5000);
+          toast("⚠️ Comment was not deleted from the server — try again",5000);
       }catch(err){}
     }
     return;
@@ -20428,7 +20428,7 @@ async function salamClick(e){
     salamMenuPost="";
     salamSaveLocal();renderSalam();
     openShareSheet("🕊 Salam",
-      "🕊 Salam — Baraka keessatti\n"+
+      "🕊 Salam — on Baraka\n"+
       "👤 "+shp.name+(shp.handle?" ("+shp.handle+")":"")+"\n"+
       shp.body);
     var sme=salamMyId();
@@ -20442,11 +20442,11 @@ async function salamClick(e){
           salamSaveLocal();
           if(isBarakaOwner())renderSalam();
           salamWarnSave(isBarakaOwner()
-            ?"⚠️ Share server irratti hin kuufamne — "+
-              "SQL Salam Haaromsi (Share) Supabase keessatti Run "+
-              "godhi, booda ofumaan kuufama"
-            :"⚠️ Share server irratti hin kuufamne — "+
-              "irra deebi'amee yaalama, internet ilaali");
+            ?"⚠️ Share was not saved on the server — "+
+              "run the Salam SQL Update (Share) in Supabase "+
+              "and it will save automatically"
+            :"⚠️ Share was not saved on the server — "+
+              "it will retry, check your internet");
         }
       }catch(err){
         salamSharePending[shp.key]=
@@ -20458,7 +20458,7 @@ async function salamClick(e){
         (Number(salamSharePending[shp.key])||0)+1;
       salamSaveLocal();
       if(shp.remoteId&&!sme)
-        salamWarnSave("👤 Share akka kuufamuuf Baraka seeni");
+        salamWarnSave("👤 Sign in to Baraka to save your share");
     }
     return;
   }
@@ -20467,10 +20467,10 @@ async function salamClick(e){
     var post2=salamFindPost(del.dataset.salamDel);if(!post2)return;
     if(del.dataset.armed!=="1"){
       del.dataset.armed="1";del.classList.add("armed");
-      del.textContent="🗑 Dhugumaa haqi?";
+      del.textContent="🗑 Really delete?";
       setTimeout(function(){
         if(del.isConnected){del.dataset.armed="";
-          del.classList.remove("armed");del.textContent="🗑 Haqi"}
+          del.classList.remove("armed");del.textContent="🗑 Delete"}
       },3500);
       return;
     }
@@ -20484,13 +20484,13 @@ async function salamClick(e){
     delete salamPending[post2.key];
     delete salamSharePending[post2.key];
     salamSaveLocal();renderSalam();
-    toast("🗑 Maxxansi haqameera");
+    toast("🗑 Post deleted");
     if(post2.remoteId&&typeof sb!=="undefined"&&sb&&sb.from){
       try{
         var dres=await sb.from("salam_posts").delete()
           .eq("id",post2.remoteId);
         if(dres&&dres.error)
-          toast("⚠️ Server irraa hin haqamne — SQL Salam mirkaneessi",5000);
+          toast("⚠️ Not deleted from the server — check the Salam SQL",5000);
       }catch(err){}
     }
     return;
