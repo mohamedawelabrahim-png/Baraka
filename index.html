@@ -785,7 +785,7 @@ body.baraka-dark .invite-status{color:#3ddc97}
 .live-modenote{color:#cdeedd;font-weight:650;line-height:1.55;font-size:.88rem;
   margin:12px 0 0}
 /* ===== LIVE stage akka suuraa TikTok guest: host gubbaa bitaa,
-   guest gubbaa mirgaa, warri kaan jala tarree 4, chat + kennaa jala ===== */
+   guest gubbaa mirgaa, warri kaan jala tarree 4, chat jala ===== */
 .live-stage{position:absolute;inset:0;display:none;background:#000;color:#fff}
 .live-stage.on{display:flex;flex-direction:column}
 .live-top{flex:none;display:flex;align-items:center;gap:7px;
@@ -818,8 +818,6 @@ body.baraka-dark .invite-status{color:#3ddc97}
 .live-gear{border:0;background:rgba(255,255,255,.14);color:#fff;width:38px;height:38px;
   border-radius:50%;display:grid;place-items:center;padding:0;flex:none}
 .live-gear svg{width:21px;height:21px}
-.live-trophy{background:rgba(255,255,255,.14);border-radius:999px;font-weight:850;
-  font-size:.85rem;padding:8px 14px;white-space:nowrap}
 .live-gridwrap{position:relative;flex:none;height:clamp(252px,46dvh,470px);
   margin:0 6px;display:grid;grid-template-columns:repeat(4,1fr);
   grid-template-rows:1.95fr 1fr 1fr;gap:5px;grid-auto-flow:dense}
@@ -954,17 +952,6 @@ body.baraka-dark .invite-status{color:#3ddc97}
 .live-chat .lc-body{min-width:0}
 .live-chat .lc b{display:block;color:#d8d8dc;font-size:.88rem}
 .live-chat .lc.sys b{color:#ffd98a}
-.live-giftcard{flex:none;width:150px;background:#1c1c1f;border-radius:16px;
-  padding:16px 13px 13px;text-align:center;position:relative;z-index:1}
-.live-giftcard .gc-heart{color:#22c55e;display:block;margin:0 auto 8px}
-.live-giftcard .gc-heart svg{width:58px;height:58px;filter:drop-shadow(0 6px 14px rgba(34,197,94,.45))}
-.live-giftcard p{margin:0 0 12px;font-weight:800;line-height:1.35;font-size:.95rem}
-.live-giftcard .gc-send{width:100%;border:0;border-radius:999px;background:#fe2c55;color:#fff;
-  font-weight:900;font-size:.95rem;padding:12px 8px}
-.live-giftcard .gc-send:active{transform:scale(.97)}
-.live-giftcard .gc-close{position:absolute;top:5px;right:5px;border:0;background:transparent;
-  color:#c9c9ce;width:32px;height:32px;display:grid;place-items:center;padding:0}
-.live-giftcard .gc-close svg{width:17px;height:17px}
 .live-bottom{flex:none;display:flex;gap:8px;align-items:center;position:relative;z-index:20;
   padding:8px 10px calc(12px + var(--safe-b))}
 .live-bottom form{flex:1;display:flex;min-width:0;position:relative}
@@ -1018,7 +1005,7 @@ body.baraka-dark .invite-status{color:#3ddc97}
 .live-sheet .ls-invite{background:#fff;color:#161823}
 .live-sheet .ls-mute{background:rgba(255,255,255,.14);color:#fff}
 .live-sheet .ls-end{background:#fe2c55;color:#fff}
-/* Guest afeeri: linkii + koodii + WhatsApp/Copy/Qoodi — gift card irra ol */
+/* Guest afeeri: linkii + koodii + WhatsApp/Copy/Qoodi */
 .live-invite-sheet{z-index:40}
 .live-invite-sheet .invite-label{color:#b9bec7;font-weight:850;font-size:.85rem;margin:14px 0 6px}
 .live-invite-sheet .invite-link{width:100%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.22);
@@ -1077,41 +1064,12 @@ body.baraka-dark .invite-status{color:#3ddc97}
   font-weight:900;padding:14px 10px;font-size:1rem}
 .live-invite-banner .lib-join{background:#fe2c55;color:#fff}
 .live-invite-banner .lib-no{background:rgba(255,255,255,.16);color:#fff}
-/* Kennaa LIVE effects: 🌹 Ababa rooba, 🚗 Makina Diimtuu fiiga,
-   🦁 Leenca mul'ata — gift ergamnaan screen irratti balali'a. */
-.live-fx{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
-.fx-rose{position:absolute;top:-48px;font-size:2rem;animation:fxFall 2.6s ease-in forwards}
-@keyframes fxFall{to{transform:translateY(105dvh) rotate(300deg);opacity:.15}}
-.fx-car{position:absolute;left:-40%;bottom:20%;font-size:min(30vw,8.5rem);line-height:1;
-  animation:fxCar 3s ease-in-out forwards;filter:drop-shadow(0 18px 26px rgba(0,0,0,.6))}
-@keyframes fxCar{0%{left:-40%}55%{left:30%}100%{left:105%}}
-.fx-giftlabel{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);
-  background:rgba(0,0,0,.64);border-radius:999px;padding:10px 20px;font-size:1.02rem;
-  font-weight:900;color:#fff;white-space:nowrap;max-width:94%;overflow:hidden;
-  text-overflow:ellipsis;animation:fxLabel 3.1s ease-out forwards}
-@keyframes fxLabel{0%{opacity:0}14%{opacity:1}82%{opacity:1}100%{opacity:0}}
-.fx-lion{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:10px;animation:fxLion 3.4s ease-out forwards;
-  background:radial-gradient(circle at 50% 46%,rgba(245,185,63,.34),transparent 62%)}
-.fx-lion .fl-ic{font-size:min(50vw,16rem);line-height:1.02;
-  filter:drop-shadow(0 22px 40px rgba(0,0,0,.7)) drop-shadow(0 0 34px rgba(245,185,63,.55))}
-.fx-lion b{background:rgba(0,0,0,.64);border-radius:999px;padding:11px 22px;
-  font-size:1.12rem;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes fxLion{0%{opacity:0;transform:scale(.55)}16%{opacity:1;transform:scale(1.07)}
-  30%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:scale(1.03)}}
-@media(prefers-reduced-motion:reduce){.fx-rose,.fx-car,.fx-lion,.fx-giftlabel{animation:none;opacity:0}}
 #liveTitleText{display:inline-block;max-width:34vw;overflow:hidden;
   text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
 .live-set-head{font-weight:900;color:#ffd98a;margin:18px 0 2px;font-size:.95rem}
 .live-cycle{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;
   font-weight:900;padding:10px 16px;flex:none;min-width:74px}
 .live-cycle:disabled{opacity:.45}
-#liveGifters{margin-top:14px}
-#liveGifters h4{margin:0 0 6px;font-size:.98rem}
-#liveGifters .gifter-row{display:flex;gap:10px;align-items:center;padding:8px 0;
-  border-top:1px solid rgba(255,255,255,.1);font-weight:800}
-#liveGifters .gifter-row .grow{flex:1;min-width:0;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap}
 .live-guests.on{display:block}
 .live-guests h3{font-size:.98rem;margin-bottom:6px}
 .live-guests .hint{color:#b9cec4}
@@ -1180,8 +1138,6 @@ body.baraka-dark .invite-status{color:#3ddc97}
   .live-host b{max-width:76px}
   .live-follow{padding:9px 11px;font-size:.82rem}
   .live-viewers{padding:8px 9px;font-size:.8rem}
-  .live-giftcard{width:132px;padding:13px 10px 11px}
-  .live-giftcard .gc-heart svg{width:46px;height:46px}
   .live-act{width:43px;height:43px}
   .live-bottom{gap:6px;padding-left:8px;padding-right:8px}
 }
@@ -1624,7 +1580,7 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 }
 @media(min-width:541px){.app{border-left:1px solid rgba(255,255,255,.14);border-right:1px solid rgba(255,255,255,.14)}}
 
-/* ===== TikTok dabalata: Discover / Settings / Duet / Gifts / QR / Analytics ===== */
+/* ===== TikTok dabalata: Discover / Settings / Duet / QR / Analytics ===== */
 #viewDiscover,#viewSettings{background:#fff;overflow-y:auto;color:#161823}
 .disc-search{display:flex;gap:8px;margin-top:12px}
 .disc-search input{flex:1;min-width:0;border:0;background:#f1f1f2;border-radius:999px;
@@ -1705,111 +1661,6 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .sheet.tt-dark{background:#121212;color:#fff}
 .sheet.tt-dark .sheet-head b{color:#fff}
 .sheet.tt-dark .sheet-head button{color:#fff}
-.gift-panel{padding:2px 14px 0}
-.gift-tabs{display:flex;align-items:center;gap:8px}
-.gift-tabs button{border:0;background:transparent;color:#9a9aa2;font-weight:900;
-  font-size:1rem;padding:9px 6px;min-height:44px}
-.gift-tabs button.sel{color:#fff;border-bottom:3px solid #fe2c55}
-.gift-tabs .grow{flex:1}
-.gift-goal{color:#ffd98a;font-weight:900;font-size:.85rem;white-space:nowrap}
-.gift-filters{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
-.gift-filters button{border:1.5px solid #3a3a40;background:#1e1e22;color:#d8d8dc;
-  border-radius:999px;padding:8px 14px;font-weight:900;font-size:.84rem;min-height:40px}
-.gift-filters button.sel{background:#fff;color:#161823;border-color:#fff}
-.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 0 8px}
-.gift-opt{border:2px solid transparent;background:#232329;border-radius:14px;
-  padding:12px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;
-  font-weight:800;color:#fff;font-size:.78rem;line-height:1.25;min-height:92px}
-.gift-opt .g-ic{font-size:1.95rem;line-height:1.2}
-.gift-opt small{color:#f5c542;font-weight:900;font-size:.8rem}
-.gift-opt.sel{border-color:#fe2c55;background:#2e2126}
-.gift-opt.poor{opacity:.55}
-.gift-opt:active{transform:scale(.95)}
-.gift-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;
-  background:#121212;padding:10px 0 calc(12px + var(--safe-b));border-top:1px solid #2a2a30}
-.gift-bal{flex:1;min-width:0;border:0;background:transparent;color:#fff;text-align:start;
-  font-weight:900;font-size:1rem;padding:8px 2px;min-height:48px}
-.gift-bal span{color:#fe2c55}
-.gift-send{flex:none;border:0;border-radius:999px;background:#fe2c55;color:#fff;
-  font-weight:900;padding:13px 20px;min-height:50px;font-size:.95rem;max-width:62%}
-.gift-send:active{transform:scale(.96)}
-.gift-combo{background:#fff;color:#fe2c55;border-radius:999px;padding:2px 8px;margin-left:5px}
-.float-gift{position:absolute;z-index:9;right:34px;bottom:110px;font-size:3rem;pointer-events:none;
-  animation:floatHeart 2.6s ease-out forwards;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
-.big-gift{position:absolute;z-index:11;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:8px;pointer-events:none;text-align:center;
-  padding:20px;animation:bigGift 3.2s ease-out forwards}
-.big-gift .bg-ic{font-size:7rem;line-height:1.1;filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
-.big-gift b{background:rgba(0,0,0,.55);border-radius:999px;padding:9px 18px;font-size:1rem;
-  max-width:92%;overflow-wrap:anywhere}
-@keyframes bigGift{0%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1.06)}
-  24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.02)}}
-@media(prefers-reduced-motion:reduce){.big-gift{animation:none;opacity:0}}
-/* Wallet / Get Coins akka TikTok Balance */
-.wallet-body{padding:6px 16px calc(16px + var(--safe-b))}
-.wallet-card{background:linear-gradient(145deg,#073f34,#0d7a5c);color:#fff;border-radius:20px;
-  padding:18px;box-shadow:inset 0 0 0 2px rgba(227,154,45,.75)}
-.wallet-card .w-label{font-weight:900;color:#ffd98a}
-.wallet-card .w-balance{display:block;font-family:Sora,sans-serif;font-size:2.3rem;
-  line-height:1.15;margin:4px 0 2px}
-.wallet-card .w-sub{color:#cdeedd;font-weight:700;font-size:.9rem}
-.w-recharge{display:block;width:100%;border:0;border-radius:999px;background:#fe2c55;color:#fff;
-  font-weight:900;padding:14px;margin-top:14px;min-height:52px;font-size:1rem}
-.w-recharge:active{transform:scale(.98)}
-.wallet-diamonds{display:flex;align-items:center;gap:11px;background:#f1f6f8;
-  border:1.5px solid #dbe7ec;border-radius:17px;padding:14px 15px;margin-top:12px;color:#161823}
-.wallet-diamonds .grow{flex:1;min-width:0}
-.wallet-diamonds b{display:block;font-size:1.02rem}
-.wallet-diamonds small{color:#5d6470;font-weight:700;line-height:1.45;display:block;margin-top:2px}
-.wallet-diamonds button{flex:none;border:0;border-radius:999px;background:#161823;color:#fff;
-  font-weight:900;padding:11px 16px;min-height:46px}
-.wallet-gift-btn{display:block;width:100%;border:0;border-radius:999px;background:#0d7a5c;
-  color:#fff;font-weight:900;padding:14px;margin-top:12px;min-height:52px;font-size:1rem}
-.wallet-h{margin:20px 0 4px;font-size:1rem}
-.hist-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f1f3}
-.hist-row .grow{flex:1;min-width:0}
-.hist-row b{display:block;line-height:1.35;overflow-wrap:anywhere}
-.hist-row small{color:#5d6470;font-weight:700}
-.hist-row .h-amt{font-weight:900;flex:none}
-.hist-row .h-amt.plus{color:#0d7a5c}
-.hist-row .h-amt.minus{color:#fe2c55}
-.wallet-note{color:#5d6470;font-weight:650;line-height:1.55;font-size:.88rem;margin:14px 0 0}
-.recharge-bal{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#fff7e6;border:1.5px solid #ecd9b8;border-radius:15px;padding:13px 15px;
-  font-weight:900;color:#5c4210}
-.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.pkg-opt{border:2px solid #e3e5e8;background:#fff;border-radius:15px;padding:15px 4px 12px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;
-  color:#161823;font-size:1.02rem;min-height:86px}
-.pkg-opt .p-ic{font-size:1.5rem;line-height:1.1}
-.pkg-opt small{color:#5d6470;font-weight:850}
-.pkg-opt.sel{border-color:#fe2c55;background:#fff0f3}
-.pkg-opt.sel small{color:#fe2c55}
-.pkg-opt:active{transform:scale(.96)}
-.custom-row{display:flex;align-items:center;gap:10px;margin-top:8px}
-.custom-row input{flex:1;min-width:0;border:2px solid #e3e5e8;border-radius:13px;
-  padding:13px 15px;font-weight:850;font-size:1rem;color:#161823;background:#fff}
-.custom-row span{font-weight:900;color:#fe2c55;white-space:nowrap}
-.pay-row{display:flex;gap:8px;flex-wrap:wrap}
-.pay-row button{border:2px solid #e3e5e8;background:#fff;color:#161823;border-radius:999px;
-  padding:10px 16px;font-weight:900;min-height:46px}
-.pay-row button.sel{border-color:#fe2c55;background:#fff0f3}
-.recharge-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;background:#fff;
-  padding:12px 0 calc(4px + var(--safe-b));border-top:1px solid #f0f1f3;margin-top:16px}
-.recharge-foot .grow{flex:1;min-width:0}
-.recharge-foot small{display:block;color:#5d6470;font-weight:800}
-.recharge-foot b{font-size:1.25rem}
-.recharge-foot button{flex:none;border:0;border-radius:999px;background:#fe2c55;color:#fff;
-  font-weight:900;padding:14px 26px;min-height:52px;font-size:1rem}
-.recharge-foot button.ghost{background:#f1f1f2;color:#161823;padding:14px 18px}
-.sum-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;
-  border-bottom:1px solid #f0f1f3;font-weight:800}
-.sum-row span{color:#5d6470}
-.sum-row b{text-align:end;overflow-wrap:anywhere}
-.wallet-success{text-align:center;padding:14px 4px 4px}
-.wallet-success .ws-ic{font-size:4.2rem;line-height:1.15}
-.wallet-success h3{font-size:1.35rem;margin:8px 0 4px}
-.wallet-success p{color:#5d6470;font-weight:750;line-height:1.55;margin:0}
 .qr-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 18px 24px;text-align:center}
 .qr-box .qr-frame{background:#fff;border:3px solid #0d7a5c;border-radius:20px;padding:16px;line-height:0;
   box-shadow:0 14px 34px rgba(13,122,92,.25)}
@@ -1890,7 +1741,6 @@ input,select,textarea{font-size:16px} /* iPhone zoom ittisa */
 .app.app-dark .seg-tabs button.sel{background:#fff;color:#111}
 .app.app-dark .p-quick button{background:#1e1e1e;border-color:#333;color:#eee}
 .app.app-dark .p-quick button.p-chat-btn{background:#0b6b4f;border-color:#0b6b4f;color:#fff}
-@media(max-width:380px){.gift-grid{gap:6px}.gift-opt .g-ic{font-size:1.55rem}.gift-opt{font-size:.72rem;min-height:84px}.pkg-grid{gap:7px}}
 
 /* ===== PROFILE akka screenshot TikTok isaa — Baraka green/gold ===== */
 .profile-head{border-bottom:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 6px}
@@ -3177,7 +3027,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
   </section>
 </div>
 
-<!-- sheet waliigalaa: Duet/Stitch/Report/Block/QR/Edit/Gift/Playlist -->
+<!-- sheet waliigalaa: Duet/Stitch/Report/Block/QR/Edit/Playlist -->
 <div class="sheet-wrap" id="ttWrap" role="dialog" aria-modal="true" aria-label="Baraka">
   <div class="sheet">
     <div class="sheet-head"><b id="ttTitle">Baraka</b>
@@ -3528,12 +3378,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         <button class="btn big" id="liveDeclineBtn" type="button" hidden
           style="background:rgba(255,255,255,.14);color:#fff;margin-top:9px">Didi</button>
       </section>
-      <section class="live-card">
-        <h3>🎁 Kennaa LIVE</h3>
-        <p style="margin-bottom:0">🌹 <b>Ababa</b> · 🦁 <b>Leenca</b> ·
-        🚗 <b>Makina Diimtuu</b><br>
-        LIVE seeniitii 🎁 tuqiitii kennaa ergi.</p>
-      </section>
       <p class="le-sub" data-i18n="liveNote">🔔 Notification host yoo Baraka banee LIVE keessa jiru qofa dhufa.</p>
     </div>
 
@@ -3560,7 +3404,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         <button class="live-gear" id="liveSettingsBtn" type="button"
           aria-label="Setting Guest LIVE">
           <svg class="ic"><use href="#i-gear"/></svg></button>
-        <span class="live-trophy" title="Kennaa LIVE">🏆 <span id="liveGiftCount">0</span></span>
       </div>
       <div class="live-turnbar" id="liveTurnBar" aria-live="polite">
         <span id="liveTurnText">🎤 Yeroo haasaa</span>
@@ -3596,13 +3439,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
       </div>
       <div class="live-mid">
         <div class="live-chat" id="liveChat" aria-live="polite"></div>
-        <div class="live-giftcard" id="liveGiftCard">
-          <button class="gc-close" id="liveGiftCardClose" type="button" aria-label="Cufi">
-            <svg class="ic"><use href="#i-x"/></svg></button>
-          <span class="gc-heart"><svg class="ic fill"><use href="#i-heart"/></svg></span>
-          <p>Kennaa ergi,<br>host deeggari!</p>
-          <button class="gc-send" id="liveGiftCardSend" type="button">Ergi (🪙1)</button>
-        </div>
       </div>
       <div class="live-bottom">
         <form id="liveChatForm">
@@ -3616,10 +3452,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
           aria-controls="liveInviteSheet">
           <svg class="ic"><use href="#i-users"/></svg>
           <span class="act-badge" id="liveKnockBadge" hidden>0</span></button>
-        <button class="live-act" id="liveRoseBtn" type="button" aria-label="Ababa kennaa ergi">
-          <span class="act-emoji">🌹</span></button>
-        <button class="live-act" id="liveGiftBtn" type="button" aria-label="Kennaa ergi">
-          <span class="act-emoji">🎁</span></button>
         <button class="live-act" id="liveShareBtn" type="button" aria-label="LIVE qoodi">
           <svg class="ic fill"><use href="#i-arrow-share"/></svg>
           <span id="liveShareCount">0</span></button>
@@ -3644,10 +3476,8 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
           </div>
         </div>
         <div id="liveSettingsList"></div>
-        <div id="liveGifters"></div>
         <div class="ls-actions">
           <button class="ls-invite" id="liveSheetInvite" type="button">👥 Guest afeeri</button>
-          <button class="ls-mute" id="liveCoinsBtn" type="button">👛 Wallet · 🪙 Coins Biti (Recharge)</button>
           <button class="ls-mute" id="liveFlipCamBtn" type="button">🔄 Camera naanneessi</button>
           <button class="ls-mute" id="liveShareScreenBtn" type="button">🖥️ Screen qoodi</button>
           <button class="ls-mute" id="liveRaiseHandBtn" type="button">✋ Harka ol kaasi</button>
@@ -3655,7 +3485,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
           <button class="ls-end" id="liveSheetEnd" type="button">🔴 LIVE xumuri</button>
         </div>
       </div>
-      <div class="live-fx" id="liveFx" aria-hidden="true"></div>
       <div class="live-sheet live-invite-sheet" id="liveInviteSheet" role="dialog"
         aria-label="Guest afeeri — hiriyoota Baraka keessaa">
         <h3>👥 Guest afeeri
@@ -6211,8 +6040,6 @@ function renderProfile(){
       '<button class="p-jobs-btn" type="button" data-p-jobs '
         +'aria-label="Hojii Saudi — beeksisa hojii Saudi keessaa">💼 Hojii Saudi</button>'+
       '<button type="button" data-p-qr>▦ QR Code</button>'+
-      '<button type="button" data-p-wallet>👛 Wallet · 🪙 '+
-        (typeof coins!=="undefined"?fmtNum(coins):0)+'</button>'+
       '<button type="button" data-p-lang>🌍 Afaan</button>'+
       '<button type="button" data-p-report-info '+
         'aria-label="Report godhi — Mohamedawel dhaqqaba">🚩 Report</button>'+
@@ -6264,7 +6091,6 @@ $("profileBody").addEventListener("click",function(e){
   if(e.target.closest("[data-p-edit]")){openEditProfile();return}
   if(e.target.closest("[data-p-drafts]")){openReelsUpload();return}
   if(e.target.closest("[data-p-qr]")){openProfileQR();return}
-  if(e.target.closest("[data-p-wallet]")){openWallet();return}
   if(e.target.closest("[data-p-invite]")){openBarakaInvite();return}
   if(e.target.closest("[data-p-chat]")){openChat();return}
   if(e.target.closest("[data-p-ads]")){goAds();return}
@@ -7054,7 +6880,7 @@ var liveApi=null,liveCodeStr="",liveMode=null,liveParticipants={},liveKnocking={
     liveHearts=0,liveStartAt=0,liveTimerId=null,liveMyId=null,liveLobbyOn=false,
     liveJoined=false,liveShares=0,liveMicMuted=false,liveCamOff=false,
     liveHostSettings=null,liveTileFixes=0,liveTileOn=false,liveHostId=null,
-    liveGifters={},liveLastChatAt=0,liveCamWanted=true,
+    liveLastChatAt=0,liveCamWanted=true,
     liveLoadTimer=null,liveLoadSlowTimer=null,
     liveSelfStream=null,liveSelfStarting=false,liveSelfStartAt=0,
     liveSessionSeq=0,liveCamRetries=0,liveMyName="",liveEnding=false,
@@ -7107,12 +6933,10 @@ function liveTitle(){
     return liveHostSettings.title;
   return (typeof ttSettings!=="undefined"&&ttSettings.liveTitle)||"";
 }
-var LIVE_HOST_KEYS=["guests","comments","gifts","hearts","share","autoAdmit",
-  "guestMute","followerChat","slowChat","linkBlock","hideViewers","giftFx",
-  "giftSound","giftChat","knockSound"];
+var LIVE_HOST_KEYS=["guests","comments","hearts","share","autoAdmit",
+  "guestMute","followerChat","slowChat","linkBlock","hideViewers","knockSound"];
 function liveSettingsObj(){
-  var o={seats:liveGuestMax(),giftGoal:liveOwnValue("giftGoal",50),
-    minGift:liveOwnValue("minGift",1),
+  var o={seats:liveGuestMax(),
     /* Guest biratti profile Host nama host seenee haa ta'u:
        maqaa fi suuraa (https qofa) host setting waliin ergama */
     hostName:liveMyName||myDisplayName||"Mohamedawel",
@@ -7122,43 +6946,18 @@ function liveSettingsObj(){
   return o;
 }
 function applyLiveSettings(){
-  var comments=effLiveSetting("comments"),gifts=effLiveSetting("gifts"),
+  var comments=effLiveSetting("comments"),
       hearts=effLiveSetting("hearts"),share=effLiveSetting("share");
   var input=$("liveChatInput");
   input.disabled=!comments;
   input.placeholder=comments?"Barreessi…":"💬 Yaadni cufameera";
-  $("liveGiftCard").style.display=
-    (gifts&&!$("liveInviteSheet").classList.contains("on"))?"":"none";
-  $("liveRoseBtn").style.display=gifts?"":"none";
-  $("liveGiftBtn").style.display=gifts?"":"none";
   $("liveHeartBtn").style.visibility=hearts?"visible":"hidden";
   $("liveShareBtn").style.display=(share||liveMode==="host")?"":"none";
   document.querySelector(".live-viewers").style.visibility=
     (effLiveSetting("hideViewers")&&liveMode!=="host")?"hidden":"visible";
-  var goal=effLiveValue("giftGoal",50);
-  $("liveGiftCount").textContent=
-    (typeof giftsReceived!=="undefined"?giftsReceived:0)+
-    (goal?"/"+goal:"");
   var t=liveTitle();
   $("liveTitleText").textContent=t?" · "+t:"";
   $("liveTitleText").title=t;
-}
-function trackGifter(name,cost){
-  if(!name)return;
-  if(!liveGifters[name])liveGifters[name]={count:0,coins:0};
-  liveGifters[name].count++;
-  liveGifters[name].coins+=Number(cost||1);
-}
-function renderLiveGifters(){
-  var names=Object.keys(liveGifters).sort(function(a,b){
-    return liveGifters[b].coins-liveGifters[a].coins}).slice(0,5);
-  $("liveGifters").innerHTML='<h4>🏆 Kennaa kennitoota gubbaa</h4>'+
-    (names.length?names.map(function(n,i){
-      return '<div class="gifter-row"><span>'+["🥇","🥈","🥉","4.","5."][i]+
-        '</span><span class="grow">'+esc(n)+'</span><span>🎁 '+
-        liveGifters[n].count+' · 🪙 '+liveGifters[n].coins+'</span></div>';
-    }).join("")
-    :'<p class="ls-sub" style="margin:0">Amma kennaan hin ergamne.</p>');
 }
 function broadcastLiveSettings(){
   if(liveMode!=="host")return;
@@ -7287,7 +7086,7 @@ function liveSend(obj){
 }
 /* ===== Guest ol galchuu / gad buusuu / yeroo haasaa =====
    Host guest ol galcha (teessoo guest), gad buusa (ilaalaatti
-   deebisa — LIVE keessaa hin baasu, chat/gift ni danda'ama),
+   deebisa — LIVE keessaa hin baasu, chat ni danda'ama),
    yeroo haasaa tokkoof kenna: tokko haasa'a, warri kaan
    dhaggeeffatu. Guest mic isaa cufuu/banuu danda'a yeroo
    haasaa isaa qofa; host mute/turn kabajama. */
@@ -7332,7 +7131,7 @@ function renderLiveTurn(){
     ?"🔊 ":"";
   if(liveStageDown)
     txt.textContent="👀 Ilaalaa jirta — host yoo si ol galche "+
-      "teessoo guest irratti haasaa jalqabda. Chat fi gift ni danda'ama.";
+      "teessoo guest irratti haasaa jalqabda. Chat ni danda'ama.";
   else if(mine&&liveMode==="host")
     txt.textContent=loud+"🎤 Ati haasa'aa jirta — guest tokkoof "+
       "👥 keessatti 🎤 Haasaa kenni, warri kaan dhaggeeffatu.";
@@ -7393,7 +7192,7 @@ function setLiveTurn(id,opts){
       :"🎤 Yeroon haasaa kan "+liveTurnName+" ti — warri kaan dhaggeeffatu");
 }
 /* Host guest ol galcha / gad buusa. Gad buusuun LIVE keessaa
-   baasuu miti: ilaalaa ta'ee chat/gift itti fufa. */
+   baasuu miti: ilaalaa ta'ee chat itti fufa. */
 function setGuestStage(id,on){
   if(liveMode!=="host"||!id)return;
   if(!liveGuestState[id])liveGuestState[id]={stage:true,micMuted:null};
@@ -7425,7 +7224,7 @@ function applyMyStage(on){
     }
     stopLiveSelfPreview();
     toast("⬇ Host si gad buuseera — ilaalaa/dhaggeeffadhaa jirta, "+
-      "chat fi gift ni danda'ama");
+      "chat ni danda'ama");
   }else{
     /* Camera/mic harka keetiin qofa deebi'ee banama */
     toast("⬆ Host si ol galcheera — teessoo guest irra jirta! "+
@@ -7481,7 +7280,7 @@ function liveHeart(fromRemote){
   $("liveHeartCount").textContent=liveHearts;
   $("liveHeartBtn").classList.add("heart-on");
   $("liveHeartBtn").querySelector("svg").classList.add("fill");
-  if(effLiveSetting("giftFx"))floatHeart();
+  floatHeart();
   if(!fromRemote)liveSend({type:"heart",name:myDisplayName});
 }
 $("liveHeartBtn").addEventListener("click",function(){
@@ -7645,7 +7444,6 @@ function openLiveInvite(){
   ensureLiveInviteCode();
   $("liveSettingsSheet").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
-  $("liveGiftCard").style.display="none";
   var canShare=liveMode==="host"||effLiveSetting("share");
   $("liveInviteLink").value=liveInviteLink();
   $("liveInviteWa").href=
@@ -7667,7 +7465,6 @@ $("liveGuestsBtn").addEventListener("click",function(e){
   if(liveMode!=="host"){
     /* Guest: guest tarree + teessoo gaafachuu */
     closeLiveInvite();
-    $("liveGiftCard").style.display="none";
     renderLiveGuests();
     $("liveGuestsPanel").classList.toggle("on");
     return;
@@ -7691,7 +7488,6 @@ $("liveInviteWa").addEventListener("click",function(){
 });
 $("liveInviteGuestsBtn").addEventListener("click",function(){
   closeLiveInvite();
-  $("liveGiftCard").style.display="none";
   renderLiveGuests();
   $("liveGuestsPanel").classList.add("on");
 });
@@ -7829,14 +7625,6 @@ function handleLiveSignal(p){
     }
   }
 }
-$("liveRoseBtn").addEventListener("click",function(){
-  if(!effLiveSetting("gifts")){toast("🎁 Kennaan cufameera");return}
-  sendGift("rose",false)});
-$("liveGiftCardSend").addEventListener("click",function(){
-  if(!effLiveSetting("gifts")){toast("🎁 Kennaan cufameera");return}
-  sendGift("rose",false)});
-$("liveGiftCardClose").addEventListener("click",function(){
-  $("liveGiftCard").style.display="none"});
 $("liveMicBtn").addEventListener("click",function(){
   /* Host: guest haasa'aa yoo jiraate mic tuquun yeroo deebisa.
      Guest: yeroo haasaa isaa qofa mic cufuu/banuu danda'a;
@@ -7909,34 +7697,23 @@ var LIVE_SET_ROWS=[
   ["followerChat","👤","Follower qofa yaada","Na hordofan qofa yaada barreessu",true],
   ["slowChat","🐢","Yaada suuta (slow mode)","Yaada gidduu sekondii 3 eegama",true],
   ["linkBlock","🔗","Linkii yaada keessatti dhorki","URL yaada keessaa ni haqama",true],
-  ["__gift","🎁 Kennaa (gift)"],
-  ["gifts","🎁","Kennaa hayyami","Namoonni kennaa siif ergu",true],
-  ["giftGoal","🏆","Kaayyoo kennaa (goal)","Kennaa hanga kanaa guutuu barbaadda",true,"cycle"],
-  ["minGift","🪙","Kennaa xiqqaa (minimum)","Kennaan kanaa gadi hin ergamu",true,"cycle"],
-  ["giftFx","✨","Miidhagina kennaa (effects)","Kennaan yoo dhufu ni balali'a",true],
-  ["giftSound","🔊","Sagalee kennaa","Kennaan yoo dhufu sagaleen dhaga'ama",true],
-  ["giftChat","📣","Kennaa chat keessatti labsii","Eenyu kennaa erge chat irratti mul'ata",true],
   ["__live","🔴 LIVE"],
   ["hearts","❤️","Like hayyami","Namoonni heart siif kennu",true],
   ["share","↗️","Qooduu hayyami","Namoonni LIVE kana qoodu",true],
   ["hideViewers","🙈","Baay'ina guest dhoksi","Guest baay'ina hin argu",true],
   ["mic","🎤","Mic koo banamaa","LIVE yeroo seentu sagaleen kee banamaa ta'a",false],
   ["cam","🎥","Video waliin seeni","Yoo cufte profile kee qofti Host/Guest irratti mul'ata — video hin banamu",false]];
-var LIVE_CYCLES={seats:[5,9,20,30],giftGoal:[10,50,100,200],minGift:[1,5,10,20]};
+var LIVE_CYCLES={seats:[5,9,20,30]};
 function liveCycleLabel(key){
   var v=effLiveValue(key,LIVE_CYCLES[key][0]);
-  if(key==="seats")return v+" guest";
-  if(key==="giftGoal")return "🎁 "+v;
-  return "🪙 "+v;
+  return v+" guest";
 }
 function renderLiveSettingsSheet(){
   var host=liveMode==="host";
   $("liveSettingsSub").textContent=host
     ?"👑 Ati host dha — setting kun guest hunda irratti hojjeta. Guest teessoo: "+
-      liveGuestCount()+"/"+liveGuestMax()+" · 🪙 Coins kee: "+
-      (typeof coins!=="undefined"?coins:0)+" · 💎 "+(typeof diamonds!=="undefined"?fmtNum(diamonds):0)
-    :"Setting LIVE host tu to'ata. Mic fi camera kee qofa ati jijjiirta. 🪙 Coins kee: "+
-      (typeof coins!=="undefined"?coins:0)+" · 💎 "+(typeof diamonds!=="undefined"?fmtNum(diamonds):0);
+      liveGuestCount()+"/"+liveGuestMax()
+    :"Setting LIVE host tu to'ata. Mic fi camera kee qofa ati jijjiirta.";
   $("liveTitleRow").style.display=host?"":"none";
   if(host)$("liveTitleInput").value=
     (typeof ttSettings!=="undefined"&&ttSettings.liveTitle)||"";
@@ -7966,7 +7743,6 @@ function renderLiveSettingsSheet(){
     '<span class="grow"><b>Report godhi — Barakaaf gabaasi</b>'+
     '<span>Video salqunnamtii · Racism (sanyiin wal arrabsuu) · '+
     'Amantii wal arrabsuu</span></span></button>';
-  renderLiveGifters();
   $("liveMuteAllBtn").style.display=host?"":"none";
   $("liveShareScreenBtn").style.display=host?"":"none";
   $("liveRaiseHandBtn").style.display=host?"none":"";
@@ -8024,10 +7800,6 @@ $("liveTitleSave").addEventListener("click",function(){
   liveChatAdd("Baraka","📌 Mata duree LIVE: "+
     ((typeof ttSettings!=="undefined"&&ttSettings.liveTitle)||"—"));
   toast("📌 Mata duree LIVE kuufameera ✓");
-});
-$("liveCoinsBtn").addEventListener("click",function(){
-  $("liveSettingsSheet").classList.remove("on");
-  openRecharge("gift");
 });
 $("liveFlipCamBtn").addEventListener("click",function(){
   if(liveApi){try{liveApi.executeCommand("toggleCamera")}catch(e){}}
@@ -8492,7 +8264,7 @@ function joinLive(code,name,mode){
   liveMode=mode;liveCodeStr=code;liveMyName=name;
   liveParticipants={};liveKnocking={};
   liveJoined=false;liveHostSettings=null;liveShares=0;liveTileFixes=0;
-  liveTileOn=false;liveHostId=null;liveGifters={};liveLastChatAt=0;
+  liveTileOn=false;liveHostId=null;liveLastChatAt=0;
   liveTurnId=null;liveTurnName="";liveStageDown=false;
   liveGuestState={};liveHandUp={};liveDominantId=null;
   liveHostLocked=false;liveCamHold=false;
@@ -8509,7 +8281,6 @@ function joinLive(code,name,mode){
   $("liveHeartBtn").classList.remove("heart-on");
   $("liveHeartBtn").querySelector("svg").classList.remove("fill");
   $("liveChat").innerHTML="";
-  $("liveGiftCard").style.display="";
   closeLiveInvite();
   $("liveSettingsSheet").classList.remove("on");
   $("liveGuestsPanel").classList.remove("on");
@@ -8684,7 +8455,7 @@ function joinLive(code,name,mode){
     }else{
       toast("👥 Guest LIVE — baga nagaan dhufte!");
       liveChatAdd("Baraka","👥 Baga nagaan dhufte — daawwadhu!");
-      liveChatAdd("Baraka","💬 Yaada barreessi · 🎁 kennaa ergi · ❤️ like godhi");
+      liveChatAdd("Baraka","💬 Yaada barreessi · ❤️ like godhi");
     }
     renderLiveGuests();
   });
@@ -8725,7 +8496,6 @@ function joinLive(code,name,mode){
     rememberPerson(nm);
     addInbox("live","🔴 "+nm+" — Guest LIVE","Guest LIVE seenuuf gaafachaa jira. LIVE keessatti seensisi yookiin baasi.","live");
     closeLiveInvite();
-    $("liveGiftCard").style.display="none";
     $("liveGuestsPanel").classList.add("on");
     renderLiveGuests();
   }
@@ -8780,7 +8550,7 @@ function joinLive(code,name,mode){
     if(liveMode==="host"){
       addInbox("live","🔴 "+nm+" — LIVE seeneera","Guest/ilaalaan haaraan LIVE kee seeneera.","live");
       /* Setting LIVE host guest haaraa bira haa gahu:
-         yaada, kennaa, like fi qooduun akka setting host ta'a */
+         yaada, like fi qooduun akka setting host ta'a */
       setTimeout(function(){
         if(liveApi&&liveMode==="host"){
           try{liveApi.sendEndpointTextMessage(e.id,JSON.stringify(
@@ -8822,7 +8592,7 @@ function joinLive(code,name,mode){
     try{
       var data=typeof e.data==="string"?JSON.parse(e.data):e.data;
       if(!data||!data.type)return;
-      /* Ergaa erge baradhu — deebiin comment/gift/heart isa bira haa gahu */
+      /* Ergaa erge baradhu — deebiin comment/heart isa bira haa gahu */
       var senderId=e.senderInfo&&e.senderInfo.id;
       if(senderId&&senderId!==liveMyId&&!liveParticipants[senderId]){
         liveParticipants[senderId]=
@@ -8854,27 +8624,6 @@ function joinLive(code,name,mode){
         if(liveMode==="host"&&data.name&&data.name!==myDisplayName){
           rememberPerson(data.name);
           addInbox("comment","💬 "+data.name,data.text||"","live");}}
-      else if(data.type==="gift"){
-        giftsReceived++;
-        var dia=(Number(data.cost)||1)/2;
-        diamonds+=dia;
-        walletLog("diamond","💎 "+(data.icon||"🎁")+" "+(data.gift||"Kennaa")+
-          " — "+(data.name||"Guest"),dia);
-        trackGifter(data.name||"Guest",data.cost||1);
-        if(effLiveSetting("giftFx"))
-          floatGift(data.icon||"🎁",data.cost||1,data.name||"Guest",data.giftId);
-        if(effLiveSetting("giftSound"))beep();
-        applyLiveSettings();
-        if(effLiveSetting("giftChat"))
-          liveChatAdd("Baraka","🎁 "+(data.name||"Guest")+" kennaa erge: "+
-            (data.icon||"🎁")+" "+(data.gift||"Kennaa"));
-        if(typeof giftFxForGift==="function")
-          giftFxForGift(data.giftId||data.gift,data.name||"Guest");
-        if(liveMode==="host")
-          addInbox("like","🎁 "+(data.name||"Guest")+" — kennaa LIVE",
-            (data.icon||"🎁")+" "+(data.gift||"Kennaa")+" siif ergemeera. 💎 +"+
-            fmtNum(dia)+" Diamonds Wallet keetti dabalamaniiru.","live");
-      }
       else if(data.type==="turn"&&liveMode==="guest"){
         if(!liveHostLocked||!senderId||senderId!==liveHostId)return;
         var wasMine=liveTurnId&&liveTurnId===liveMyId;
@@ -8930,7 +8679,6 @@ function joinLive(code,name,mode){
         toast("🙋 "+(data.name||liveNameOf(senderId))+
           " guest ta'uuf gaafateera — 👥 keessatti ⬆ Ol galchi");
         closeLiveInvite();
-        $("liveGiftCard").style.display="none";
         $("liveGuestsPanel").classList.add("on");
         renderLiveGuests();
       }
@@ -13185,7 +12933,7 @@ var ownerTab="overview",ownerRange=28,ownerPeopleQuery="";
 var OT={
  om:{back:"← Deebi'i",refresh:"🔄 Haaromsi",title:"🌐 Website Koo — To'annoo Baraka",
   role:"Mohamedawel · Abbaa fi hogganaa Baraka",
-  sub:"Kun fuula to'annoo website keetii ti: namoota galmaa'an, video, call, Guest LIVE, beeksisa, Wallet fi follower bakka tokkootti hordoftee to'atta.",
+  sub:"Kun fuula to'annoo website keetii ti: namoota galmaa'an, video, call, Guest LIVE, beeksisa fi follower bakka tokkootti hordoftee to'atta.",
   callOn:"🟢 Call banameera",callOff:"⚪ Call hin banamne",
   liveOn:"🔴 LIVE banameera",liveOff:"⚪ LIVE hin banamne",adsPill:"📣 Beeksisa: daldaltoonni WhatsApp dhaan siif ergu",
   statFeed:"Video feed keessa",statMine:"Reels ati galchite",statLikes:"Like godhame (fuula kana)",
@@ -13230,13 +12978,12 @@ var OT={
   srvPeople:"👥 Namoota galmaa'an",srvRecentVideos:"🎬 Video haaraa maxxanfaman",
   srvLoading:"⏳ Server irraa fe'amaa jira…",srvNone:"Amma homaa hin jiru.",
   srvError:"⚠️ Server irraa dubbisuu hin dandeenye — account keetiin seeniitii “Haaromsi” tuqi.",
-  aWallet:"Wallet",aWalletSub:"Coins, Diamonds fi kennaa hordofi",
   aInbox:"Inbox",aInboxSub:"Ergaa fi notification ilaali",
-  g0:"Website kee: linkii website keetii namootaaf ergi; namni banuun account uumee Baraka seena. Ati fuula to'annoo kana keessaa namoota, video, LIVE, call, beeksisa fi Wallet hordoftee to'atta.",
+  g0:"Website kee: linkii website keetii namootaaf ergi; namni banuun account uumee Baraka seena. Ati fuula to'annoo kana keessaa namoota, video, LIVE, call, beeksisa hordoftee to'atta.",
   g6:"Platform Hordoffii (akka TikTok Studio): Overview, Namoota, Video, Ilaaltoota, Follower fi LIVE — namoota app buufatan, banan, galmaa'an fi video maxxansan asitti hordoofta. Guyyaa 7/28/60/365 filachuu dandeessa."},
  en:{back:"← Back",refresh:"🔄 Refresh",title:"🌐 My Website — Baraka Control",
   role:"Mohamedawel · Owner and leader of Baraka",
-  sub:"This is your website control page: follow and control registered people, videos, calls, Guest LIVE, ads, Wallet and followers in one place.",
+  sub:"This is your website control page: follow and control registered people, videos, calls, Guest LIVE, ads and followers in one place.",
   callOn:"🟢 Call is open",callOff:"⚪ Call is not open",
   liveOn:"🔴 LIVE is open",liveOff:"⚪ LIVE is not open",adsPill:"📣 Ads: businesses send requests to you on WhatsApp",
   statFeed:"Videos in the feed",statMine:"Reels you uploaded",statLikes:"Likes given (this page)",
@@ -13281,13 +13028,12 @@ var OT={
   srvPeople:"👥 Registered people",srvRecentVideos:"🎬 Recently published videos",
   srvLoading:"⏳ Loading from the server…",srvNone:"Nothing yet.",
   srvError:"⚠️ Could not read from the server — sign in with your account and tap “Refresh”.",
-  aWallet:"Wallet",aWalletSub:"Follow Coins, Diamonds and gifts",
   aInbox:"Inbox",aInboxSub:"See messages and notifications",
-  g0:"Your website: send your website link to people; whoever opens it creates an account and enters Baraka. From this control page you follow and control people, videos, LIVE, calls, ads and Wallet.",
+  g0:"Your website: send your website link to people; whoever opens it creates an account and enters Baraka. From this control page you follow and control people, videos, LIVE, calls, ads.",
   g6:"Tracking Platform (like TikTok Studio): Overview, People, Videos, Viewers, Followers and LIVE — follow people who install the app, open it, register and publish videos here. You can choose 7/28/60/365 days."},
  ar:{back:"← رجوع",refresh:"🔄 تحديث",title:"🌐 موقعي — تحكم Baraka",
   role:"محمد أول · مالك وقائد Baraka",
-  sub:"هذه صفحة التحكم في موقعك: تابع وتحكّم في الأشخاص المسجلين والفيديوهات والمكالمات والبث والإعلانات والمحفظة والمتابعين في مكان واحد.",
+  sub:"هذه صفحة التحكم في موقعك: تابع وتحكّم في الأشخاص المسجلين والفيديوهات والمكالمات والبث والإعلانات والمتابعين في مكان واحد.",
   callOn:"🟢 المكالمة مفتوحة",callOff:"⚪ المكالمة غير مفتوحة",
   liveOn:"🔴 البث مفتوح",liveOff:"⚪ البث غير مفتوح",adsPill:"📣 الإعلانات: ترسل لك الشركات طلباتها عبر واتساب",
   statFeed:"فيديوهات في الخلاصة",statMine:"Reels رفعتها",statLikes:"الإعجاب (هذه الصفحة)",
@@ -13332,9 +13078,8 @@ var OT={
   srvPeople:"👥 الأشخاص المسجلون",srvRecentVideos:"🎬 أحدث الفيديوهات المنشورة",
   srvLoading:"⏳ جارٍ التحميل من الخادم…",srvNone:"لا شيء بعد.",
   srvError:"⚠️ تعذّرت القراءة من الخادم — سجّل الدخول بحسابك واضغط «تحديث».",
-  aWallet:"المحفظة",aWalletSub:"تابع العملات والألماس والهدايا",
   aInbox:"الوارد",aInboxSub:"شاهد الرسائل والإشعارات",
-  g0:"موقعك: أرسل رابط موقعك إلى الناس؛ من يفتحه ينشئ حساباً ويدخل Baraka. ومن صفحة التحكم هذه تتابع وتتحكم في الأشخاص والفيديوهات والبث والمكالمات والإعلانات والمحفظة.",
+  g0:"موقعك: أرسل رابط موقعك إلى الناس؛ من يفتحه ينشئ حساباً ويدخل Baraka. ومن صفحة التحكم هذه تتابع وتتحكم في الأشخاص والفيديوهات والبث والمكالمات والإعلانات.",
   g6:"منصة التتبع (مثل TikTok Studio): نظرة عامة، الأشخاص، الفيديوهات، المشاهدون، المتابعون والبث — تابع من يثبّتون التطبيق ويفتحونه ويسجلون وينشرون الفيديوهات هنا. يمكنك اختيار 7/28/60/365 يوماً."}};
 function ot(k){return (OT[lang]&&OT[lang][k])||OT.om[k]||k}
 function ownerAct(act,cls,icon,title,sub){
@@ -13557,8 +13302,6 @@ function pfOverviewHtml(st){
     pfCard(st.likesTotal,"❤️ Like walii gala","")+
     pfCard(liveViewers==null?"—":liveViewers,"🔴 LIVE amma ilaaltoota",
       liveViewers==null?"LIVE hin banamne":"LIVE banameera")+
-    pfCard(typeof giftsReceived!=="undefined"?giftsReceived:0,
-      "🎁 Kennaa siif ergeme","bilbila kana qofa")+
     '</div>';
   if(!st.eventsOk){
     html+=pfSetupNoteHtml();
@@ -13746,20 +13489,11 @@ function pfLiveHtml(st){
       liveNow?"LIVE banameera":"LIVE hin banamne")+
     pfCard(liveNow&&typeof liveHearts!=="undefined"?liveHearts:"—",
       "❤️ Like LIVE ammaa","")+
-    pfCard(typeof giftsReceived!=="undefined"?giftsReceived:0,
-      "🎁 Kennaa siif ergeme","bilbila kana qofa")+
-    pfCard(typeof giftsSent!=="undefined"?giftsSent:0,
-      "🎁 Kennaa ergite","bilbila kana qofa")+
-    pfCard(typeof coins!=="undefined"?fmtNum(coins):0,
-      "🪙 Coins","bilbila kana qofa")+
-    pfCard(typeof diamonds!=="undefined"?fmtNum(diamonds):0,
-      "💎 Diamonds","bilbila kana qofa")+
     '</div>'+
     '<div class="pf-note" style="margin-top:12px"><b>LIVE darbe '+
     'server irratti amma hin kuufamu</b> — lakkoofsa LIVE, '+
-    'ilaaltoota darban fi Diamonds server irraa hin dhufu, '+
-    'sobaanis hin guutamu. Kaffaltiin dhugaa amma hin banamne; '+
-    'coins/diamonds yaalii (test) dha.</div>'+
+    'ilaaltoota darban server irraa hin dhufu, '+
+    'sobaanis hin guutamu.</div>'+
     '<button class="btn" type="button" data-owner-act="live" '+
       'style="width:100%;min-height:54px;margin-top:12px">'+
       '🔴 LIVE Jalqabi</button>';
@@ -14487,9 +14221,6 @@ function secBackupMine(){
       bio:(typeof myBio!=="undefined"?myBio:"")},
     settings:(typeof ttSettings!=="undefined"?ttSettings:null),
     blocked:Object.keys(blockedOwners||{}),
-    wallet:{coins:(typeof coins!=="undefined"?coins:0),
-      diamonds:(typeof diamonds!=="undefined"?diamonds:0),
-      note:"Coins/diamonds yaalii (test) dha, kaffaltiin dhugaa hin banamne."},
     my_videos:(typeof myVideos!=="undefined"?myVideos:[])
       .map(function(v){return{title:v.title,url:v.url||"",
         playlist:v.playlist||""}})
@@ -14835,7 +14566,6 @@ function renderOwner(){
         ownerAct("notify","blue","🔔",ot("aNotify"),ot("aNotifySub"))+
         ownerAct("install","dark","📲",ot("aInstall"),ot("aInstallSub"))+
         ownerAct("share","audio","🔗",ot("aShare"),ot("aShareSub"))+
-        ownerAct("wallet","gold","👛",ot("aWallet"),ot("aWalletSub"))+
         ownerAct("inbox","blue","📥",ot("aInbox"),ot("aInboxSub"))+
         ownerAct("discover","green","🔎","Discover","Hashtag, sagalee fi namoota")+
         ownerAct("settings","dark","⚙️","Settings","Privacy, afaan, dark mode")+
@@ -14963,7 +14693,6 @@ $("ownerBody").addEventListener("click",async function(e){
     return;
   }
   if(act==="library"){openLibrary();return}
-  if(act==="wallet"){openWallet();return}
   if(act==="inbox"){openInbox();return}
   if(act==="discover"){openDiscover();return}
   if(act==="settings"){openSettings();return}
@@ -15710,7 +15439,7 @@ $("reelsShareFile").addEventListener("click",async function(){
 reelsSetButtons();
 
 /* ===== TikTok guutuu: Discover, Duet/Stitch, Editor, Drafts, Favorites,
-   QR, Settings, Analytics, Report/Block, Pin, Playlist, LIVE Gifts =====
+   QR, Settings, Analytics, Report/Block, Pin, Playlist =====
    Settings bilbila irratti kuufama (localStorage) — fuula cuftee
    deebitee yoo bante filannoon kee akkuma turetti jiraata. Kan biroo
    session qofa — server hin jiru, fuula yoo cufte ni haarawa. */
@@ -15719,17 +15448,13 @@ var ttSettings={private:false,comments:true,duet:true,download:true,dark:true,
   netMode:netModePref||"auto",
   tones:{audio:"baraka",video:"warqee",message:"barii",voice:"rooba"},
   notif:{like:true,follow:true,comment:true,call:true,live:true},
-  live:{guests:true,comments:true,gifts:true,hearts:true,share:true,
+  live:{guests:true,comments:true,hearts:true,share:true,
         mic:true,cam:true,autoAdmit:false,guestMute:false,followerChat:false,
-        slowChat:false,linkBlock:true,hideViewers:false,giftFx:true,
-        giftSound:true,giftChat:true,knockSound:true,
-        seats:30,giftGoal:50,minGift:1},
+        slowChat:false,linkBlock:true,hideViewers:false,knockSound:true,
+        seats:30},
   liveTitle:""};
 var profileTab="videos",activePlaylist="",myBio="",drafts=[],playlists={},
-    blockedOwners={},coins=100,diamonds=0,walletHist=[],giftsSent=0,giftsReceived=0,
-    selectedGiftId="rose",giftFilter="all",giftCombo=0,lastSentGiftId="",
-    rechargeSel=330,rechargeCustom=0,payMethod="card",walletReturn="wallet",
-    currentCard=null,
+    blockedOwners={},currentCard=null,
     discoverQuery="",duetMode="duet",duetOrigCard=null,duetMineUrl="",duetMineFile=null;
 var editorState={filter:"none",sticker:"",color:"#ffffff",sound:"none",
   speed:1,privacy:"public"};
@@ -15744,9 +15469,7 @@ function ttSettingsSave(){
   try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
     settings:ttSettings,lang:lang,
     blocked:Object.keys(blockedOwners),
-    blockedLabels:blockedOwners,
-    wallet:{coins:coins,diamonds:diamonds,giftsSent:giftsSent,
-      giftsReceived:giftsReceived,hist:walletHist.slice(0,30)}}))}catch(e){}
+    blockedLabels:blockedOwners}))}catch(e){}
 }
 /* 🌙 Halkan / ☀️ Guyyaa — bakka tokko qofa: Profile pill fi Settings
    switch lamaanuu ttSettings.dark tokko jijjiiru, bilbila irratti kuufama. */
@@ -15814,15 +15537,11 @@ function applyBlockedCards(){
       if(s.notif)["like","follow","comment","call","live"].forEach(function(k){
         if(typeof s.notif[k]==="boolean")ttSettings.notif[k]=s.notif[k];});
       if(s.live){
-        ["guests","comments","gifts","hearts","share","mic","cam","autoAdmit",
+        ["guests","comments","hearts","share","mic","cam","autoAdmit",
          "guestMute","followerChat","slowChat","linkBlock","hideViewers",
-         "giftFx","giftSound","giftChat","knockSound"].forEach(function(k){
+         "knockSound"].forEach(function(k){
           if(typeof s.live[k]==="boolean")ttSettings.live[k]=s.live[k];});
         if([5,9,20,30].indexOf(s.live.seats)>=0)ttSettings.live.seats=s.live.seats;
-        if([10,50,100,200].indexOf(s.live.giftGoal)>=0)
-          ttSettings.live.giftGoal=s.live.giftGoal;
-        if([1,5,10,20].indexOf(s.live.minGift)>=0)
-          ttSettings.live.minGift=s.live.minGift;
       }
       if(typeof s.liveTitle==="string")ttSettings.liveTitle=s.liveTitle;
       if(s.tones)["audio","video","message","voice"].forEach(function(k){
@@ -15836,23 +15555,12 @@ function applyBlockedCards(){
           blockedOwners[o]=(data.blockedLabels&&
             typeof data.blockedLabels[o]==="string"&&data.blockedLabels[o])
             ?data.blockedLabels[o]:true;});
-      if(data.wallet){
-        var w=data.wallet;
-        if(typeof w.coins==="number"&&w.coins>=0)coins=w.coins;
-        if(typeof w.diamonds==="number"&&w.diamonds>=0)diamonds=w.diamonds;
-        if(typeof w.giftsSent==="number"&&w.giftsSent>=0)giftsSent=w.giftsSent;
-        if(typeof w.giftsReceived==="number"&&w.giftsReceived>=0)
-          giftsReceived=w.giftsReceived;
-        if(Array.isArray(w.hist))walletHist=w.hist.filter(function(h){
-          return h&&typeof h.label==="string"}).slice(0,30);
-      }
       if(data.lang==="en"||data.lang==="ar")applyLang(data.lang);
     }
   }catch(e){}
   applyTheme();
   applyBlockedCards();
-  /* Wallet kuufame erga fe'amee booda profile deebisii haaromsi —
-     balance Wallet profile irratti sirrii haa mul'atu */
+  /* Settings kuufame erga fe'amee booda profile deebisii haaromsi */
   try{renderProfile()}catch(e){}
 })();
 
@@ -16362,34 +16070,8 @@ function assignPlaylist(name){
 $("ttBody").addEventListener("click",async function(e){
   var pl=e.target.closest("[data-tt-playlist]");
   if(pl){assignPlaylist(pl.dataset.ttPlaylist);return}
-  var gsel=e.target.closest("[data-gift-select]");
-  if(gsel){selectedGiftId=gsel.dataset.giftSelect;openGiftSheet();return}
-  var gfil=e.target.closest("[data-gift-filter]");
-  if(gfil){giftFilter=gfil.dataset.giftFilter;openGiftSheet();return}
-  var pkg=e.target.closest("[data-pkg]");
-  if(pkg){rechargeSel=Number(pkg.dataset.pkg);rechargeCustom=0;openRecharge();return}
-  var pay=e.target.closest("[data-pay]");
-  if(pay){payMethod=pay.dataset.pay;openRecharge();return}
   var b=e.target.closest("[data-tt]");if(!b)return;
   var act=b.dataset.tt,card=currentCard;
-  if(act==="wallet"){openWallet();return}
-  if(act==="recharge"){openRecharge("wallet");return}
-  if(act==="recharge-gift"){openRecharge("gift");return}
-  if(act==="recharge-back"){openRecharge();return}
-  if(act==="recharge-confirm"){openRechargeConfirm();return}
-  if(act==="recharge-pay"){payRecharge();return}
-  if(act==="withdraw"){
-    toast("💎 Baafachuun (Withdraw) amma hin banamne — kaffaltiin dhugaa yoo wal qabsiifame booda banama");
-    return}
-  if(act==="gift-open"){openGiftSheet();return}
-  if(act==="gift-send"){
-    if(sendGift(selectedGiftId,false)){
-      if(lastSentGiftId===selectedGiftId)giftCombo++;
-      else{giftCombo=1;lastSentGiftId=selectedGiftId}
-      openGiftSheet();
-    }
-    return}
-  if(act==="earn-coins"){openRecharge("gift");return}
   if(act==="save-profile"){
     var nm=$("ttEditName").value.trim(),bio=$("ttEditBio").value.trim();
     if(nm)myDisplayName=nm.slice(0,40);
@@ -17091,18 +16773,6 @@ function renderSettings(){
       "Yaada gidduu sekondii 3 eegama",ttSettings.live.slowChat)+
     toggleRow("live-linkBlock","🔗","Linkii yaada keessatti dhorki",
       "URL yaada keessaa ni haqama",ttSettings.live.linkBlock)+
-    toggleRow("live-gifts","🎁","Kennaa LIVE hayyami",
-      "Namoonni LIVE irratti kennaa siif ergu",ttSettings.live.gifts)+
-    cycleRow("giftGoal","🏆","Kaayyoo kennaa (goal)",
-      "Kennaa hanga kanaa guutuu barbaadda","🎁 "+ttSettings.live.giftGoal)+
-    cycleRow("minGift","🪙","Kennaa xiqqaa (minimum)",
-      "Kennaan kanaa gadi hin ergamu","🪙 "+ttSettings.live.minGift)+
-    toggleRow("live-giftFx","✨","Miidhagina kennaa (effects)",
-      "Kennaan yoo dhufu ni balali'a",ttSettings.live.giftFx)+
-    toggleRow("live-giftSound","🔊","Sagalee kennaa",
-      "Kennaan yoo dhufu sagaleen dhaga'ama",ttSettings.live.giftSound)+
-    toggleRow("live-giftChat","📣","Kennaa chat keessatti labsii",
-      "Eenyu kennaa erge chat irratti mul'ata",ttSettings.live.giftChat)+
     toggleRow("live-hearts","❤️","Like LIVE hayyami",
       "Namoonni heart siif kennu",ttSettings.live.hearts)+
     toggleRow("live-share","↗️","LIVE qooduu hayyami",
@@ -17113,11 +16783,6 @@ function renderSettings(){
       "LIVE yeroo seentu sagaleen kee banamaa ta'a",ttSettings.live.mic)+
     toggleRow("live-cam","🎥","Camera koo banamaa",
       "LIVE yeroo seentu fuulli kee mul'ata",ttSettings.live.cam)+
-    '<div class="set-group">👛 Wallet akka TikTok</div>'+
-    setRow("wallet","👛","Wallet / Balance",
-      "🪙 "+fmtNum(coins)+" Coins · 💎 "+fmtNum(diamonds)+
-      " Diamonds — gift biti, recharge godhi")+
-    setRow("recharge","🪙","Get Coins (Recharge)","Coins bitiitii gift ergi")+
     '<div class="set-group">📶 Internet</div>'+
     setRow("net-mode","📶","Internet dadhaba",
       netStatusText()+" — tuqiitii jijjiiri: Ofumaan / Banameera / Cufameera",
@@ -17201,8 +16866,6 @@ $("settingsBody").addEventListener("click",function(e){
     toast(liveApi?"⚙️ Setting LIVE keessatti mata duree galchi"
       :"🔴 LIVE jalqabi, sana booda ⚙️ tuqiitii mata duree galchi");
     return}
-  if(act==="wallet"){openWallet();return}
-  if(act==="recharge"){openRecharge("wallet");return}
   if(act==="library"){openLibrary();return}
   if(act==="jobs"){openJobs();return}
   if(act==="edit"){openEditProfile();return}
@@ -18610,345 +18273,6 @@ function openProfileQR(){
   });
 }
 
-/* --- Wallet akka TikTok: Coins bituu (Recharge), Diamonds, gosoota gift TikTok ---
-   Akka TikTok: namni Coins bita (Wallet -> Get Coins / Recharge),
-   LIVE keessatti gift filatee Send tuqa, host Diamonds argata.
-   Wallet bilbila kana irratti kuufama (Settings waliin).
-   Kaffaltiin qarshii dhugaa amma hin banamne: Recharge yaalii dha,
-   qarshii namarraa hin hir'atu — payment provider yoo wal qabsiifame
-   booda dhugaan kaffalama. */
-var GIFTS=[
- {id:"rose",icon:"🌹",name:"Ababa",cost:1},
- {id:"lion",icon:"🦁",name:"Leenca",cost:29999},
- {id:"redcar",icon:"🚗",name:"Makina Diimtuu",cost:7000},
- {id:"gg",icon:"👍",name:"GG",cost:1},
- {id:"icecream",icon:"🍦",name:"Ice Cream Cone",cost:1},
- {id:"baraka",icon:"🎵",name:"Baraka",cost:1},
- {id:"fingerheart",icon:"🫰",name:"Finger Heart",cost:5},
- {id:"heart",icon:"❤️",name:"Heart",cost:5},
- {id:"star",icon:"⭐",name:"Star",cost:10},
- {id:"globe",icon:"🌍",name:"Globe",cost:20},
- {id:"perfume",icon:"🌸",name:"Perfume",cost:20},
- {id:"doughnut",icon:"🍩",name:"Doughnut",cost:30},
- {id:"book",icon:"📚",name:"Kitaaba",cost:30},
- {id:"loveyou",icon:"💌",name:"Love You",cost:49},
- {id:"crown",icon:"👑",name:"Crown",cost:50},
- {id:"crane",icon:"🕊️",name:"Paper Crane",cost:99},
- {id:"handheart",icon:"🫶",name:"Hand Heart",cost:100},
- {id:"sunglasses",icon:"🕶️",name:"Sunglasses",cost:199},
- {id:"rocket",icon:"🚀",name:"Rocket",cost:200},
- {id:"corgi",icon:"🐶",name:"Corgi",cost:399},
- {id:"moneygun",icon:"💸",name:"Money Gun",cost:500},
- {id:"galaxy",icon:"🌌",name:"Galaxy",cost:1000},
- {id:"castle",icon:"🏰",name:"Castle",cost:2000},
- {id:"whale",icon:"🐋",name:"Whale",cost:5000},
- {id:"dragon",icon:"🐉",name:"Dragon",cost:5000},
- {id:"jet",icon:"✈️",name:"Private Jet",cost:10000},
- {id:"universe",icon:"🪐",name:"Baraka Universe",cost:20000}];
-var COIN_PACKS=[
- {coins:30,price:0.49},{coins:65,price:0.99},{coins:330,price:4.99},
- {coins:660,price:9.99},{coins:1320,price:19.99},{coins:3300,price:49.99},
- {coins:6600,price:99.99},{coins:16500,price:249.99}];
-var PAY_METHODS=[
- {id:"card",label:"💳 Kaardii (Card)"},
- {id:"gpay",label:"G Pay"},
- {id:"paypal",label:"PayPal"},
- {id:"mpesa",label:"📱 M-Pesa"},
- {id:"telebirr",label:"📱 Telebirr"}];
-function fmtNum(n){
-  n=Number(n||0);
-  return (Math.round(n*10)/10).toLocaleString("en-US");
-}
-function fmtPrice(p){return "$"+Number(p||0).toFixed(2)}
-function walletSave(){if(typeof ttSettingsSave==="function")ttSettingsSave()}
-function walletLog(kind,label,amount){
-  walletHist.unshift({t:Date.now(),kind:kind,label:label,amount:amount});
-  walletHist=walletHist.slice(0,30);
-  walletSave();
-  try{
-    if($("viewProfile").classList.contains("on"))renderProfile();
-  }catch(e){}
-}
-function giftById(id){
-  for(var i=0;i<GIFTS.length;i++)if(GIFTS[i].id===id)return GIFTS[i];
-  return GIFTS[0];
-}
-function floatGift(icon,cost,name,id){
-  /* Leenca fi Makina Diimtuu effect guddaa mataa isaanii qabu */
-  if(id==="lion"||id==="redcar")return;
-  var stage=$("liveStage");
-  if(Number(cost||0)>=100){
-    var big=document.createElement("div");
-    big.className="big-gift";
-    big.innerHTML='<span class="bg-ic">'+esc(icon)+'</span><b>'+
-      esc(name||myDisplayName)+' sent '+esc(icon)+' '+
-      esc(id?giftById(id).name:"Gift")+'!</b>';
-    stage.appendChild(big);
-    setTimeout(function(){big.remove()},3300);
-    return;
-  }
-  var g=document.createElement("span");
-  g.className="float-gift";g.textContent=icon;
-  g.style.right=(24+Math.random()*60)+"px";
-  stage.appendChild(g);
-  setTimeout(function(){g.remove()},2700);
-}
-/* --- Wallet / Balance akka TikTok --- */
-function openWallet(){
-  var hist=walletHist.length?walletHist.map(function(h){
-    var d=new Date(h.t||Date.now());
-    var when=d.toLocaleDateString("en-GB")+" "+
-      d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    var plus=Number(h.amount)>=0;
-    return '<div class="hist-row"><span class="grow"><b>'+esc(h.label)+'</b>'+
-      '<small>'+esc(when)+'</small></span>'+
-      '<span class="h-amt '+(plus?"plus":"minus")+'">'+(plus?"+":"")+
-      fmtNum(h.amount)+'</span></div>';
-  }).join("")
-  :'<p class="wallet-note">Amma seenaan hin jiru — Coins biti, gift ergi, '+
-   'seenaan kee asitti mul\'ata.</p>';
-  openTT("👛 Wallet",
-    '<div class="wallet-body">'+
-    '<div class="wallet-card"><span class="w-label">🪙 Coins</span>'+
-    '<b class="w-balance">'+fmtNum(coins)+'</b>'+
-    '<span class="w-sub">Gift bituuf coins fayyadami</span>'+
-    '<button class="w-recharge" type="button" data-tt="recharge">'+
-    'Get Coins · Recharge</button></div>'+
-    '<div class="wallet-diamonds"><span class="grow"><b>💎 Diamonds: '+
-    fmtNum(diamonds)+'</b><small>Gift siif ergamerraa argatta · '+
-    '🎁 Ergite: '+giftsSent+' · Siif ergeme: '+giftsReceived+'</small></span>'+
-    '<button type="button" data-tt="withdraw">Baafadhu</button></div>'+
-    '<button class="wallet-gift-btn" type="button" data-tt="gift-open">'+
-    '🎁 Kennaa LIVE keessatti ergi</button>'+
-    '<h4 class="wallet-h">🧾 Seenaa Wallet (Transactions)</h4>'+hist+
-    '<p class="wallet-note">Wallet bilbila kana irratti kuufama — Baraka '+
-    'cuftee deebitee yoo bante akkuma turetti jiraata. Kaffaltiin qarshii '+
-    'dhugaa amma hin banamne: Recharge yaalii dha, qarshii sirraa hin '+
-    'hir\'atu.</p></div>');
-}
-/* --- Get Coins / Recharge akka TikTok --- */
-function rechargeAmount(){
-  if(rechargeCustom>0)
-    return {coins:rechargeCustom,
-      price:Math.round(rechargeCustom/65*0.99*100)/100};
-  for(var i=0;i<COIN_PACKS.length;i++)
-    if(COIN_PACKS[i].coins===rechargeSel)return COIN_PACKS[i];
-  return COIN_PACKS[2];
-}
-function payLabel(){
-  for(var i=0;i<PAY_METHODS.length;i++)
-    if(PAY_METHODS[i].id===payMethod)return PAY_METHODS[i].label;
-  return PAY_METHODS[0].label;
-}
-function openRecharge(backTo){
-  if(backTo)walletReturn=backTo;
-  var amt=rechargeAmount();
-  openTT("🪙 Get Coins",
-    '<div class="wallet-body">'+
-    '<div class="recharge-bal"><span>Balance</span><b>🪙 '+
-    fmtNum(coins)+' Coins</b></div>'+
-    '<div class="pkg-grid">'+COIN_PACKS.map(function(pk){
-      return '<button class="pkg-opt'+
-        (!rechargeCustom&&rechargeSel===pk.coins?" sel":"")+
-        '" type="button" data-pkg="'+pk.coins+'">'+
-        '<span class="p-ic">🪙</span>'+fmtNum(pk.coins)+
-        '<small>'+fmtPrice(pk.price)+'</small></button>';
-    }).join("")+'</div>'+
-    '<h4 class="wallet-h">Custom</h4>'+
-    '<div class="custom-row">'+
-    '<input id="rechargeCustomInput" type="number" inputmode="numeric" '+
-    'min="1" max="1000000" placeholder="Coins hanga barbaaddu galchi" '+
-    'value="'+(rechargeCustom||"")+'" aria-label="Custom coins">'+
-    '<span id="customPrice">'+(rechargeCustom?fmtPrice(amt.price):"")+
-    '</span></div>'+
-    '<h4 class="wallet-h">💳 Kaffaltii (Payment method)</h4>'+
-    '<div class="pay-row">'+PAY_METHODS.map(function(pm){
-      return '<button type="button" data-pay="'+pm.id+'"'+
-        (payMethod===pm.id?' class="sel"':"")+'>'+esc(pm.label)+'</button>';
-    }).join("")+'</div>'+
-    '<p class="wallet-note">Kaffaltiin qarshii dhugaa amma hin banamne — '+
-    'Recharge kun yaalii dha, qarshii hin kaffaltu. Payment provider yoo '+
-    'wal qabsiifame booda dhugaan kaffalama.</p>'+
-    '<div class="recharge-foot"><span class="grow"><small>Total</small>'+
-    '<b id="rechargeTotal">'+fmtPrice(amt.price)+'</b></span>'+
-    '<button type="button" data-tt="recharge-confirm">Recharge</button>'+
-    '</div></div>');
-}
-$("ttBody").addEventListener("input",function(e){
-  if(e.target.id!=="rechargeCustomInput")return;
-  var v=parseInt(e.target.value,10);
-  rechargeCustom=(v>0)?Math.min(v,1000000):0;
-  var amt=rechargeAmount();
-  var total=$("rechargeTotal"),cp=$("customPrice");
-  if(total)total.textContent=fmtPrice(amt.price);
-  if(cp)cp.textContent=rechargeCustom?fmtPrice(amt.price):"";
-  document.querySelectorAll("[data-pkg]").forEach(function(el){
-    el.classList.toggle("sel",
-      !rechargeCustom&&Number(el.dataset.pkg)===rechargeSel);
-  });
-});
-function openRechargeConfirm(){
-  var amt=rechargeAmount();
-  openTT("🪙 Recharge Mirkaneessi",
-    '<div class="wallet-body">'+
-    '<div class="sum-row"><span>Coins</span><b>🪙 '+fmtNum(amt.coins)+
-    '</b></div>'+
-    '<div class="sum-row"><span>Gatii (Price)</span><b>'+
-    fmtPrice(amt.price)+'</b></div>'+
-    '<div class="sum-row"><span>Kaffaltii</span><b>'+esc(payLabel())+
-    '</b></div>'+
-    '<div class="sum-row"><span>Balance ammaa</span><b>🪙 '+
-    fmtNum(coins)+'</b></div>'+
-    '<div class="sum-row"><span>Balance booda</span><b>🪙 '+
-    fmtNum(coins+amt.coins)+'</b></div>'+
-    '<p class="wallet-note">Yaalii dha — qarshii dhugaa sirraa hin '+
-    'hir\'atu.</p>'+
-    '<div class="recharge-foot">'+
-    '<button class="ghost" type="button" data-tt="recharge-back">← Deebi\'i</button>'+
-    '<span class="grow"></span>'+
-    '<button type="button" data-tt="recharge-pay">✓ Mirkaneessi</button>'+
-    '</div></div>');
-}
-function payRecharge(){
-  var amt=rechargeAmount();
-  coins+=amt.coins;
-  walletLog("recharge","🪙 Recharge — "+fmtNum(amt.coins)+" Coins ("+
-    payLabel()+")",amt.coins);
-  rechargeCustom=0;
-  openTT("🪙 Get Coins",
-    '<div class="wallet-body"><div class="wallet-success">'+
-    '<span class="ws-ic">🪙</span>'+
-    '<h3>+'+fmtNum(amt.coins)+' Coins argatteetta!</h3>'+
-    '<p>Balance kee amma: 🪙 '+fmtNum(coins)+' Coins<br>'+
-    'Yaalii dha — qarshii dhugaa hin kaffalle.</p></div>'+
-    (walletReturn==="gift"
-      ?'<button class="wallet-gift-btn" type="button" data-tt="gift-open">'+
-       '🎁 Kennaa Ergi</button>'
-      :"")+
-    '<button class="w-recharge" type="button" data-tt="wallet">'+
-    '👛 Wallet Ilaali</button></div>');
-  toast("🪙 +"+fmtNum(amt.coins)+" Coins Wallet keetti dabalamaniiru");
-  if($("viewProfile").classList.contains("on"))renderProfile();
-}
-/* --- Gift panel akka TikTok: filadhu, Send tuqi --- */
-function openGiftSheet(){
-  var sel=giftById(selectedGiftId);
-  var list=GIFTS.filter(function(g){
-    if(giftFilter==="featured")
-      return ["rose","lion","redcar"].indexOf(g.id)>=0;
-    if(giftFilter==="small")return g.cost<=30;
-    if(giftFilter==="big")return g.cost>=100;
-    return true;
-  });
-  function chip(id,label){
-    return '<button type="button" data-gift-filter="'+id+'"'+
-      (giftFilter===id?' class="sel"':"")+'>'+label+'</button>';
-  }
-  openTT("🎁 Kennaa LIVE",
-    '<div class="gift-panel">'+
-    '<div class="gift-tabs"><button class="sel" type="button">🎁 Kennaa</button>'+
-    '<button type="button" data-tt="wallet">👛 Wallet</button>'+
-    '<span class="grow"></span><span class="gift-goal">🏆 '+giftsReceived+'/'+
-    ((typeof effLiveValue==="function")?effLiveValue("giftGoal",50):50)+
-    '</span></div>'+
-    '<div class="gift-filters">'+chip("all","Hunda")+
-    chip("featured","⭐ Ababa · Leenca · Makina")+
-    chip("small","🪙 Xixiqqoo")+chip("big","👑 Gurguddaa")+'</div>'+
-    '<div class="gift-grid">'+list.map(function(g){
-      return '<button class="gift-opt'+(g.id===selectedGiftId?" sel":"")+
-        (coins<g.cost?" poor":"")+'" type="button" data-gift-select="'+g.id+
-        '" aria-label="'+esc(g.name)+' — 🪙 '+g.cost+'">'+
-        '<span class="g-ic">'+g.icon+'</span>'+esc(g.name)+
-        '<small>🪙 '+fmtNum(g.cost)+'</small></button>';
-    }).join("")+'</div>'+
-    '<div class="gift-foot">'+
-    '<button class="gift-bal" type="button" data-tt="recharge-gift">🪙 '+
-    fmtNum(coins)+' <span>Recharge ›</span></button>'+
-    '<button class="gift-send" type="button" data-tt="gift-send">'+
-    sel.icon+' '+esc(sel.name)+' Ergi · 🪙 '+fmtNum(sel.cost)+
-    (giftCombo>1&&lastSentGiftId===sel.id
-      ?'<span class="gift-combo">x'+giftCombo+'</span>':"")+
-    '</button></div></div>',true);
-}
-function sendGift(id,keepSheet){
-  var gift=giftById(id);
-  if(!$("liveStage").classList.contains("on")){
-    closeTT();openLiveEntry();
-    toast("🎁 Kennaan LIVE keessatti ergama — LIVE seeni, 🎁 tuqiitii ergi");
-    return false}
-  if(typeof effLiveSetting==="function"&&!effLiveSetting("gifts")){
-    toast("🎁 Kennaan host cufeera");return false}
-  var minGift=(typeof effLiveValue==="function")?effLiveValue("minGift",1):1;
-  if(gift.cost<minGift){
-    toast("🪙 Kennaan xiqqaan 🪙"+minGift+" dha — kennaa guddaa filadhu");
-    return false}
-  if(coins<gift.cost){
-    toast("🪙 Coins hin geessu — dura Coins biti (Recharge)");
-    openRecharge("gift");
-    return false}
-  coins-=gift.cost;giftsSent++;
-  walletLog("gift","🎁 "+gift.icon+" "+gift.name+" ergite",-gift.cost);
-  if(typeof trackGifter==="function")trackGifter(myDisplayName,gift.cost);
-  if(typeof effLiveSetting!=="function"||effLiveSetting("giftFx"))
-    floatGift(gift.icon,gift.cost,myDisplayName,gift.id);
-  if(typeof effLiveSetting!=="function"||effLiveSetting("giftChat"))
-    liveChatAdd("Baraka","🎁 "+myDisplayName+" kennaa erge: "+gift.icon+" "+gift.name);
-  liveSend({type:"gift",name:myDisplayName,gift:gift.name,giftId:gift.id,
-    icon:gift.icon,cost:gift.cost});
-  if(typeof giftFxForGift==="function")
-    giftFxForGift(gift.id,myDisplayName);
-  if(keepSheet!==false)openGiftSheet();
-  toast("🎁 "+gift.icon+" "+gift.name+" ergemeera · 🪙 coins hafe: "+fmtNum(coins));
-  return true;
-}
-$("liveGiftBtn").addEventListener("click",function(){
-  if(typeof effLiveSetting==="function"&&!effLiveSetting("gifts")){
-    toast("🎁 Kennaan host cufeera");return}
-  openGiftSheet()});
-/* Kennaa effects: 🌹 Ababa rooba, 🚗 Makina Diimtuu fiiga,
-   🦁 Leenca mul'ata — gift ergamnaan screen irratti balali'a. */
-function giftFxShow(kind,name){
-  var fx=$("liveFx");if(!fx)return;
-  var who=name||myDisplayName;
-  function label(text){
-    var s=document.createElement("span");
-    s.className="fx-giftlabel";s.textContent=text;
-    fx.appendChild(s);
-    setTimeout(function(){s.remove()},3200);
-  }
-  if(kind==="rose"){
-    for(var i=0;i<26;i++){
-      var r=document.createElement("span");
-      r.className="fx-rose";r.textContent="🌹";
-      r.style.left=(Math.random()*94)+"%";
-      r.style.animationDelay=(Math.random()*1.1)+"s";
-      r.style.fontSize=(1.6+Math.random()*1.8)+"rem";
-      fx.appendChild(r);
-      (function(el){setTimeout(function(){el.remove()},4000)})(r);
-    }
-    label(who+" sent Rose 🌹 · Ababa");
-  }else if(kind==="redcar"){
-    var c=document.createElement("span");
-    c.className="fx-car";c.textContent="🚗💨";
-    fx.appendChild(c);
-    setTimeout(function(){c.remove()},3200);
-    label(who+" sent Makina Diimtuu 🚗");
-  }else if(kind==="lion"){
-    var l=document.createElement("div");
-    l.className="fx-lion";
-    l.innerHTML='<span class="fl-ic">🦁</span><b>'+
-      esc(who)+' sent Lion 🦁 · Leenca</b>';
-    fx.appendChild(l);
-    setTimeout(function(){l.remove()},3500);
-  }
-}
-function giftFxForGift(idOrName,name){
-  var map={rose:"rose",Ababa:"rose",redcar:"redcar",
-    "Makina Diimtuu":"redcar",lion:"lion",Leenca:"lion"};
-  var kind=map[idOrName];
-  if(kind)giftFxShow(kind,name);
-}
-
 /* --- Analytics abbaa + playlist chips --- */
 function playlistChipsHtml(){
   var names=Object.keys(playlists);
@@ -18974,14 +18298,13 @@ function analyticsHtml(){
     return Number(b.dataset.views||0)-Number(a.dataset.views||0)}).slice(0,6);
   var maxViews=top.length?Math.max(1,Number(top[0].dataset.views||0)):1;
   return '<section class="card join-card"><h3>📊 Analytics — To\'annoo Baraka</h3>'+
-    '<p>Video ilaaluu, like, yaada, qooduu fi kennaa LIVE — session kana qofa.</p>'+
+    '<p>Video ilaaluu, like, yaada fi qooduu — session kana qofa.</p>'+
     '<div class="owner-stats">'+
       '<div class="owner-stat"><b>'+views+'</b><span>👁 Ilaale</span></div>'+
       '<div class="owner-stat"><b>'+likedCards().length+'</b><span>❤️ Like</span></div>'+
       '<div class="owner-stat"><b>'+commentTotal+'</b><span>💬 Yaada</span></div>'+
       '<div class="owner-stat"><b>'+shares+'</b><span>🔗 Qoodame</span></div>'+
       '<div class="owner-stat"><b>'+saves+'</b><span>🔖 Favorites</span></div>'+
-      '<div class="owner-stat"><b>'+giftsReceived+'</b><span>🎁 Kennaa LIVE</span></div>'+
     '</div>'+
     (top.length?'<div class="analytics-chart">'+top.map(function(c){
       var v=Number(c.dataset.views||0);
@@ -18990,10 +18313,6 @@ function analyticsHtml(){
         Math.max(4,Math.round(v/maxViews*100))+'%"></i></span></div>';
     }).join("")+'</div>'
     :'<p class="hint" style="margin:12px 0 0">Amma video hin jiru — Reels galchi, analytics asitti mul\'ata.</p>')+
-    '<p class="hint" style="margin:12px 0 0">👛 Wallet: 🪙 '+fmtNum(coins)+
-    ' Coins · 💎 '+fmtNum(diamonds)+' Diamonds'+
-    ' · Kennaa ergite: '+giftsSent+' · Siif ergeme: '+giftsReceived+
-    '. Wallet bilbila kana irratti kuufama.</p>'+
     '</section>';
 }
 
