@@ -1,4 +1,4 @@
-/* Baraka service worker v10 */
+/* Baraka service worker v11 */
 self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim())});
 function icon(){var s=self.registration.scope||"";return s.endsWith("/assets/")?s+"baraka-icon-192.png":s+"icon-192.png"}
@@ -13,6 +13,9 @@ self.addEventListener("push",function(event){
   if(isChat){
    var visible=clients.find(c=>c.visibilityState==="visible");
    if(visible){try{visible.postMessage({type:"baraka-chat-message",data:data})}catch(e){} return;}
+  } else if(isVideo){
+   var vis=clients.find(c=>c.visibilityState==="visible");
+   if(vis){try{vis.postMessage({type:"baraka-video-push",data:data})}catch(e){} return;}
   } else {
    clients.forEach(c=>{try{c.postMessage({type:"baraka-call-push",data:data})}catch(e){}});
   }
