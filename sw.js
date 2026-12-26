@@ -1,4 +1,4 @@
-/* Baraka service worker v9 */
+/* Baraka service worker v10 */
 self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim())});
 function icon(){var s=self.registration.scope||"";return s.endsWith("/assets/")?s+"baraka-icon-192.png":s+"icon-192.png"}
@@ -9,10 +9,12 @@ self.addEventListener("push",function(event){
  var title=data.title||(isChat?"Baraka — Ergaa haaraa":"Baraka — Namni siif bilbilaa jira");
  var url=data.url||openUrl(isChat?("?chat="+(data.from_id||"")):"?call=1");
  event.waitUntil((async()=>{
+  var clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
   if(isChat){
-   var clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
    var visible=clients.find(c=>c.visibilityState==="visible");
    if(visible){try{visible.postMessage({type:"baraka-chat-message",data:data})}catch(e){} return;}
+  } else {
+   clients.forEach(c=>{try{c.postMessage({type:"baraka-call-push",data:data})}catch(e){}});
   }
   await self.registration.showNotification(title,{
    body:data.body||(isChat?"💬 Ergaa haaraa":"📞 Bilbila Baraka keessaa simi"),
