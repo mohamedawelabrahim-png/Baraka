@@ -4685,7 +4685,7 @@ var LANG_TEXT_EN={
 "Magaalaa ykn category jijjiiri, ykn barbaacha haqi.":"Change the city or category, or clear the search.",
 "Amma hojiin hin maxxanfamne.":"No jobs posted yet.",
 "➕ Hojii Maxxansi tuqiitii hojii jalqabaa maxxansi.":"Tap ➕ Post a Job and post the first job.",
-"💚 Baraka Signature — Haaraa":"💚 Baraka Signature — New",
+"💚 Baraka Signature":"💚 Baraka Signature",
 "Piano ho'aa + harmony — sagalee Baraka mataa isaa, Audio Call":
 "Warm piano + harmony — Baraka's own sound, Audio Call",
 "Motif Baraka ifaa ol'aanaa — Video Call adda beekama":
@@ -4694,10 +4694,6 @@ var LANG_TEXT_EN={
 "A short beautiful ding — a Baraka message is known at once",
 "Sagalee warabameef — motif Baraka garagalee, adda beekama":
 "For voice messages — the Baraka motif turned around",
-"💚 Sagalee Bareedduu":"💚 Beautiful Sounds","👶 Babyish — Sagalee Daa'imaa":"👶 Babyish — Baby Sounds",
-"🌸 Bareedduu Dabalataa":"🌸 More Beautiful Sounds","🔇 Callisa":"🔇 Silent",
-"Callisa":"Silent","Sagalee hin jiru — vibrate qofa":"No sound — vibration only",
-"Baraka Bareedduu":"Beautiful Baraka","Daa'ima Bareedduu":"Beautiful Baby",
 "Ergaa (Message)":"Message","Sagalee warabame (Voice)":"Voice message"
 };
 Object.assign(LANG_TEXT_EN,{
@@ -10457,18 +10453,7 @@ var TONE_PARTIALS={
   /* Piano ho'aa: fundamental cimaa, harmonic laafaa — beep miti */
   piano:[[1,1],[2,.30],[3,.11],[4.01,.045]],
   /* Pad harmony: laafaa, dheeraa, duuba melody jiraata */
-  pad:[[1,1],[2,.16],[3,.045]],
-  marimba:[[1,1],[2,.14],[3.9,.34],[9.8,.05]],
-  bell:[[1,1],[2.76,.34],[5.4,.12]],
-  kalimba:[[1,1],[4.2,.18],[8.1,.04]],
-  warm:[[1,1],[2,.26],[3,.09]],
-  /* Babyish: sanduuqa muuziqaa (music box) — sagalee xiqqaa
-     ifaa, daa'imaa fakkaatu */
-  musicbox:[[1,1],[3,.22],[6.2,.10],[9.5,.04]],
-  xylo:[[1,1],[3.9,.42],[9,.08]],
-  harp:[[1,1],[2,.38],[3,.16],[4,.06]],
-  flute:[[1,1],[2,.12],[3,.03]],
-  glass:[[1,1],[2.4,.28],[4.1,.14],[6.8,.05]]};
+  pad:[[1,1],[2,.16],[3,.045]]};
 var BARAKA_TONES=[
  /* --- 💚 Baraka Signature: sagalee Baraka mataa isaa ---
     Motif "Ba-ra-ka" (note 3 ol ka'u) piano ho'aa + pad
@@ -10477,7 +10462,7 @@ var BARAKA_TONES=[
     dhaga'amu — nama dhaga'u hundi "Baraka dha" jedha.
     chords: [jalqaba, dheerina, vol, [freq...]] pad dha. */
  {id:"signature",icon:"💚",name:"Baraka Signature",kind:"piano",loop:4.8,
-  group:"💚 Baraka Signature — Haaraa",
+  group:"💚 Baraka Signature",
   sub:"Piano ho'aa + harmony — sagalee Baraka mataa isaa, Audio Call",
   notes:[[587.33,0,.92,.95],[493.88,.32,.80,.85],[783.99,.64,.98,1.10],
    [659.25,1.28,.86,.90],[587.33,1.60,.80,.85],[493.88,1.92,.86,1.00],
@@ -10513,185 +10498,7 @@ var BARAKA_TONES=[
   notes:[[783.99,0,.92,.75],[659.25,.20,.85,.70],[523.25,.40,.90,.85],
    [659.25,.68,.96,1.00]],
   chords:[[0,1.65,.09,[130.81,329.63,392.00,523.25]]],
-  ding:[[783.99,0],[523.25,.18],[659.25,.36]]},
- {id:"baraka",icon:"💚",name:"Baraka Bareedduu",kind:"marimba",loop:3.4,
-  group:"💚 Sagalee Bareedduu",
-  sub:"Marimba miidhagaa — sagalee Baraka mataa isaa",
-  notes:[[1318.51,0,.95,.70],[1046.50,.20,.78,.60],[783.99,.40,.72,.55],
-   [1046.50,.60,.82,.60],[1318.51,.80,.95,.70],[1567.98,1.00,1,.75],
-   [1760.00,1.20,1,.80],[1567.98,1.40,.88,.70],[1318.51,1.60,.82,.65],
-   [1174.66,1.80,.78,.65],[1318.51,2.00,1,1.25],[1046.50,2.50,.55,.80]],
-  ding:[[1174.66,0],[1760,.14]]},
- {id:"barii",icon:"🌅",name:"Barii Ganamaa",kind:"bell",loop:3.6,
-  sub:"Bell laafaa — ganama ifaa fakkaatu",
-  notes:[[659.25,0,.80,.70],[783.99,.24,.85,.70],[1046.50,.48,.95,.80],
-   [1318.51,.76,1,.90],[1174.66,1.08,.85,.70],[1046.50,1.32,.80,.70],
-   [880.00,1.56,.75,.65],[1046.50,1.84,.95,1.10],[783.99,2.40,.55,.80],
-   [1318.51,2.72,.70,1.00]],
-  ding:[[659.25,0],[1046.50,.16],[1318.51,.32]]},
- {id:"rooba",icon:"🌧️",name:"Rooba Laafaa",kind:"kalimba",loop:3.4,
-  sub:"Kalimba suuta — rooba xiqqaa fakkaatu",
-  notes:[[1760.00,0,.85,.65],[1318.51,.18,.80,.60],[1046.50,.36,.78,.60],
-   [880.00,.58,.72,.60],[1318.51,.82,.88,.65],[1174.66,1.00,.82,.60],
-   [987.77,1.18,.78,.60],[783.99,1.40,.70,.65],[880.00,1.68,.78,.70],
-   [1046.50,1.92,.85,.75],[1318.51,2.20,.95,1.15]],
-  ding:[[1760.00,0],[1318.51,.15],[1046.50,.30]]},
- {id:"urjii",icon:"✨",name:"Urjii Halkanii",kind:"bell",loop:3.8,
-  sub:"Bell ol'aanaa — urjii calaqqisu fakkaatu",
-  notes:[[1567.98,0,.95,1.00],[1318.51,.42,.82,.90],[1760.00,.84,1,1.00],
-   [1567.98,1.34,.85,.90],[1318.51,1.76,.78,.85],[1174.66,2.10,.72,.80],
-   [1318.51,2.52,.95,1.25],[987.77,3.05,.50,.85]],
-  ding:[[1567.98,0],[1318.51,.22]]},
- {id:"laga",icon:"🌊",name:"Laga Nagaa",kind:"warm",loop:3.8,
-  sub:"Sagalee ho'aa gadi aanaa — nagaa fi tasgabbii",
-  notes:[[523.25,0,.90,.95],[392.00,.30,.75,.85],[659.25,.60,.88,.90],
-   [783.99,.90,.92,.90],[880.00,1.24,.95,.95],[783.99,1.54,.85,.85],
-   [659.25,1.84,.80,.85],[587.33,2.14,.75,.80],[523.25,2.50,.92,1.25],
-   [659.25,3.05,.55,.85]],
-  ding:[[523.25,0],[783.99,.18]]},
- {id:"gammachuu",icon:"🎉",name:"Gammachuu",kind:"marimba",loop:3.4,
-  sub:"Marimba gammachuu — saffisaa fi ifaa",
-  notes:[[1046.50,0,.88,.55],[1318.51,.16,.92,.55],[1567.98,.32,1,.60],
-   [1318.51,.52,.85,.55],[1760.00,.68,1,.65],[1567.98,.88,.92,.60],
-   [1318.51,1.08,.85,.55],[1174.66,1.28,.80,.55],[1318.51,1.52,.92,.60],
-   [1567.98,1.72,.98,.65],[1760.00,1.96,1,.70],[1567.98,2.20,.88,.65],
-   [1318.51,2.48,.95,1.00]],
-  ding:[[1046.50,0],[1318.51,.13],[1567.98,.26]]},
- {id:"warqee",icon:"👑",name:"Warqee",kind:"bell",loop:3.6,
-  sub:"Chime warqee fakkaatu — kabajaa fi miidhagina",
-  notes:[[1318.51,0,.95,.90],[987.77,.26,.82,.80],[830.61,.52,.78,.80],
-   [987.77,.82,.85,.85],[1318.51,1.12,1,.95],[1479.98,1.48,.95,.90],
-   [1318.51,1.84,.88,.85],[987.77,2.16,.78,.80],[880.00,2.42,.72,.75],
-   [987.77,2.66,.80,.80],[1318.51,2.94,.95,1.05]],
-  ding:[[1318.51,0],[987.77,.18],[1318.51,.38]]},
- {id:"nagaa",icon:"🕊️",name:"Nagaa",kind:"kalimba",loop:3.8,
-  sub:"Kalimba laafaa — suuta, nagaa, tasgabbaa'aa",
-  notes:[[880.00,0,.85,.90],[1046.50,.34,.90,.90],[1318.51,.68,.95,1.00],
-   [1174.66,1.06,.85,.90],[1046.50,1.40,.82,.85],[880.00,1.78,.78,.85],
-   [783.99,2.12,.70,.80],[880.00,2.50,.90,1.25],[1046.50,3.05,.55,.85]],
-  ding:[[880.00,0],[1046.50,.20]]},
- /* --- 👶 Babyish: sagalee daa'imaa miidhagaa, music box --- */
- {id:"daaima",icon:"👶",name:"Daa'ima Bareedduu",kind:"musicbox",loop:3.8,
-  group:"👶 Babyish — Sagalee Daa'imaa",
-  sub:"Music box miidhagaa — daa'imaa fakkaatu, laafaa",
-  notes:[[1318.51,0,.90,.80],[1567.98,.28,.95,.80],[1760.00,.56,1,.85],
-   [1567.98,.84,.90,.80],[1318.51,1.12,.88,.80],[1174.66,1.40,.82,.75],
-   [1318.51,1.68,.95,1.05],[1046.50,2.24,.65,.80],[1318.51,2.52,.88,1.10]],
-  ding:[[1318.51,0],[1760.00,.16]]},
- {id:"sanduuqa",icon:"🎁",name:"Sanduuqa Muuziqaa",kind:"musicbox",loop:4.3,
-  sub:"Music box waltz suuta — sanduuqa daa'imaa fakkaatu",
-  notes:[[1046.50,0,.85,.75],[1318.51,.26,.90,.75],[1567.98,.52,.95,.80],
-   [1760.00,.84,1,.85],[1567.98,1.10,.90,.75],[1318.51,1.36,.85,.75],
-   [1396.91,1.68,.92,.80],[1760.00,1.94,.98,.85],[1567.98,2.20,.90,.80],
-   [1318.51,2.52,.85,.75],[1174.66,2.78,.80,.75],[1046.50,3.04,.92,1.10]],
-  ding:[[1046.50,0],[1567.98,.18]]},
- {id:"hirriba",icon:"🧸",name:"Hirriba Daa'imaa",kind:"flute",loop:4.4,
-  sub:"Sagalee hirribaa laafaa — suuta, nagaa, daa'imaaf",
-  notes:[[880.00,0,.85,1.00],[1046.50,.42,.90,1.00],[1318.51,.84,.95,1.05],
-   [1174.66,1.30,.85,.95],[1046.50,1.72,.82,.95],[880.00,2.14,.80,.95],
-   [783.99,2.56,.72,.90],[880.00,3.00,.90,1.30]],
-  ding:[[880.00,0],[1318.51,.24]]},
- {id:"kolfa",icon:"😊",name:"Kolfa Daa'imaa",kind:"xylo",loop:3.6,
-  sub:"Xylophone gammachuu — kolfa daa'imaa fakkaatu",
-  notes:[[1567.98,0,.92,.42],[1567.98,.20,.88,.42],[1760.00,.40,1,.50],
-   [1567.98,.72,.88,.42],[1318.51,.92,.85,.42],[1174.66,1.22,.82,.42],
-   [1318.51,1.42,.88,.45],[1567.98,1.64,.95,.50],[1760.00,1.96,1,.55],
-   [1567.98,2.28,.90,.50],[1318.51,2.56,.92,.85]],
-  ding:[[1567.98,0],[1760.00,.14],[1567.98,.28]]},
- {id:"abjuu",icon:"🌙",name:"Abjuu Miidhagaa",kind:"musicbox",loop:4.3,
-  sub:"Music box abjuu — halkan laafaa, daa'imaa fakkaatu",
-  notes:[[1760.00,0,.92,.90],[1567.98,.34,.85,.85],[1318.51,.68,.88,.85],
-   [1174.66,1.02,.80,.80],[1318.51,1.36,.88,.85],[1567.98,1.74,.92,.90],
-   [1318.51,2.12,.82,.85],[1046.50,2.50,.78,.85],[1318.51,2.92,.90,1.15]],
-  ding:[[1760.00,0],[1318.51,.20]]},
- {id:"simbirroo",icon:"🐣",name:"Simbirroo Xiqqoo",kind:"xylo",loop:3.4,
-  sub:"Sagalee simbirroo xiqqoo — chirp miidhagaa saffisaa",
-  notes:[[1760.00,0,.90,.38],[1975.53,.14,.95,.38],[1760.00,.28,.88,.42],
-   [1567.98,.56,.88,.38],[1760.00,.70,.92,.38],[1567.98,.84,.85,.45],
-   [1318.51,1.14,.85,.50],[1567.98,1.40,.92,.55],[1760.00,1.72,1,.65],
-   [1567.98,2.08,.88,.55],[1318.51,2.40,.90,.90]],
-  ding:[[1760.00,0],[1975.53,.13],[1760.00,.26]]},
- /* --- 🌸 Bareedduu dabalataa: harp, flute, glass, warm --- */
- {id:"aduu",icon:"☀️",name:"Aduu Ganamaa",kind:"harp",loop:3.6,
-  group:"🌸 Bareedduu Dabalataa",
-  sub:"Harp ol ka'u — aduu ganamaa ifaa fakkaatu",
-  notes:[[523.25,0,.82,.70],[659.25,.18,.86,.70],[783.99,.36,.90,.72],
-   [1046.50,.54,.94,.78],[1318.51,.72,.98,.85],[1567.98,.92,1,.90],
-   [1760.00,1.16,.95,.85],[1567.98,1.44,.88,.80],[1318.51,1.72,.85,.80],
-   [1046.50,2.04,.88,.85],[1318.51,2.40,.92,1.05]],
-  ding:[[783.99,0],[1318.51,.16]]},
- {id:"jia",icon:"🌕",name:"Ji'a Guutuu",kind:"glass",loop:4.6,
-  sub:"Glass laafaa — ji'a halkanii tasgabbaa'aa",
-  notes:[[880.00,0,.88,.95],[1318.51,.40,.95,1.00],[1046.50,.84,.85,.90],
-   [987.77,1.24,.80,.85],[880.00,1.64,.82,.90],[783.99,2.04,.74,.85],
-   [880.00,2.48,.88,.95],[1046.50,2.92,.80,.90],[880.00,3.36,.85,1.00]],
-  ding:[[880.00,0],[1318.51,.22]]},
- {id:"bakkalcha",icon:"⭐",name:"Bakkalcha",kind:"bell",loop:3.8,
-  sub:"Bell calaqqisu — bakkalcha samii fakkaatu",
-  notes:[[1567.98,0,.95,.85],[1318.51,.36,.85,.80],[1975.53,.72,1,.90],
-   [1760.00,1.12,.92,.85],[1567.98,1.48,.88,.80],[1318.51,1.84,.82,.80],
-   [1174.66,2.20,.78,.78],[1318.51,2.60,.95,1.10]],
-  ding:[[1567.98,0],[1975.53,.18]]},
- {id:"dambalii",icon:"🐚",name:"Dambalii Galaanaa",kind:"warm",loop:3.8,
-  sub:"Sagalee ho'aa dambalii — galaana suuta fakkaatu",
-  notes:[[523.25,0,.88,.85],[783.99,.30,.90,.85],[659.25,.60,.82,.80],
-   [880.00,.90,.92,.88],[783.99,1.22,.86,.82],[659.25,1.52,.80,.80],
-   [587.33,1.84,.76,.78],[783.99,2.14,.88,.85],[1046.50,2.48,.95,1.05],
-   [783.99,3.00,.60,.80]],
-  ding:[[523.25,0],[880.00,.18]]},
- {id:"qilleensa",icon:"🍃",name:"Qilleensa Laafaa",kind:"flute",loop:3.6,
-  sub:"Flute laafaa — qilleensa baala keessa fakkaatu",
-  notes:[[1174.66,0,.86,.75],[1318.51,.24,.90,.75],[1567.98,.48,.95,.80],
-   [1760.00,.74,1,.85],[1567.98,1.04,.90,.78],[1318.51,1.30,.85,.75],
-   [1174.66,1.56,.80,.72],[1318.51,1.84,.88,.80],[1567.98,2.14,.92,.85],
-   [1318.51,2.52,.88,1.00]],
-  ding:[[1174.66,0],[1567.98,.16]]},
- {id:"abaaboo",icon:"🌸",name:"Abaaboo",kind:"harp",loop:4.1,
-  sub:"Harp abaaboo — miidhagina laafaa fi ifaa",
-  notes:[[698.46,0,.85,.80],[880.00,.26,.90,.80],[1046.50,.52,.94,.85],
-   [1396.91,.80,1,.90],[1318.51,1.12,.90,.82],[1174.66,1.40,.85,.80],
-   [1046.50,1.68,.86,.80],[880.00,1.96,.80,.78],[698.46,2.26,.82,.82],
-   [880.00,2.58,.88,.85],[1046.50,2.92,.92,1.00]],
-  ding:[[880.00,0],[1396.91,.18]]},
- {id:"bunaa",icon:"☕",name:"Bunaa",kind:"marimba",loop:3.4,
-  sub:"Marimba ho'aa — bunaa waliin gammachuu",
-  notes:[[440.00,0,.88,.60],[523.25,.22,.90,.60],[659.25,.44,.94,.65],
-   [880.00,.78,1,.70],[783.99,.95,.88,.60],[659.25,1.18,.85,.60],
-   [587.33,1.50,.82,.60],[659.25,1.72,.88,.65],[440.00,2.05,.90,.85],
-   [659.25,2.40,.70,.75]],
-  ding:[[523.25,0],[880.00,.15]]},
- {id:"caffee",icon:"🌿",name:"Caffee Magariisa",kind:"kalimba",loop:3.6,
-  sub:"Kalimba magariisa — caffee haaraa fakkaatu",
-  notes:[[659.25,0,.86,.70],[783.99,.26,.90,.70],[987.77,.52,.94,.75],
-   [1318.51,.80,1,.85],[1174.66,1.12,.88,.75],[987.77,1.40,.85,.72],
-   [783.99,1.68,.80,.70],[880.00,1.98,.86,.75],[987.77,2.26,.90,.78],
-   [1318.51,2.60,.95,1.00]],
-  ding:[[659.25,0],[1318.51,.18]]},
- {id:"tulluu",icon:"⛰️",name:"Tulluu Ol'aanaa",kind:"warm",loop:4.1,
-  sub:"Sagalee gadi irraa ol — tulluu guddaa fakkaatu",
-  notes:[[392.00,0,.88,.80],[493.88,.30,.90,.80],[587.33,.60,.92,.82],
-   [783.99,.90,.95,.88],[987.77,1.22,.98,.90],[1174.66,1.56,1,.92],
-   [1567.98,1.92,1,.95],[1479.98,2.28,.90,.85],[1174.66,2.60,.85,.82],
-   [783.99,2.96,.88,.95]],
-  ding:[[392.00,0],[783.99,.20]]},
- {id:"jaalala",icon:"❤️",name:"Jaalala",kind:"harp",loop:4.2,
-  sub:"Harp jaalalaa — ho'aa, laafaa, miidhagaa",
-  notes:[[1046.50,0,.90,.85],[880.00,.32,.85,.80],[698.46,.64,.80,.78],
-   [880.00,.96,.88,.82],[1046.50,1.28,.94,.88],[1318.51,1.64,1,.92],
-   [1174.66,2.00,.88,.82],[1046.50,2.32,.86,.80],[880.00,2.64,.82,.80],
-   [1046.50,3.00,.90,.95]],
-  ding:[[880.00,0],[1046.50,.18]]},
- {id:"ifaa",icon:"💡",name:"Ifa Baraka",kind:"glass",loop:3.9,
-  sub:"Glass ifaa — ifa Baraka calaqqisu fakkaatu",
-  notes:[[1046.50,0,.90,.70],[1318.51,.20,.94,.72],[1567.98,.40,.98,.78],
-   [2093.00,.62,1,.90],[1975.53,.92,.92,.80],[1567.98,1.20,.88,.75],
-   [1760.00,1.48,.92,.80],[1567.98,1.76,.86,.75],[1318.51,2.04,.85,.75],
-   [1567.98,2.34,.92,.85],[1046.50,2.72,.80,.95]],
-  ding:[[1046.50,0],[2093.00,.16]]},
- {id:"callisa",icon:"🔇",name:"Callisa",kind:"marimba",loop:3.4,
-  group:"🔇 Callisa",
-  sub:"Sagalee hin jiru — vibrate qofa",
-  notes:[],ding:[]}];
+  ding:[[783.99,0],[523.25,.18],[659.25,.36]]}];
 var TONE_KINDS={
   audio:{icon:"📞",label:"Audio Call",def:"signature"},
   video:{icon:"🎥",label:"Video Call",def:"signature-video"},
@@ -10730,7 +10537,7 @@ function playToneChords(tone,vol,until){
 }
 function playBarakaTone(tone,vol,short){
   if(!tone)return;
-  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.marimba;
+  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.piano;
   if(short){
     playToneChords(tone,vol,.05);
     (tone.ding||[]).forEach(function(n,i){
@@ -10758,7 +10565,7 @@ function playBarakaTone(tone,vol,short){
    Dheerinna (ms) deebisa, preview timer isa fayyadama. */
 function playChatTone(kind,tone,vol){
   if(!tone||!tone.notes||!tone.notes.length)return 0;
-  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.marimba;
+  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.piano;
   var head=tone.notes.filter(function(n){return n[1]<=1.25});
   if(!head.length)head=tone.notes.slice(0,3);
   playToneChords(tone,vol,.05);
@@ -13290,7 +13097,7 @@ function ringFallbackUrl(tone){
   v.setUint16(34,16,true);wstr(36,"data");
   v.setUint32(40,n*2,true);
   var notes=tone.notes||[],
-      parts=(TONE_PARTIALS[tone.kind]||TONE_PARTIALS.marimba).slice(0,3),
+      parts=(TONE_PARTIALS[tone.kind]||TONE_PARTIALS.piano).slice(0,3),
       padParts=TONE_PARTIALS.pad.slice(0,2),
       dry=new Float32Array(n);
   function envAt(dt,dur,sustain){
@@ -17692,10 +17499,10 @@ function applyBlockedCards(){
         if(typeof s.tones[k]==="string"&&
            BARAKA_TONES.some(function(t){return t.id===s.tones[k]}))
           ttSettings.tones[k]=s.tones[k]});
-      /* Baraka Signature haaraa: filannoo durii al tokko
-         Signature tti jijjiirama akka sagaleen haaraan
-         battalumatti dhaga'amu. Tone durii tarree keessa
-         jiru — Settings irraa deebi'anii filachuu danda'u. */
+      /* Baraka Signature qofa: ring tone durani hundi
+         haqamaniiru. Filannoon durii kuufame gubbaa
+         BARAKA_TONES keessa waan hin jirreef ni bada,
+         Signature default ta'ee dhaga'ama. */
       if(!(data.toneVersion>=2)){
         ttSettings.tones={audio:"signature",
           video:"signature-video",message:"signature-message",
@@ -18797,10 +18604,9 @@ function openTonePicker(kind){
   if(!TONE_KINDS[kind])kind="audio";
   var meta=TONE_KINDS[kind],sel=toneChoiceId(kind);
   var html='<div class="tone-list">'+
-    '<p class="tone-note">💚 Baraka Signature haaraa gubbaa jira — '+
+    '<p class="tone-note">💚 Baraka Signature qofa — '+
     'sagalee Baraka mataa isaa: Audio, Video, Ergaa fi Voice '+
-    'adda adda dhaga\'amu. 🎵 Ring tone bareedduu '+
-    (BARAKA_TONES.length-1)+' jira — babyish dabalatee. '+
+    'adda adda dhaga\'amu. '+
     'Tuqi — sagaleen battalumatti '+
     'dhaga\'ama, filannoon kuufama ✓ Ergaan/voice yoo dhufu '+
     'sagalee kana sirriitti dhageessa (Baraka banamee yoo '+
