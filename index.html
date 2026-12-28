@@ -3996,7 +3996,7 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
         <div class="ls-actions" id="liveInviteActions">
           <a class="invite-wa" id="liveInviteWa" href="https://wa.me/"
             target="_blank" rel="noopener">💬 WhatsApp dhaan Ergi</a>
-          <button class="invite-copy" id="liveInviteCopy" type="button">📋 Linkii Kopii Godhi</button>
+          <button class="invite-copy" id="liveInviteCopy" type="button">📋 LIVE Afeeraa Kopii Godhi</button>
           <button class="invite-share" id="liveInviteShare" type="button">↗ Qoodi…</button>
         </div>
         <div class="ls-actions">
@@ -4447,7 +4447,9 @@ liveChatPh:"اكتب تعليقاً…",liveEnd:"إنهاء"}};
    filatame asitti hiikama; ergaan namaa, maqaan, caption fi
    kitaabni hin tuqaman. */
 var LANG_TEXT_EN={
-"Deebi'i":"Back","← Deebi'i":"← Back","Cufi":"Close","Dhiisi":"Cancel",
+"Deebi'i":"Back","Mirkaneessi — haqi":"Confirm — delete",
+"🗑 Account kee lama ta'eera — isa lammaffaa haqi.":"🗑 Your account became two — delete the second one.",
+"← Deebi'i":"← Back","Cufi":"Close","Dhiisi":"Cancel",
 "Ergi":"Send","Seeni":"Log in","➡️ Seeni":"➡️ Log in","✅ Account Uumi":"✅ Create account",
 "Account uumi":"Create account","Account hin qabduu?":"Don't have an account?",
 "Account qabdaa?":"Already have an account?","📱 Bilbila":"📱 Phone",
@@ -4591,7 +4593,7 @@ var LANG_TEXT_EN={
 "🔎 Hiriyaa barbaadi…":"🔎 Search friends…",
 "↗ Qooduun host cufeera — guest ilaaluu qofa dandeessa.":
 "↗ The host turned sharing off — guests can only watch.",
-"📋 Linkii Kopii Godhi":"📋 Copy link","↗ Qoodi…":"↗ Share…",
+"📋 LIVE Afeeraa Kopii Godhi":"📋 Copy LIVE invite","↗ Qoodi…":"↗ Share…",
 "👥 Guest ilaali / seensisi":"👥 View / admit guests","Afeeraa LIVE Baraka":"Baraka LIVE invite",
 "🛡 Eegumsa Account":"🛡 Account Protection","Profile sirreessi":"Edit profile",
 "Dabalameera ✓":"Added ✓","Hin dabalamne":"Not added","QR code profile":"Profile QR code",
@@ -6423,6 +6425,29 @@ function isBarakaOwner(){
   var handle=String((typeof sbHandle!=="undefined"&&sbHandle)||"")
     .replace(/^@/,"").trim().toLowerCase();
   return handle===BARAKA_OWNER_HANDLE;
+}
+/* Account lama ta'e (duplicate): maqaa abbaa Baraka qabu garuu
+   account sirrii (@mohamedawelabrahim_49ca) hin taane. Kan
+   qalam tuqame qofa — account sirrii fi namoonni biroo
+   (Abdi, Sha Al...) hin tuqaman. Abbaa qofaaf: tarree
+   afeeraa LIVE / Chat / search keessaa ni dhokata, Website
+   Koo keessatti 🗑 Delete dhaan haqama. */
+function normPersonName(n){
+  return String(n||"").toLowerCase()
+    .replace(/[^a-z0-9]+/g," ").trim();
+}
+function isOwnerDuplicateProfile(p){
+  if(!p||!p.id||!isBarakaOwner())return false;
+  var me=(typeof sbUser!=="undefined"&&sbUser)?sbUser.id:"";
+  if(me&&String(p.id)===String(me))return false;
+  var handle=String(p.handle||"").replace(/^@/,"").trim().toLowerCase();
+  if(handle===BARAKA_OWNER_HANDLE)return false;
+  var name=normPersonName(p.name);
+  if(!name)return false;
+  if(/^mohamedawel (abraham|abrahim)$/.test(name))return true;
+  var mine=normPersonName(
+    (typeof myDisplayName!=="undefined")?myDisplayName:"");
+  return !!mine&&mine!=="keessummaa baraka"&&name===mine;
 }
 function syncOwnerAccess(){
   /* Owner hin taaneef mallattoo Website Koo hunda haqi: fuula
@@ -9955,6 +9980,7 @@ function renderLiveFriendList(){
   var q=($("liveInviteSearch").value||"").trim().toLowerCase();
   var list=(typeof barakaContacts!=="undefined"?barakaContacts:[]).filter(
     function(c){
+      if(isOwnerDuplicateProfile(c))return false;
       return !q||contactName(c).toLowerCase().indexOf(q)>=0||
         contactHandle(c).toLowerCase().indexOf(q)>=0});
   list=list.slice().sort(function(a,b){
@@ -11415,7 +11441,8 @@ async function loadContacts(force){
       .order("name",{ascending:true}).limit(200);
     if(res.error)throw res.error;
     barakaContacts=(res.data||[]).filter(function(p){
-      return p&&p.id&&p.id!==myCallId()});
+      return p&&p.id&&p.id!==myCallId()&&
+        !isOwnerDuplicateProfile(p)});
     contactsState="done";
   }catch(e){contactsState="error"}
   contactsLoading=false;renderContacts();
@@ -15975,7 +16002,7 @@ var OT={
   refreshed:"✓ Fuulli to'annoo website keetii haaromeera",codeCopied:"✓ Koodiin copy ta'eera",webOn:"🌐 Website: banameera",
   webTitle:"🌐 Website Kee — Baraka",
   webSub:"Kun website dhunfaa keetii ti, akka TikTok, Facebook, WhatsApp, imo fi YouTube website mataa isaanii qaban. Linkii kana namootaaf ergi — namni banuun Baraka seena, app bilbila isaa irratti buufata. Ati fuula kana keessaa Baraka to'atta.",
-  webOpen:"🌐 Website Bani",webCopy:"📋 Linkii Copy Godhi",
+  webOpen:"🌐 Website Bani",webCopy:"📋 Website Copy Godhi",
   webCopied:"✓ Linkiin website keetii copy ta'eera — namootaaf ergi",
   serverTitle:"🗄 Server Baraka — Namoota fi Video",
   serverSub:"Lakkoofsi kun server Baraka irraa kallattiin dhufa.",
@@ -16025,7 +16052,7 @@ var OT={
   refreshed:"✓ Your website control page refreshed",codeCopied:"✓ Code copied",webOn:"🌐 Website: online",
   webTitle:"🌐 Your Website — Baraka",
   webSub:"This is your own website, like TikTok, Facebook, WhatsApp, imo and YouTube have their own websites. Send this link to people — whoever opens it enters Baraka and can install the app on their phone. You control Baraka from this page.",
-  webOpen:"🌐 Open Website",webCopy:"📋 Copy Link",
+  webOpen:"🌐 Open Website",webCopy:"📋 Copy Website",
   webCopied:"✓ Your website link is copied — send it to people",
   serverTitle:"🗄 Baraka Server — People and Videos",
   serverSub:"These numbers come directly from the Baraka server.",
@@ -16410,9 +16437,124 @@ function pfPeopleListHtml(st){
       'Maqaa barreessitee barbaadi.</p>';
   return html;
 }
+/* 🗑 Account lama ta'e haquu — abbaa qofa (Website Koo →
+   👥 Namoota). Kan qalam tuqame qofa: maqaa kee qaba garuu
+   @handle sirrii hin taane. Account kee sirrii fi namoonni
+   biroo hin tuqaman. Delete tuqnaan server irraa haqama;
+   hayyamni (RLS) yoo dhorke, account sun dhorkamee (ban)
+   tarree hunda keessaa dhokata, SQL copy godhamee Supabase
+   keessatti run gochuun guutummaatti haqama. */
+function dupDeleteSql(id){
+  var safe=/^[0-9a-fA-F-]{36}$/.test(String(id||""))?String(id):"";
+  return [
+  "-- Account lama (duplicate) haquu — isa lammaffaa qofa.",
+  "-- Account sirrii (@"+BARAKA_OWNER_HANDLE+") hin tuqamu.",
+  "drop policy if exists \"baraka owner delete profiles\"",
+  "  on public.profiles;",
+  "create policy \"baraka owner delete profiles\"",
+  "  on public.profiles for delete to authenticated using (",
+  "    handle <> '"+BARAKA_OWNER_HANDLE+"'",
+  "    and lower(trim(name)) in",
+  "      ('mohamedawel abraham','mohamedawel abrahim')",
+  "    and exists (",
+  "      select 1 from public.profiles p",
+  "      where p.id = auth.uid()",
+  "        and p.handle = '"+BARAKA_OWNER_HANDLE+"'));",
+  "grant delete on public.profiles to authenticated;",
+  safe?("delete from public.profiles where id = '"+safe+"'"):
+       "-- id duplicate asitti galchi",
+  "  and handle <> '"+BARAKA_OWNER_HANDLE+"';"].join("\n");
+}
+function pfDuplicateHtml(st){
+  var dups=ownerServer.people.filter(isOwnerDuplicateProfile);
+  if(!dups.length)return "";
+  var rows=dups.map(function(p){
+    var name=String(p.name||"Baraka").slice(0,40);
+    var handle=p.handle?"@"+String(p.handle).replace(/^@/,"")
+      .slice(0,30):"";
+    var sub=[];
+    if(handle)sub.push(handle);
+    if(p.created_at)sub.push("Galmaa'e: "+pfDate(p.created_at));
+    sub.push("🎬 "+(st.videoCountByOwner[p.id]||0)+" video");
+    if(p.banned)sub.push("⛔ Dhorkameera");
+    return '<li><span class="srv-ava" aria-hidden="true">'+
+      esc(initials(name))+'</span>'+
+      '<span class="grow"><b>'+esc(name)+'</b>'+
+      '<span class="sub">'+esc(sub.join(" · "))+'</span></span>'+
+      '<button class="btn" type="button" data-dup-sql="'+
+      esc(p.id)+'" style="flex:none;min-height:44px">'+
+      '📋 SQL</button>'+
+      '<button class="btn" type="button" data-dup-delete="'+
+      esc(p.id)+'" style="flex:none;min-height:44px;'+
+      'background:#e5484d;color:#fff">🗑 Delete</button></li>';
+  }).join("");
+  return '<div class="pf-note" style="margin:0 0 12px">'+
+    '<b>🗑 Account kee lama ta\'eera — isa lammaffaa haqi.</b> '+
+    'Account kee sirrii (@'+BARAKA_OWNER_HANDLE+') fi namoonni '+
+    'biroo hin tuqaman. 🗑 Delete tuqi, ammas mirkaneessi — '+
+    'account duplicate sun LIVE afeeraa, Chat fi search '+
+    'keessaa ni bada.'+
+    '<ul class="srv-list" style="margin-top:10px">'+rows+'</ul>'+
+    '<p class="hint" style="margin:10px 0 0">Delete yoo hin '+
+    'milkoofne: 📋 SQL tuqiitii Supabase → SQL Editor keessatti '+
+    'paste godhiitii Run tuqi — sana booda guutummaatti haqama.</p>'+
+    '</div>';
+}
+async function ownerDeleteDuplicate(id,btn){
+  if(!isBarakaOwner()||!id)return;
+  var target=null;
+  ownerServer.people.forEach(function(p){
+    if(String(p.id)===String(id))target=p});
+  if(!target||!isOwnerDuplicateProfile(target)){
+    toast("🔒 Account kana haquun hin danda'amu");return}
+  if(btn){btn.disabled=true;btn.textContent="Haqamaa jira…"}
+  var deleted=false;
+  try{
+    var res=await sb.from("profiles").delete().eq("id",id)
+      .select("id");
+    if(!res.error&&Array.isArray(res.data)&&res.data.length)
+      deleted=true;
+  }catch(e){}
+  if(deleted){
+    ownerServer.people=ownerServer.people.filter(function(p){
+      return String(p.id)!==String(id)});
+    if(typeof barakaContacts!=="undefined")
+      barakaContacts=barakaContacts.filter(function(c){
+        return String(c.id)!==String(id)});
+    if(ownerServer.users!=null&&ownerServer.users>0)
+      ownerServer.users--;
+    toast("🗑 Account duplicate haqameera ✓ — account kee "+
+      "sirrii qofa hafeera",6000);
+    renderOwner();
+    if(typeof renderContacts==="function")renderContacts();
+    if(typeof renderLiveFriendList==="function")
+      renderLiveFriendList();
+    ownerLoadServer();
+    return;
+  }
+  /* Server haquun hayyama (RLS) dhorke: account duplicate
+     dhorki (ban) — seenuu hin danda'u, tarree keessaa
+     dhokata; guutummaatti haquuf SQL copy godhi. */
+  var banned=false;
+  try{
+    var up=await sb.from("profiles").update({banned:true})
+      .eq("id",id).select("id");
+    if(!up.error&&Array.isArray(up.data)&&up.data.length){
+      banned=true;target.banned=true}
+  }catch(e){}
+  if(await copyText(dupDeleteSql(id)))
+    toast("📋 SQL copy ta'eera — Supabase → SQL Editor "+
+      "keessatti paste godhiitii Run tuqi, account duplicate "+
+      "guutummaatti haqama",8000);
+  else toast("⚠️ Delete hin milkoofne — 📋 SQL tuqiitii "+
+    "Supabase keessatti Run godhi",8000);
+  if(banned)renderOwner();
+  else if(btn){btn.disabled=false;
+    btn.textContent="🗑 Delete"}
+}
 function pfPeopleHtml(st){
   var s=ownerServer;
-  return '<div class="owner-stats">'+
+  return pfDuplicateHtml(st)+'<div class="owner-stats">'+
     pfCard(s.users==null?"—":s.users,"👥 Namoota galmaa'an hunda","")+
     pfCard(st.hasJoinedDates?st.peopleNew:"—",
       "🆕 Haaraa galmaa'an ("+pfRangeLabel()+")","")+
@@ -17810,6 +17952,29 @@ $("ownerBody").addEventListener("click",async function(e){
   var secRep=e.target.closest("[data-sec-report]");
   if(secRep){
     secReportAction(secRep.dataset.secId,secRep.dataset.secReport);
+    return;
+  }
+  var dupSql=e.target.closest("[data-dup-sql]");
+  if(dupSql){
+    if(await copyText(dupDeleteSql(dupSql.dataset.dupSql)))
+      toast("📋 SQL copy ta'eera — Supabase → SQL Editor "+
+        "keessatti paste godhiitii Run tuqi",6000);
+    return;
+  }
+  var dupDel=e.target.closest("[data-dup-delete]");
+  if(dupDel){
+    if(dupDel.dataset.armed!=="1"){
+      dupDel.dataset.armed="1";
+      dupDel.textContent="Mirkaneessi — haqi";
+      toast("Account duplicate qofa haqama — account kee "+
+        "sirrii hin tuqamu. Ammas tuqi",5000);
+      setTimeout(function(){
+        if(dupDel.isConnected){
+          dupDel.dataset.armed="";
+          dupDel.textContent="🗑 Delete"}},6000);
+      return;
+    }
+    ownerDeleteDuplicate(dupDel.dataset.dupDelete,dupDel);
     return;
   }
   var secBan=e.target.closest("[data-sec-ban]");
@@ -19759,6 +19924,7 @@ function discoverPeopleHtml(){
     if(n&&names.indexOf(n)<0)names.push(n)});
   names.forEach(function(n){
     if(n==="Mohamedawel"||n===myDisplayName)return;
+    if(isOwnerDuplicateProfile({id:"dup",name:n}))return;
     if(q&&n.toLowerCase().indexOf(q)<0)return;
     var on=!!sessionFollowing[n]||
       (typeof followState!=="undefined"&&followState.ready&&
