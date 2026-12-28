@@ -4739,14 +4739,14 @@ var LANG_TEXT_EN={
 "Amma hojiin hin maxxanfamne.":"No jobs posted yet.",
 "➕ Hojii Maxxansi tuqiitii hojii jalqabaa maxxansi.":"Tap ➕ Post a Job and post the first job.",
 "💚 Baraka Signature":"💚 Baraka Signature",
-"Piano ho'aa + harmony — sagalee Baraka mataa isaa, Audio Call":
-"Warm piano + harmony — Baraka's own sound, Audio Call",
-"Motif Baraka ifaa ol'aanaa — Video Call adda beekama":
-"The Baraka motif, brighter — Video Call stands apart",
-"Ding gabaabaa miidhagaa — ergaa Baraka battalumatti beekama":
-"A short beautiful ding — a Baraka message is known at once",
-"Sagalee warabameef — motif Baraka garagalee, adda beekama":
-"For voice messages — the Baraka motif turned around",
+"Marimba ifaa + bloop — sagalee Baraka mataa isaa, Audio Call":
+"Bright marimba + bloop — Baraka's own sound, Audio Call",
+"Bell ifaa ol'aanaa — Video Call adda beekama":
+"A bright high bell — Video Call stands apart",
+"Bloop gabaabaa ifaa — ergaa Baraka battalumatti beekama":
+"A short bright bloop — a Baraka message is known at once",
+"Bell laafaa — sagalee warabame battalumatti adda beekama":
+"A soft bell — a voice message is known at once",
 "Ergaa (Message)":"Message","Sagalee warabame (Voice)":"Voice message"
 };
 Object.assign(LANG_TEXT_EN,{
@@ -11814,75 +11814,77 @@ function chatSeenMark(map,id){
    ding:  [freq, yeroo] — sagalee gabaabaa ergaa/voice.
    loop:  phrase bilbilaa sekondii hangamitti irra deebi'a. */
 var TONE_PARTIALS={
-  /* Glass-marimba akka app ergaa gurguddaa (Messenger fakkaatu,
-     garuu sagalee Baraka mataa isaa): mallet ifaa jalqaba irratti
-     battalumatti bada, qaamni ho'aa suuta jiraata — beep miti.
-     [ratio, vol, dheerina-qooda]: harmonic ol'aanaa saffisaan bada. */
-  glass:[[1,1,1],[2,.22,.55],[4.02,.17,.26],[6.05,.055,.15],
-   [8.90,.028,.09]],
-  /* Piano ho'aa: fundamental cimaa, harmonic laafaa */
-  piano:[[1,1,1],[2,.30,.7],[3,.11,.45],[4.01,.045,.3]],
-  /* Pad harmony: laafaa, dheeraa, duuba melody jiraata */
+  /* Sagalee electronic ifaa akka Messenger/imo — garuu kan
+     Baraka mataa isaa, kan isaanii irraa hin fudhatamne.
+     Piano MITI: bloop, glass-marimba fi synth bell qofa.
+     [ratio, vol, dheerina-qooda]: harmonic ol'aanaa saffisaan
+     bada, mallet/bell ifaan jalqaba irratti dhaga'ama. */
+  /* Glass-marimba: mallet ifaa, qaama qulqulluu, guddaa */
+  glass:[[1,1,1],[2,.30,.48],[3.98,.24,.24],[6.12,.085,.13],
+   [9.24,.035,.07]],
+  /* Bloop: bubble laafaa akka ding ergaa app gurguddaa */
+  bloop:[[1,1,1],[2,.15,.36],[3.02,.055,.17],[4.18,.02,.09]],
+  /* Synth bell: chime ifaa, dheeraa suuta bada */
+  bell:[[1,1,1],[2.74,.36,.5],[5.43,.13,.22],[8.21,.045,.10]],
+  /* Bass laafaa baayyee xiqqaa melody duuba (harmony wash miti) */
   pad:[[1,1,1],[2,.16,1],[3,.045,1]]};
 var BARAKA_TONES=[
  /* --- 💚 Baraka Signature: sagalee Baraka mataa isaa ---
-    Motif "Ba-ra-ka" (note 3 ol ka'u: B–E–G) glass-marimba
-    miidhagaa + pad harmony laafaa + reverb qulqulluu, akka
-    Messenger bareedaa garuu kan Baraka qofa. Audio, Video,
+    Motif "Ba-ra-ka" (note 3 ol ka'u: E–G–B) glass-marimba /
+    bloop / synth bell ifaa + reverb qulqulluu, akka
+    Messenger/imo bareedaa garuu kan Baraka qofa. Piano miti. Audio, Video,
     Ergaa fi Voice hundi motif tokko qooddatu garuu adda adda
     dhaga'amu — nama dhaga'u hundi "Baraka dha" jedha.
     chords: [jalqaba, dheerina, vol, [freq...]] pad dha. */
- {id:"signature",icon:"💚",name:"Baraka Signature",kind:"glass",loop:4.8,
+ {id:"signature",icon:"💚",name:"Baraka Signature",kind:"glass",loop:3.6,
   group:"💚 Baraka Signature",
-  sub:"Piano ho'aa + harmony — sagalee Baraka mataa isaa, Audio Call",
-  /* Phrase bilbilaa: arpeggio yaa'u, ol ka'ee gad bu'ee
-     deebi'ee ol ka'a, dhuma irratti note jalqabaa waliin
-     walitti dhufa — loop wal hin kutu, hafuura qaba. */
-  notes:[[783.99,0,.95,1.05],[659.25,.34,.76,.90],
-   [587.33,.68,.85,.95],[493.88,1.02,.70,.90],
-   [587.33,1.36,.88,1.00],[783.99,1.70,.99,1.30],
-   [880.00,2.42,.90,1.00],[783.99,2.76,.83,.95],
-   [659.25,3.10,.78,.95],[587.33,3.44,.86,1.05],
-   [659.25,3.92,.92,1.10],[783.99,4.26,.97,1.35]],
-  chords:[[0,1.45,.085,[196.00,392.00,493.88,587.33]],
-   [1.20,1.45,.080,[164.81,329.63,392.00,493.88]],
-   [2.40,1.45,.080,[130.81,329.63,392.00,523.25]],
-   [3.60,1.45,.085,[196.00,392.00,493.88,587.33]]],
-  ding:[[493.88,0],[659.25,.14],[783.99,.28]]},
+  sub:"Marimba ifaa + bloop — sagalee Baraka mataa isaa, Audio Call",
+  /* Phrase bilbilaa: arpeggio marimba saffisaa ol-gad, motif
+     "Ba-ra-ka" (E-G-B) irra deebi'a — akka ring Messenger/imo
+     ifaa fi guddaa, garuu melody Baraka mataa isaa. */
+  notes:[[659.25,0,.96,.85],[783.99,.18,1,.85],
+   [987.77,.36,.97,.95],[783.99,.54,.86,.80],
+   [880.00,.72,.92,.90],[783.99,.90,.84,.80],
+   [659.25,1.08,.90,1.00],[587.33,1.32,.82,.80],
+   [659.25,1.50,.94,.90],[783.99,1.68,1,1.15],
+   [987.77,2.04,.92,.90],[880.00,2.22,.86,.80],
+   [783.99,2.40,.92,.90],[659.25,2.58,.86,.90],
+   [783.99,2.82,.98,1.25]],
+  chords:[[0,1.7,.045,[164.81,329.63]],
+   [1.8,1.7,.045,[196.00,392.00]]],
+  ding:[[659.25,0],[783.99,.12],[987.77,.24]]},
  {id:"signature-video",icon:"🎥",name:"Baraka Signature Video",
-  kind:"glass",loop:4.8,
-  sub:"Motif Baraka ifaa ol'aanaa — Video Call adda beekama",
-  /* Phrase wal fakkaatu garuu ol'aanaa fi ifaa — Video
-     battalumatti Audio irraa adda beekama. */
-  notes:[[880.00,0,.95,1.05],[739.99,.34,.76,.90],
-   [659.25,.68,.85,.95],[554.37,1.02,.70,.90],
-   [659.25,1.36,.88,1.00],[880.00,1.70,.99,1.30],
-   [987.77,2.42,.90,1.00],[880.00,2.76,.83,.95],
-   [739.99,3.10,.78,.95],[659.25,3.44,.86,1.05],
-   [739.99,3.92,.92,1.10],[880.00,4.26,.97,1.35]],
-  chords:[[0,1.45,.085,[220.00,277.18,329.63,440.00]],
-   [1.20,1.45,.080,[185.00,220.00,277.18,369.99]],
-   [2.40,1.45,.080,[146.83,293.66,369.99,440.00]],
-   [3.60,1.45,.085,[220.00,277.18,329.63,440.00]]],
-  ding:[[554.37,0],[739.99,.14],[880.00,.28]]},
+  kind:"bell",loop:3.6,
+  sub:"Bell ifaa ol'aanaa — Video Call adda beekama",
+  /* Synth bell ol'aanaa, key addaa — Video battalumatti
+     Audio (marimba) irraa adda beekama. */
+  notes:[[880.00,0,.96,.90],[1108.73,.16,1,.90],
+   [1318.51,.32,.97,1.00],[1108.73,.48,.86,.85],
+   [1174.66,.64,.92,.95],[1108.73,.80,.84,.85],
+   [880.00,.96,.90,1.05],[739.99,1.20,.82,.85],
+   [880.00,1.36,.94,.95],[1108.73,1.52,1,1.20],
+   [1318.51,1.88,.92,.95],[1174.66,2.04,.86,.85],
+   [1108.73,2.20,.92,.95],[880.00,2.36,.86,.95],
+   [1108.73,2.60,.98,1.30]],
+  chords:[[0,1.7,.040,[220.00,440.00]],
+   [1.8,1.7,.040,[246.94,493.88]]],
+  ding:[[880.00,0],[1108.73,.11],[1318.51,.22]]},
  {id:"signature-message",icon:"💬",name:"Baraka Signature Ergaa",
-  kind:"glass",loop:2.6,
-  sub:"Ding gabaabaa miidhagaa — ergaa Baraka battalumatti beekama",
-  /* Ding ergaa akka Messenger: gabaabaa, ifaa, note 3
-     "Ba-ra-ka" ol ka'u, dhuma irratti suuta bada. */
-  notes:[[493.88,0,.82,.70],[659.25,.14,.92,.80],
-   [783.99,.28,1.00,1.20]],
-  chords:[[0,1.45,.055,[196.00,392.00,493.88,587.33]]],
-  ding:[[493.88,0],[659.25,.14],[783.99,.28]]},
+  kind:"bloop",loop:1.8,
+  sub:"Bloop gabaabaa ifaa — ergaa Baraka battalumatti beekama",
+  /* Bloop ergaa akka Messenger: note 3 saffisaan ol ka'a,
+     ifaa fi guddaa, dhuma irratti suuta bada. */
+  notes:[[783.99,0,.92,.60],[987.77,.11,1,.75],
+   [1318.51,.22,.96,1.05]],
+  ding:[[783.99,0],[987.77,.11],[1318.51,.22]]},
  {id:"signature-voice",icon:"🎙️",name:"Baraka Signature Voice",
-  kind:"glass",loop:2.6,
-  sub:"Sagalee warabameef — motif Baraka garagalee, adda beekama",
-  /* Voice: gad bu'ee deebi'ee ol ka'a — ergaa barreeffamaa
-     irraa battalumatti adda beekama. */
-  notes:[[783.99,0,.90,.70],[659.25,.18,.80,.70],
-   [493.88,.36,.88,.85],[659.25,.60,.98,1.10]],
-  chords:[[0,1.55,.055,[164.81,329.63,392.00,493.88]]],
-  ding:[[783.99,0],[659.25,.18],[493.88,.36]]}];
+  kind:"bell",loop:2.2,
+  sub:"Bell laafaa — sagalee warabame battalumatti adda beekama",
+  /* Voice: bell gad bu'ee deebi'ee ol ka'a — bloop ergaa
+     barreeffamaa irraa battalumatti adda beekama. */
+  notes:[[1174.66,0,.94,.65],[880.00,.15,.86,.65],
+   [739.99,.30,.92,.75],[1108.73,.48,1,1.15]],
+  ding:[[1174.66,0],[880.00,.15],[739.99,.30]]}];
 var TONE_KINDS={
   audio:{icon:"📞",label:"Audio Call",def:"signature"},
   video:{icon:"🎥",label:"Video Call",def:"signature-video"},
@@ -11925,27 +11927,34 @@ function tonePan(freq,amt){
   var p=Math.log(freq/660)/Math.LN2*(amt||.34);
   return Math.max(-.24,Math.min(.24,p));
 }
+function toneGlide(tone){
+  /* Bloop: pitch xiqqoo gadii ol ka'ee banama; bell/marimba
+     xiqqoo — sagalee electronic ifaa, piano miti. */
+  return tone.kind==="bloop"?-2.6:
+    tone.kind==="bell"?-1.4:-1.0;
+}
 function playBarakaTone(tone,vol,short){
   if(!tone)return;
-  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass;
+  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass,
+      glide=toneGlide(tone);
   if(short){
     playToneChords(tone,vol,.05);
     (tone.ding||[]).forEach(function(n){
       /* Bloop laafaa: sagaleen xiqqoo ol ka'ee banama,
          akka ding Messenger miidhagaa. */
       ringTone(n[0],n[1],.90,vol,partials,false,
-        tonePan(n[0],.30),-2.2);
+        tonePan(n[0],.30),glide);
     });
   }else{
     playToneChords(tone,vol,null);
     (tone.notes||[]).forEach(function(n){
       ringTone(n[0],n[1],n[3],vol*n[2],partials,false,
-        tonePan(n[0]));
+        tonePan(n[0]),glide);
       /* Sparkle: note cimaa irratti octave ol'aanaa
-         baayyee laafaan — ifa glass kenna. */
+         laafaan — ifa glass/bell kenna. */
       if(n[2]>=.95)
-        ringTone(n[0]*2,n[1]+.02,n[3]*.55,vol*.075,
-          partials,false,tonePan(n[0]*2));
+        ringTone(n[0]*2,n[1]+.02,n[3]*.55,vol*.10,
+          partials,false,tonePan(n[0]*2),glide);
     });
   }
 }
@@ -11960,7 +11969,8 @@ function playBarakaTone(tone,vol,short){
    Dheerinna (ms) deebisa, preview timer isa fayyadama. */
 function playChatTone(kind,tone,vol){
   if(!tone||!tone.notes||!tone.notes.length)return 0;
-  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass;
+  var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass,
+      glide=toneGlide(tone);
   var head=tone.notes.filter(function(n){return n[1]<=1.25});
   if(!head.length)head=tone.notes.slice(0,3);
   playToneChords(tone,vol,.05);
@@ -11969,7 +11979,7 @@ function playChatTone(kind,tone,vol){
     /* Bloop laafaa note hunda irratti: ding miidhagaa
        akka Messenger, garuu motif Baraka mataa isaa. */
     ringTone(n[0],n[1],Math.max(n[3],.62),vol*n[2],partials,
-      false,tonePan(n[0],.30),-2.2);
+      false,tonePan(n[0],.30),glide);
     last=Math.max(last,n[1]+Math.max(n[3],.62));
   });
   if(kind==="voice"&&(tone.ding||[]).length){
@@ -11978,7 +11988,7 @@ function playChatTone(kind,tone,vol){
     var off=Math.max(.55,last-.55);
     tone.ding.forEach(function(n){
       ringTone(n[0],off+n[1],.70,vol*.45,partials,false,
-        tonePan(n[0],.30),-2.2);
+        tonePan(n[0],.30),glide);
       last=Math.max(last,off+n[1]+.55);
     });
   }
@@ -11996,7 +12006,7 @@ function chatDing(kind,opts){
   try{
     var ctx=ringAudio();
     var play=function(){
-      if(ctx&&ctx.state==="running")playChatTone(k,tone,.62);
+      if(ctx&&ctx.state==="running")playChatTone(k,tone,.78);
     };
     if(ctx&&ctx.state==="running"){play();started=true}
     else if(ctx&&ctx.state==="suspended"&&ctx.resume&&
@@ -14352,7 +14362,7 @@ function ringAudio(recreate){
       };
     }
     if(!ringMaster||ringMasterCtx!==audioCtx){
-      ringMaster=audioCtx.createGain();ringMaster.gain.value=1.25;
+      ringMaster=audioCtx.createGain();ringMaster.gain.value=1.4;
       ringMasterCtx=audioCtx;
       /* Compressor laafaa: sagalee guddaa garuu hin cabu,
          hin dhiphatu — duraan ratio 14 sagalee dhiphisee
@@ -14536,12 +14546,12 @@ function ringFallbackUrl(tone){
           var pdur=Math.max(.10,notes[j][3]*(parts[q][2]||1));
           if(dt<pdur)
             s+=Math.sin(2*Math.PI*notes[j][0]*parts[q][0]*dt)*
-               envAt(dt,pdur,false)*notes[j][2]*parts[q][1]*.80;
+               envAt(dt,pdur,false)*notes[j][2]*parts[q][1]*.88;
         }
         /* Sparkle note cimaa irratti, akka WebAudio */
         if(notes[j][2]>=.95&&dt<notes[j][3]*.55)
           s+=Math.sin(2*Math.PI*notes[j][0]*2*dt)*
-             envAt(dt,notes[j][3]*.55,false)*.075*.80;
+             envAt(dt,notes[j][3]*.55,false)*.10*.88;
       }
     }
     (tone.chords||[]).forEach(function(ch){
@@ -14551,7 +14561,7 @@ function ringFallbackUrl(tone){
       ch[3].forEach(function(f){
         for(var q=0;q<padParts.length;q++)
           s+=Math.sin(2*Math.PI*f*padParts[q][0]*cdt)*
-             cenv*padParts[q][1]*.80;
+             cenv*padParts[q][1]*.88;
       });
     });
     dry[i]=s;
@@ -14629,7 +14639,7 @@ function playIncomingPhrase(){
     incomingRingAudible=true;ringFallbackQueued=false;
     stopRingFallback();
     /* Sagalee filatame sagalee guddaan, VOLUME MAX:
-       note .95 + master 1.7 + compressor — sagaleen baayyee
+       note .95 + master 1.4 + compressor — sagaleen baayyee
        guddaa, garuu hin cabu (clip hin godhu). */
     playBarakaTone(tone,.95,false);
   }else{
@@ -20150,8 +20160,10 @@ function previewTone(kind,tone,row){
         /* Message/Voice preview = sagalee ergaa dhugaan
            dhufu sirriitti (playChatTone) — ding gabaabaa
            wal fakkaataa miti, phrase tone filatamee dha. */
-        if(isCall)playBarakaTone(tone,.8,false);
-        else playChatTone(kind,tone,.68);
+        /* Preview = sagalee dhugaa sirriitti: volume illee
+           wal fakkaata (bilbila .95, ergaa/voice .78). */
+        if(isCall)playBarakaTone(tone,.95,false);
+        else playChatTone(kind,tone,.78);
       }
     };
     if(ctx&&ctx.state==="suspended"&&ctx.resume)
@@ -20170,6 +20182,7 @@ function openTonePicker(kind){
   var meta=TONE_KINDS[kind],sel=toneChoiceId(kind);
   var html='<div class="tone-list">'+
     '<p class="tone-note">💚 Baraka Signature qofa — '+
+    'sagalee ifaa bloop · marimba · bell, '+
     'sagalee Baraka mataa isaa: Audio, Video, Ergaa fi Voice '+
     'adda adda dhaga\'amu. '+
     'Tuqi — sagaleen battalumatti '+
