@@ -1,4 +1,4 @@
-/* Baraka service worker v11 */
+/* Baraka service worker v12 */
 self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim())});
 function icon(){var s=self.registration.scope||"";return s.endsWith("/assets/")?s+"baraka-icon-192.png":s+"icon-192.png"}
@@ -6,7 +6,7 @@ function openUrl(q){var s=self.registration.scope||"./";return s.endsWith("/asse
 self.addEventListener("push",function(event){
  var data={};try{data=event.data?event.data.json():{}}catch(e){data={body:event.data?event.data.text():""}}
  var isChat=data.type==="chat"||data.action==="chat"||(data.tag&&String(data.tag).indexOf("baraka-chat")===0);
- var title=data.title||(isChat?"Baraka — Ergaa haaraa":"Baraka — Namni siif bilbilaa jira");
+ var title=data.title||(isChat?"Baraka — New message":"Baraka — Incoming call");
  var url=data.url||openUrl(isChat?("?chat="+(data.from_id||"")):"?call=1");
  event.waitUntil((async()=>{
   var clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
@@ -25,7 +25,7 @@ self.addEventListener("push",function(event){
    renotify:true,silent:false,requireInteraction:!isChat,
    vibrate:isChat?((data.kind==="voice"||/sagalee|voice/i.test(data.body||""))?[120,80,120,80,320]:[200,100,200]):[300,150,300,150,300,150,500],
    timestamp:Date.now(),
-   actions:isChat?[]:[{action:"answer",title:"📞 Simi"},{action:"decline",title:"❌ Didi"}],
+   actions:isChat?[]:[{action:"answer",title:"📞 Answer"},{action:"decline",title:"❌ Decline"}],
    data:{url:url,type:isChat?"chat":"call",from_id:data.from_id||"",invite_id:data.invite_id||""}
   });
  })());
