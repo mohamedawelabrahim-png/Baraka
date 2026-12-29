@@ -5146,8 +5146,7 @@ Object.assign(LANG_TEXT_EN,{
 "📚 Maqaa kitaabaa galchi":"📚 Enter the book name","💬 Yaadni fe'amaa jira…":"💬 Loading comments…",
 "🗑 Yaadni kee haqameera":"🗑 Your comment was deleted","Guest LIVE hordoftoota":"Guest LIVE followers",
 "↗ Qooduun host cufeera":"↗ The host turned sharing off","LIVE isaa si afeereera":"invited you to their LIVE",
-"Afeeraa LIVE diddeetta":"You declined the LIVE invite","Baraka Signature Ergaa":"Baraka Signature Message",
-"Chrome hayyama ilaali:":"Check Chrome permission:","📍 Location ergaa jira…":"📍 Sending location…",
+"Afeeraa LIVE diddeetta":"You declined the LIVE invite","Chrome hayyama ilaali:":"Check Chrome permission:","📍 Location ergaa jira…":"📍 Sending location…",
 "🗺 Pin harkaan filatame":"🗺 Manual pin chosen","📷 Suuraa fe'amaa jira…":"📷 Loading photo…",
 "🎙 Sagaleen dhiifameera":"🎙 Voice cancelled","📴 Bilbilli xumurameera":"📴 Call ended",
 "Call keessaa baateetta":"You left the call","🔴 LIVE amma ilaaltoota":"🔴 LIVE viewers now",
@@ -5801,7 +5800,7 @@ var LANG_PHRASE_EN=[
 ["💬 Yaadni fe'amaa jira…","💬 Loading comments…"],["🗑 Yaadni kee haqameera","🗑 Your comment was deleted"],
 ["Guest LIVE hordoftoota","Guest LIVE followers"],["↗ Qooduun host cufeera","↗ The host turned sharing off"],
 ["LIVE isaa si afeereera","invited you to their LIVE"],["Afeeraa LIVE diddeetta","You declined the LIVE invite"],
-["Baraka Signature Ergaa","Baraka Signature Message"],["Chrome hayyama ilaali:","Check Chrome permission:"],
+["Chrome hayyama ilaali:","Check Chrome permission:"],
 ["📍 Location ergaa jira…","📍 Sending location…"],["🗺 Pin harkaan filatame","🗺 Manual pin chosen"],
 ["📷 Suuraa fe'amaa jira…","📷 Loading photo…"],["🎙 Sagaleen dhiifameera","🎙 Voice cancelled"],
 ["📴 Bilbilli xumurameera","📴 Call ended"],["Call keessaa baateetta","You left the call"],
@@ -11875,10 +11874,13 @@ var TONE_KINDS={
   message:{icon:"💬",label:"Ergaa (Message)",def:"baraka-notification"},
   voice:{icon:"🎙️",label:"Sagalee warabame (Voice)",
     def:"baraka-notification"}};
-function toneById(id){
+function toneById(id,kind){
   for(var i=0;i<BARAKA_TONES.length;i++)
     if(BARAKA_TONES[i].id===id)return BARAKA_TONES[i];
-  return BARAKA_TONES[1];
+  /* ID durii/delete ta'e: gosa isaatiin sagalee Baraka
+     haaraa deebisi — Audio/Video 📞, Ergaa/Voice 🔔. */
+  return (kind==="message"||kind==="voice")
+    ?BARAKA_TONES[0]:BARAKA_TONES[1];
 }
 /* Sagalee file (Baraka Notification) taphadhu: element tokko
    deebi'ee fayyadama, yeroo hunda jalqabaa irraa. true
@@ -14634,70 +14636,12 @@ var ringFallbackUrls={},ringFallbackToneId="";
    sagalee filatameen (file alaa hin jiru, asitti uumama)
    sagalee kenna. Tone hundaaf cache adda jira. */
 function ringFallbackUrl(tone){
+  /* Fallback illee sagalee Baraka haaraa qofa: Audio/Video
+     Call 📞 Baraka Ringtone, Ergaa/Voice 🔔 Baraka
+     Notification. Sagalee durii (Signature) as keessattis
+     hin jiru — delete ta'eera. */
   tone=tone||incomingTone();
-  if(tone.file)return tone.callFile?BARAKA_CALL_SOUND:BARAKA_NOTIF_SOUND;
-  if(ringFallbackUrls[tone.id])return ringFallbackUrls[tone.id];
-  var sr=22050,dur=tone.loop||3.4,n=Math.floor(sr*dur);
-  var buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
-  function wstr(off,s){
-    for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i))}
-  wstr(0,"RIFF");v.setUint32(4,36+n*2,true);wstr(8,"WAVEfmt ");
-  v.setUint32(16,16,true);v.setUint16(20,1,true);
-  v.setUint16(22,1,true);v.setUint32(24,sr,true);
-  v.setUint32(28,sr*2,true);v.setUint16(32,2,true);
-  v.setUint16(34,16,true);wstr(36,"data");
-  v.setUint32(40,n*2,true);
-  var notes=tone.notes||[],
-      parts=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass,
-      padParts=TONE_PARTIALS.pad.slice(0,2),
-      dry=new Float32Array(n);
-  function envAt(dt,dur,sustain){
-    var atk=sustain?Math.min(1,dt*9):Math.min(1,dt*120);
-    var body=sustain?.92:
-      (.78*Math.exp(-dt*4.2)+.22*Math.exp(-dt*1.7));
-    var rel=dt>dur-.22?Math.max(0,(dur-dt)/.22):1;
-    return atk*body*rel;
-  }
-  for(var i=0;i<n;i++){
-    var t=i/sr,s=0;
-    for(var j=0;j<notes.length;j++){
-      var dt=t-notes[j][1];
-      if(dt>=0&&dt<notes[j][3]){
-        for(var q=0;q<parts.length;q++){
-          /* Harmonic ol'aanaa saffisaan bada, akka WebAudio */
-          var pdur=Math.max(.10,notes[j][3]*(parts[q][2]||1));
-          if(dt<pdur)
-            s+=Math.sin(2*Math.PI*notes[j][0]*parts[q][0]*dt)*
-               envAt(dt,pdur,false)*notes[j][2]*parts[q][1]*.88;
-        }
-        /* Sparkle note cimaa irratti, akka WebAudio */
-        if(notes[j][2]>=.95&&dt<notes[j][3]*.55)
-          s+=Math.sin(2*Math.PI*notes[j][0]*2*dt)*
-             envAt(dt,notes[j][3]*.55,false)*.10*.88;
-      }
-    }
-    (tone.chords||[]).forEach(function(ch){
-      var cdt=t-ch[0];
-      if(cdt<0||cdt>=ch[1])return;
-      var cenv=envAt(cdt,ch[1],true)*ch[2];
-      ch[3].forEach(function(f){
-        for(var q=0;q<padParts.length;q++)
-          s+=Math.sin(2*Math.PI*f*padParts[q][0]*cdt)*
-             cenv*padParts[q][1]*.88;
-      });
-    });
-    dry[i]=s;
-  }
-  for(var i2=0;i2<n;i2++){
-    /* Echo laafaa akka WebAudio: 170ms + 340ms */
-    var e1=i2-Math.floor(sr*.17),e2=i2-Math.floor(sr*.34);
-    var s2=dry[i2]+(e1>=0?dry[e1]*.10:0)+(e2>=0?dry[e2]*.035:0);
-    s2=Math.tanh(s2*1.45)*.98;
-    v.setInt16(44+i2*2,Math.round(s2*32767),true);
-  }
-  var url=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
-  ringFallbackUrls[tone.id]=url;
-  return url;
+  return tone.callFile?BARAKA_CALL_SOUND:BARAKA_NOTIF_SOUND;
 }
 function ensureRingFallback(tone){
   tone=tone||incomingTone();
@@ -15761,7 +15705,8 @@ if("serviceWorker" in navigator){
       var ackRingAudible=function(){
         setTimeout(function(){
           var tone=incomingTone();
-          var silent=!tone.notes||!tone.notes.length;
+          var silent=!tone.file&&
+            (!tone.notes||!tone.notes.length);
           ackPush(silent||incomingRingAudible||
             (ringFallbackAudio&&!ringFallbackAudio.paused));
         },350);};
@@ -19139,7 +19084,7 @@ var editorState={filter:"none",sticker:"",color:"#ffffff",sound:"none",
 var TT_SETTINGS_KEY="baraka-settings-v1";
 function ttSettingsSave(){
   try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
-    settings:ttSettings,lang:lang,langVersion:2,toneVersion:5,
+    settings:ttSettings,lang:lang,langVersion:2,toneVersion:6,
     blocked:Object.keys(blockedOwners),
     blockedLabels:blockedOwners}))}catch(e){}
 }
@@ -19216,20 +19161,20 @@ function applyBlockedCards(){
         if([5,9,20,30].indexOf(s.live.seats)>=0)ttSettings.live.seats=s.live.seats;
       }
       if(typeof s.liveTitle==="string")ttSettings.liveTitle=s.liveTitle;
-      if(s.tones)["audio","video","message","voice"].forEach(function(k){
-        if(typeof s.tones[k]==="string"&&
-           BARAKA_TONES.some(function(t){return t.id===s.tones[k]}))
-          ttSettings.tones[k]=s.tones[k]});
-      /* 📞 Baraka Ringtone qofa (2026-12-29): Audio fi
-         Video Call sagalee ergame irra deddeebi'ee yaama;
-         ergaa fi voice 🔔 Baraka Notification qofa.
-         Signature duraanii delete ta'eera — filannoon durii
-         kuufame hundi isa ta'a. */
-      if(!(data.toneVersion>=5)){
-        ttSettings.tones={audio:"baraka-call",
-          video:"baraka-call",message:"baraka-notification",
-          voice:"baraka-notification"};
-      }
+      /* 📞🔔 Sagalee Baraka kuufame (2026-12-29): namni
+         Baraka buufate hundi sagalee kana argata — Audio fi
+         Video Call 📞 Baraka Ringtone (irra deddeebi'ee
+         yaama), ergaa fi voice 🔔 Baraka Notification.
+         Kan durani (Signature fi sagalee Audio/Video durii)
+         delete ta'eera: filannoon durii kuufame kamiyyuu,
+         toneVersion kamiyyuu yoo ta'e, isa haaraa kana
+         ta'a — migration yeroo hunda, kuufamee jiraata. */
+      var tonesBefore=JSON.stringify(ttSettings.tones||{});
+      ttSettings.tones={audio:"baraka-call",
+        video:"baraka-call",message:"baraka-notification",
+        voice:"baraka-notification"};
+      var tonesChanged=
+        tonesBefore!==JSON.stringify(ttSettings.tones);
       if(["auto","on","off"].indexOf(s.netMode)>=0){
         ttSettings.netMode=s.netMode;netModePref=s.netMode;}
       if(Array.isArray(data.blocked))data.blocked.forEach(function(o){
@@ -19242,7 +19187,12 @@ function applyBlockedCards(){
       else{applyLang("en");ttSettingsSave();}
       /* Migration kuufama: afaan + blocked erga fe'amanii
          booda qofa, akka hin badne. */
-      if(!(data.toneVersion>=5))ttSettingsSave();
+      if(!(data.toneVersion>=6)||tonesChanged)ttSettingsSave();
+    }else{
+      /* Namni haaraan Baraka buufate: default sagalee
+         Baraka (📞 Audio/Video, 🔔 Ergaa/Voice) battalumatti
+         kuufama — namni hundi akkuma argateetti dhaga'a. */
+      ttSettingsSave();
     }
   }catch(e){}
   applyTheme();
@@ -20381,8 +20331,13 @@ $("ttBody").addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-tone-pick]"):null;
   if(!b)return;
   var parts=String(b.dataset.tonePick||"").split(":"),
-      kind=parts[0],tone=toneById(parts[1]);
+      kind=parts[0],tone=toneById(parts[1],parts[0]);
   if(!TONE_KINDS[kind])return;
+  /* Kan durani delete ta'eera: Audio/Video 📞 Baraka
+     Ringtone qofa, Ergaa/Voice 🔔 Baraka Notification
+     qofa kuufama — wal hin jijjiiru. */
+  if((kind==="message"||kind==="voice")===!!tone.callFile)
+    tone=toneFor(kind);
   if(typeof ttSettings!=="undefined"&&ttSettings){
     if(!ttSettings.tones)ttSettings.tones={};
     ttSettings.tones[kind]=tone.id;
