@@ -4739,6 +4739,11 @@ var LANG_TEXT_EN={
 "Amma hojiin hin maxxanfamne.":"No jobs posted yet.",
 "➕ Hojii Maxxansi tuqiitii hojii jalqabaa maxxansi.":"Tap ➕ Post a Job and post the first job.",
 "💚 Baraka Signature":"💚 Baraka Signature",
+"🔔 Baraka Notification":"🔔 Baraka Notification",
+"Sagalee ergame — notification ergaa fi voice Baraka":
+"The sound you sent — Baraka message & voice notification",
+"🔔 Baraka Notification — sagalee ergame notification ergaa fi voice dha. ":
+"🔔 Baraka Notification — the sound you sent is the message & voice notification. ",
 "Marimba ifaa + bloop — sagalee Baraka mataa isaa, Audio Call":
 "Bright marimba + bloop — Baraka's own sound, Audio Call",
 "Bell ifaa ol'aanaa — Video Call adda beekama":
@@ -5766,6 +5771,8 @@ var LANG_PHRASE_EN=[
 ["Ykn address bar keessatti","Or in the address bar,"],["⚠️ Yaalii push hin ga'u (","⚠️ Push test does not reach ("],
 ["Sana booda report, block,","Then reports, blocks,"],["⚠️ Video kun guddaa dha (","⚠️ This video is big ("],
 ["% — eegi, fuula hin cufin","% — wait, do not close the page"],["💚 Baraka Signature qofa —","💚 Baraka Signature only —"],
+["Sagalee ergame — notification ergaa fi voice Baraka","The sound you sent — Baraka message & voice notification"],
+["🔔 Baraka Notification — sagalee ergame notification ergaa fi voice dha. ","🔔 Baraka Notification — the sound you sent is the message & voice notification. "],
 ["Mohamedawel profile bani","Open Mohamedawel's profile"],["🔄 Camera naanneeffameera","🔄 Camera flipped"],
 ["Dura call amma jiru cufi","End the current call first"],["📴 Bilbilli hin simatamne","📴 Call not answered"],
 ["Namni siif bilbilaa jira","Someone is calling you"],["Arrabsoo / miidhaa biraa","Insults / other harm"],
@@ -11828,7 +11835,22 @@ var TONE_PARTIALS={
   bell:[[1,1,1],[2.74,.36,.5],[5.43,.13,.22],[8.21,.045,.10]],
   /* Bass laafaa baayyee xiqqaa melody duuba (harmony wash miti) */
   pad:[[1,1,1],[2,.16,1],[3,.045,1]]};
+/* 🔔 Sagalee Mohamedawel erge (2026-12-29): file sana
+   sirriitti as keessa galfameera (MP3 xiqqaa, callisa
+   dhumaa qofa murame) — notification ergaa fi voice
+   Baraka banamee jiru keessatti sagalee kana dhaga'a.
+   Baraka cufamee yoo jiraate notification sagaleen
+   bilbilaa mataa isaa dura dhufa — web app sagalee
+   notification bilbilaa jijjiiruu hin danda'u; tuqtee
+   yoo bantu sagaleen kun dhaga'ama. Call ring
+   Baraka Signature akkuma jirutti hafa. */
+var BARAKA_NOTIF_SOUND="data:audio/mpeg;base64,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";
 var BARAKA_TONES=[
+ {id:"baraka-notification",icon:"🔔",name:"Baraka Notification",
+  kind:"file",file:true,loop:2.6,
+  group:"🔔 Baraka Notification",
+  sub:"Sagalee ergame — notification ergaa fi voice Baraka",
+  notes:[],ding:[]},
  /* --- 💚 Baraka Signature: sagalee Baraka mataa isaa ---
     Motif "Ba-ra-ka" (note 3 ol ka'u: E–G–B) glass-marimba /
     bloop / synth bell ifaa + reverb qulqulluu, akka
@@ -11888,13 +11910,64 @@ var BARAKA_TONES=[
 var TONE_KINDS={
   audio:{icon:"📞",label:"Audio Call",def:"signature"},
   video:{icon:"🎥",label:"Video Call",def:"signature-video"},
-  message:{icon:"💬",label:"Ergaa (Message)",def:"signature-message"},
+  message:{icon:"💬",label:"Ergaa (Message)",def:"baraka-notification"},
   voice:{icon:"🎙️",label:"Sagalee warabame (Voice)",
-    def:"signature-voice"}};
+    def:"baraka-notification"}};
 function toneById(id){
   for(var i=0;i<BARAKA_TONES.length;i++)
     if(BARAKA_TONES[i].id===id)return BARAKA_TONES[i];
-  return BARAKA_TONES[0];
+  return BARAKA_TONES[1];
+}
+/* Sagalee file (Baraka Notification) taphadhu: element tokko
+   deebi'ee fayyadama, yeroo hunda jalqabaa irraa. true
+   deebisa yoo play jalqabe (autoplay cufame yoo ta'e
+   promise ni kufa — waamichi fallback isaa godha). */
+var barakaNotifAudio=null,barakaNotifPrimed=false;
+function primeBarakaNotifSound(){
+  /* Tuqaa jalqabaa irratti muted dhaan prime godhi — booda
+     ergaan yoo dhufe autoplay hayyama argata. */
+  if(barakaNotifPrimed)return;
+  barakaNotifPrimed=true;
+  try{
+    if(!barakaNotifAudio){
+      barakaNotifAudio=new Audio(BARAKA_NOTIF_SOUND);
+      barakaNotifAudio.preload="auto";
+      try{barakaNotifAudio.setAttribute("playsinline","")}catch(e){}
+    }
+    var a=barakaNotifAudio;
+    if(!a.paused)return;
+    a.muted=true;
+    var pr=a.play();
+    var done=function(){
+      if(a.muted){
+        try{a.pause();a.currentTime=0}catch(e){}
+        a.muted=false;
+      }};
+    if(pr&&pr.then)pr.then(done).catch(function(){
+      a.muted=false;barakaNotifPrimed=false;});
+    else done();
+  }catch(e){barakaNotifPrimed=false}
+}
+function playBarakaNotifSound(vol){
+  try{
+    if(!barakaNotifAudio){
+      barakaNotifAudio=new Audio(BARAKA_NOTIF_SOUND);
+      barakaNotifAudio.preload="auto";
+      try{barakaNotifAudio.setAttribute("playsinline","")}catch(e){}
+    }
+    barakaNotifAudio.muted=false;
+    barakaNotifAudio.volume=Math.max(0,Math.min(1,vol==null?1:vol));
+    try{barakaNotifAudio.currentTime=0}catch(e){}
+    var pr=barakaNotifAudio.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+    return true;
+  }catch(e){return false}
+}
+function stopBarakaNotifSound(){
+  if(barakaNotifAudio){
+    try{barakaNotifAudio.pause();
+        barakaNotifAudio.currentTime=0}catch(e){}
+  }
 }
 function toneChoiceId(kind){
   var k=TONE_KINDS[kind]?kind:"audio";
@@ -11935,6 +12008,7 @@ function toneGlide(tone){
 }
 function playBarakaTone(tone,vol,short){
   if(!tone)return;
+  if(tone.file){playBarakaNotifSound(1);return}
   var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass,
       glide=toneGlide(tone);
   if(short){
@@ -11968,6 +12042,10 @@ function playBarakaTone(tone,vol,short){
    kana tokko fayyadamu: preview = sagalee dhugaa dhufu.
    Dheerinna (ms) deebisa, preview timer isa fayyadama. */
 function playChatTone(kind,tone,vol){
+  if(tone&&tone.file){
+    playBarakaNotifSound(1);
+    return 2400;
+  }
   if(!tone||!tone.notes||!tone.notes.length)return 0;
   var partials=TONE_PARTIALS[tone.kind]||TONE_PARTIALS.glass,
       glide=toneGlide(tone);
@@ -12002,8 +12080,18 @@ function playChatTone(kind,tone,vol){
 function chatDing(kind,opts){
   var k=kind==="voice"?"voice":"message";
   var tone=toneFor(k),started=false;
-  if(!tone.notes||!tone.notes.length)started=true;
+  if(tone.file){
+    /* Sagalee ergame: AudioContext hin barbaadu, battalumatti
+       taphata. Autoplay yoo cufame (tuqaa malee baname)
+       element prime godhameera — unlockAudioOnTap ilaali. */
+    var canPlay=barakaNotifPrimed||
+      !!(navigator.userActivation&&
+         navigator.userActivation.hasBeenActive);
+    playBarakaNotifSound(1);
+    started=canPlay;
+  }else if(!tone.notes||!tone.notes.length)started=true;
   try{
+    if(tone.file)throw 0;
     var ctx=ringAudio();
     var play=function(){
       if(ctx&&ctx.state==="running")playChatTone(k,tone,.78);
@@ -14411,6 +14499,8 @@ function ringAudio(recreate){
 }
 function unlockAudioOnTap(){
   ringAudio();
+  if(typeof primeBarakaNotifSound==="function")
+    primeBarakaNotifSound();
   /* Tuqaa kamiyyuu: WAV fallback element muted dhaan prime godhi —
      booda bilbilli yoo dhufe autoplay hayyama argata. Bilbilli
      dhufaa jira yoo ta'e ring battalumatti jalqaba. */
@@ -14514,6 +14604,7 @@ var ringFallbackUrls={},ringFallbackToneId="";
    sagalee kenna. Tone hundaaf cache adda jira. */
 function ringFallbackUrl(tone){
   tone=tone||incomingTone();
+  if(tone.file)return BARAKA_NOTIF_SOUND;
   if(ringFallbackUrls[tone.id])return ringFallbackUrls[tone.id];
   var sr=22050,dur=tone.loop||3.4,n=Math.floor(sr*dur);
   var buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
@@ -14632,7 +14723,10 @@ function stopRingFallback(){
 function playIncomingPhrase(){
   lastRingPhraseAt=Date.now();
   var tone=incomingTone(),ctx=ringAudio();
-  if(!tone.notes||!tone.notes.length){
+  if(tone.file){
+    incomingRingAudible=true;ringFallbackQueued=false;
+    stopRingFallback();playBarakaNotifSound(1);
+  }else if(!tone.notes||!tone.notes.length){
     /* 🔇 Callisa filatameera: sagalee hin jiru, vibrate qofa */
     incomingRingAudible=true;stopRingFallback();stopRingNodes();
   }else if(ctx&&ctx.state==="running"){
@@ -14707,6 +14801,7 @@ function ringWatchdogTick(){
   if(!incomingRingActive)return;
   if(!incomingRingWanted()){stopIncomingRing();return}
   var tone=incomingTone();
+  if(tone.file)return;
   if(!tone.notes||!tone.notes.length)return;
   var ctx=ringAudio(),loopMs=Math.round((tone.loop||3.4)*1000);
   if(ctx&&ctx.state==="running"){
@@ -14748,6 +14843,7 @@ function startIncomingRing(){
 function stopIncomingRing(){
   incomingRingActive=false;incomingRingAudible=false;
   ringFallbackQueued=false;
+  if(typeof stopBarakaNotifSound==="function")stopBarakaNotifSound();
   if(incomingRingTimer){
     clearTimeout(incomingRingTimer);incomingRingTimer=null}
   if(incomingRingWatchdog){
@@ -14812,6 +14908,7 @@ function startRinging(){
 function stopRinging(){
   if(ringTimer){clearTimeout(ringTimer);ringTimer=null}
   stopRingNodes();
+  if(typeof stopBarakaNotifSound==="function")stopBarakaNotifSound();
 }
 function endCall(silent,skipSignal){
   outgoingRingDone=true;stopRinging();
@@ -18971,7 +19068,7 @@ var feedMuted=false,feedSpeed=1,suppressFeedClick=0; /* sagaleen banamaa jalqaba
 var ttSettings={private:false,comments:true,duet:true,download:true,dark:true,
   netMode:netModePref||"auto",
   tones:{audio:"signature",video:"signature-video",
-    message:"signature-message",voice:"signature-voice"},
+    message:"baraka-notification",voice:"baraka-notification"},
   notif:{like:true,follow:true,comment:true,video:true,call:true,live:true},
   live:{guests:true,comments:true,hearts:true,share:true,
         mic:true,cam:true,autoAdmit:false,guestMute:false,followerChat:false,
@@ -18992,7 +19089,7 @@ var editorState={filter:"none",sticker:"",color:"#ffffff",sound:"none",
 var TT_SETTINGS_KEY="baraka-settings-v1";
 function ttSettingsSave(){
   try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
-    settings:ttSettings,lang:lang,langVersion:2,toneVersion:2,
+    settings:ttSettings,lang:lang,langVersion:2,toneVersion:3,
     blocked:Object.keys(blockedOwners),
     blockedLabels:blockedOwners}))}catch(e){}
 }
@@ -19079,8 +19176,14 @@ function applyBlockedCards(){
          Signature default ta'ee dhaga'ama. */
       if(!(data.toneVersion>=2)){
         ttSettings.tones={audio:"signature",
-          video:"signature-video",message:"signature-message",
-          voice:"signature-voice"};
+          video:"signature-video",message:"baraka-notification",
+          voice:"baraka-notification"};
+      }else if(!(data.toneVersion>=3)){
+        /* Sagalee ergame notification haa ta'u: ergaa fi
+           voice Baraka Notification ta'u, call Signature
+           filannoo isaa akkuma jirutti hafa. */
+        ttSettings.tones.message="baraka-notification";
+        ttSettings.tones.voice="baraka-notification";
       }
       if(["auto","on","off"].indexOf(s.netMode)>=0){
         ttSettings.netMode=s.netMode;netModePref=s.netMode;}
@@ -19094,7 +19197,7 @@ function applyBlockedCards(){
       else{applyLang("en");ttSettingsSave();}
       /* Migration kuufama: afaan + blocked erga fe'amanii
          booda qofa, akka hin badne. */
-      if(!(data.toneVersion>=2))ttSettingsSave();
+      if(!(data.toneVersion>=3))ttSettingsSave();
     }
   }catch(e){}
   applyTheme();
@@ -20126,6 +20229,7 @@ var tonePreviewTimer=null,tonePreviewKey="";
 function stopTonePreview(){
   if(tonePreviewTimer){clearTimeout(tonePreviewTimer);
     tonePreviewTimer=null}
+  if(typeof stopBarakaNotifSound==="function")stopBarakaNotifSound();
   tonePreviewKey="";
   document.querySelectorAll(".tone-row.playing").forEach(function(r){
     r.classList.remove("playing");
@@ -20148,7 +20252,13 @@ function previewTone(kind,tone,row){
     if(ic)ic.textContent="♪";
   }
   var previewMs=isCall?Math.round((tone.loop||3.4)*1000):2600;
-  if(!tone.notes||!tone.notes.length){
+  if(tone.file){
+    /* Preview = sagalee ergame sirriitti, akkuma ergaan
+       dhugaan dhufu taphatu. */
+    playBarakaNotifSound(1);
+    try{if(navigator.vibrate&&!isCall)navigator.vibrate(
+      kind==="voice"?[120,60,120,60,220]:[70,45,70])}catch(e){}
+  }else if(!tone.notes||!tone.notes.length){
     try{if(navigator.vibrate)navigator.vibrate(
       kind==="voice"?[120,60,120,60,220]:[200,100,200])}catch(e){}
     toast("🔇 Callisa — sagalee hin jiru, vibrate qofa");
@@ -20181,7 +20291,11 @@ function openTonePicker(kind){
   if(!TONE_KINDS[kind])kind="audio";
   var meta=TONE_KINDS[kind],sel=toneChoiceId(kind);
   var html='<div class="tone-list">'+
-    '<p class="tone-note">💚 Baraka Signature qofa — '+
+    '<p class="tone-note">'+
+    ((kind==="message"||kind==="voice")
+      ?'🔔 Baraka Notification — sagalee ergame notification ergaa fi voice dha. '
+      :'')+
+    '💚 Baraka Signature qofa — '+
     'sagalee ifaa bloop · marimba · bell, '+
     'sagalee Baraka mataa isaa: Audio, Video, Ergaa fi Voice '+
     'adda adda dhaga\'amu. '+
@@ -20193,7 +20307,11 @@ function openTonePicker(kind){
     'notification bilbilaa jijjiiruu hin danda\'u; '+
     'notification tuqtee yoo bantu sagaleen filatame kun '+
     'dhaga\'ama, vibrate message fi voice adda adda.</p>'+
-    BARAKA_TONES.map(function(t){
+    BARAKA_TONES.filter(function(t){
+      /* Sagalee notification ergaa/voice qofaaf; call ring
+         Baraka Signature akkuma jirutti hafa. */
+      return !t.file||kind==="message"||kind==="voice";
+    }).map(function(t){
       return (t.group
         ?'<div class="tone-group">'+esc(t.group)+'</div>':"")+
         '<button class="tone-row'+(t.id===sel?" sel":"")+
