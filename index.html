@@ -5502,7 +5502,7 @@ var LANG_PHRASE_EN=[
 ["irratti Safari → Share → Add to Home Screen, sana booda","Safari → Share → Add to Home Screen, then"],["irratti hin jiru — inni Baraka haaraa haa banu (ofumaan","is not on it — they should open the new Baraka (it saves"],
 ["maxxanfame hin jiru — namni Reels maxxansee booda bakki","posted yet — after someone posts Reels, their place"],["akeekkachiisuu ykn dhorkuu danda'a. Eenyummaan kee nama","warn or block the account. Your identity does not show"],
 ["Baraka irratti dhorkamaniiru. Yoo argite report godhi —","prohibited on Baraka. If you see them, report —"],["galmee seensaa fi lakkoofsi buufannaa hundi ni mul'ata.","login records and download counts all appear."],
-["sagalee Baraka mataa isaa: Audio, Video, Ergaa fi Voice","Baraka's own sound: Audio, Video, Message and Voice"],["Tuqi — sagalee Audio Call filatame + vibrate yeroo lama","Tap — the chosen Audio Call sound + vibrate twice"],
+["sagalee Baraka mataa isaa: Audio fi Video","Baraka's own sound: Audio and Video"],["Tuqi — sagalee Audio Call filatame + vibrate yeroo lama","Tap — the chosen Audio Call sound + vibrate twice"],
 ["Iccitiin account kee bilbila kana qofa irratti kuufama,","Your account secret is saved on this phone only,"],["Namoonni hundi akka arganiif dura Baraka seeni (login).","For everyone to see it, log in to Baraka first (login)."],
 ["🍎 iPhone: Share ⬆ tuqi → “Add to Home Screen” filadhu.","🍎 iPhone: tap Share ⬆ → choose “Add to Home Screen”."],["✓ Copy ta'eera — WhatsApp irratti paste godhiitii ergi","✓ Copied — paste it on WhatsApp and send"],
 ["🟢 Wal qunnamteetta — kaameraan cufameera, sagalee qofa","🟢 Connected — camera off, voice only"],["subscription server irratti hin argamne (row hin jiru)","subscription not found on the server (no row)"],
@@ -11854,9 +11854,11 @@ var BARAKA_TONES=[
  /* --- 💚 Baraka Signature: sagalee Baraka mataa isaa ---
     Motif "Ba-ra-ka" (note 3 ol ka'u: E–G–B) glass-marimba /
     bloop / synth bell ifaa + reverb qulqulluu, akka
-    Messenger/imo bareedaa garuu kan Baraka qofa. Piano miti. Audio, Video,
-    Ergaa fi Voice hundi motif tokko qooddatu garuu adda adda
-    dhaga'amu — nama dhaga'u hundi "Baraka dha" jedha.
+    Messenger/imo bareedaa garuu kan Baraka qofa. Piano miti. Audio fi
+    Video motif tokko qooddatu garuu adda adda dhaga'amu — nama
+    dhaga'u hundi "Baraka dha" jedha. Ergaa fi Voice sagalee
+    ergame 🔔 Baraka Notification qofa (kan durani delete
+    ta'eera, 2026-12-29).
     chords: [jalqaba, dheerina, vol, [freq...]] pad dha. */
  {id:"signature",icon:"💚",name:"Baraka Signature",kind:"glass",loop:3.6,
   group:"💚 Baraka Signature",
@@ -11890,23 +11892,7 @@ var BARAKA_TONES=[
    [1108.73,2.60,.98,1.30]],
   chords:[[0,1.7,.040,[220.00,440.00]],
    [1.8,1.7,.040,[246.94,493.88]]],
-  ding:[[880.00,0],[1108.73,.11],[1318.51,.22]]},
- {id:"signature-message",icon:"💬",name:"Baraka Signature Ergaa",
-  kind:"bloop",loop:1.8,
-  sub:"Bloop gabaabaa ifaa — ergaa Baraka battalumatti beekama",
-  /* Bloop ergaa akka Messenger: note 3 saffisaan ol ka'a,
-     ifaa fi guddaa, dhuma irratti suuta bada. */
-  notes:[[783.99,0,.92,.60],[987.77,.11,1,.75],
-   [1318.51,.22,.96,1.05]],
-  ding:[[783.99,0],[987.77,.11],[1318.51,.22]]},
- {id:"signature-voice",icon:"🎙️",name:"Baraka Signature Voice",
-  kind:"bell",loop:2.2,
-  sub:"Bell laafaa — sagalee warabame battalumatti adda beekama",
-  /* Voice: bell gad bu'ee deebi'ee ol ka'a — bloop ergaa
-     barreeffamaa irraa battalumatti adda beekama. */
-  notes:[[1174.66,0,.94,.65],[880.00,.15,.86,.65],
-   [739.99,.30,.92,.75],[1108.73,.48,1,1.15]],
-  ding:[[1174.66,0],[880.00,.15],[739.99,.30]]}];
+  ding:[[880.00,0],[1108.73,.11],[1318.51,.22]]}];
 var TONE_KINDS={
   audio:{icon:"📞",label:"Audio Call",def:"signature"},
   video:{icon:"🎥",label:"Video Call",def:"signature-video"},
@@ -11971,10 +11957,15 @@ function stopBarakaNotifSound(){
 }
 function toneChoiceId(kind){
   var k=TONE_KINDS[kind]?kind:"audio";
+  /* Kan durani delete ta'eera (2026-12-29): ergaa fi voice
+     sagalee ergame 🔔 Baraka Notification qofa dhaga'ama —
+     filannoon durii kuufame kamiyyuu isa hin jijjiiru. */
+  if(k==="message"||k==="voice")return "baraka-notification";
   try{
     if(typeof ttSettings!=="undefined"&&ttSettings&&ttSettings.tones&&
-       typeof ttSettings.tones[k]==="string")
-      return toneById(ttSettings.tones[k]).id;
+       (ttSettings.tones[k]==="signature"||
+        ttSettings.tones[k]==="signature-video"))
+      return ttSettings.tones[k];
   }catch(e){}
   return TONE_KINDS[k].def;
 }
@@ -19089,7 +19080,7 @@ var editorState={filter:"none",sticker:"",color:"#ffffff",sound:"none",
 var TT_SETTINGS_KEY="baraka-settings-v1";
 function ttSettingsSave(){
   try{localStorage.setItem(TT_SETTINGS_KEY,JSON.stringify({
-    settings:ttSettings,lang:lang,langVersion:2,toneVersion:3,
+    settings:ttSettings,lang:lang,langVersion:2,toneVersion:4,
     blocked:Object.keys(blockedOwners),
     blockedLabels:blockedOwners}))}catch(e){}
 }
@@ -19178,12 +19169,20 @@ function applyBlockedCards(){
         ttSettings.tones={audio:"signature",
           video:"signature-video",message:"baraka-notification",
           voice:"baraka-notification"};
-      }else if(!(data.toneVersion>=3)){
-        /* Sagalee ergame notification haa ta'u: ergaa fi
-           voice Baraka Notification ta'u, call Signature
-           filannoo isaa akkuma jirutti hafa. */
+      }else if(!(data.toneVersion>=4)){
+        /* Kan durani delete ta'eera (2026-12-29): ergaa fi
+           voice sagalee ergame 🔔 Baraka Notification qofa —
+           filannoon durii kuufame isa ta'a. Call Signature
+           filannoo isaa akkuma jirutti hafa; filannoon call
+           kan delete ta'e yoo ture default isaatti deebi'a. */
         ttSettings.tones.message="baraka-notification";
         ttSettings.tones.voice="baraka-notification";
+        if(ttSettings.tones.audio!=="signature"&&
+           ttSettings.tones.audio!=="signature-video")
+          ttSettings.tones.audio="signature";
+        if(ttSettings.tones.video!=="signature"&&
+           ttSettings.tones.video!=="signature-video")
+          ttSettings.tones.video="signature-video";
       }
       if(["auto","on","off"].indexOf(s.netMode)>=0){
         ttSettings.netMode=s.netMode;netModePref=s.netMode;}
@@ -19197,7 +19196,7 @@ function applyBlockedCards(){
       else{applyLang("en");ttSettingsSave();}
       /* Migration kuufama: afaan + blocked erga fe'amanii
          booda qofa, akka hin badne. */
-      if(!(data.toneVersion>=3))ttSettingsSave();
+      if(!(data.toneVersion>=4))ttSettingsSave();
     }
   }catch(e){}
   applyTheme();
@@ -20294,11 +20293,10 @@ function openTonePicker(kind){
     '<p class="tone-note">'+
     ((kind==="message"||kind==="voice")
       ?'🔔 Baraka Notification — sagalee ergame notification ergaa fi voice dha. '
-      :'')+
-    '💚 Baraka Signature qofa — '+
-    'sagalee ifaa bloop · marimba · bell, '+
-    'sagalee Baraka mataa isaa: Audio, Video, Ergaa fi Voice '+
-    'adda adda dhaga\'amu. '+
+      :'💚 Baraka Signature qofa — '+
+       'sagalee ifaa bloop · marimba · bell, '+
+       'sagalee Baraka mataa isaa: Audio fi Video '+
+       'adda adda dhaga\'amu. ')+
     'Tuqi — sagaleen battalumatti '+
     'dhaga\'ama, filannoon kuufama ✓ Ergaan/voice yoo dhufu '+
     'sagalee kana sirriitti dhageessa (Baraka banamee yoo '+
@@ -20308,9 +20306,10 @@ function openTonePicker(kind){
     'notification tuqtee yoo bantu sagaleen filatame kun '+
     'dhaga\'ama, vibrate message fi voice adda adda.</p>'+
     BARAKA_TONES.filter(function(t){
-      /* Sagalee notification ergaa/voice qofaaf; call ring
-         Baraka Signature akkuma jirutti hafa. */
-      return !t.file||kind==="message"||kind==="voice";
+      /* Kan durani delete ta'eera: ergaa/voice sagalee
+         ergame qofa mul'ata; call ring Baraka Signature
+         (Audio/Video) akkuma jirutti hafa. */
+      return (kind==="message"||kind==="voice")?!!t.file:!t.file;
     }).map(function(t){
       return (t.group
         ?'<div class="tone-group">'+esc(t.group)+'</div>':"")+
