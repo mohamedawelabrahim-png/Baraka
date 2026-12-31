@@ -6524,6 +6524,10 @@ function showView(name){
   $("viewJobs").classList.toggle("on",name==="jobs");
   $("viewSalam").classList.toggle("on",name==="salam");
   var sbn=$("salamBottomNav");if(sbn)sbn.hidden=name!=="salam";
+  /* Home/Profile/Discover deebi'inaan ❤️ like fi 🔖 favorite
+     cache/server irraa mirkanaa'u — qalamni dimaa hin badu */
+  if((name==="shorts"||name==="profile"||name==="discover")&&
+     typeof engageEnsure==="function")engageEnsure();
   document.body.classList.toggle("nav-light",name!=="shorts");
   var navFor={shorts:"home",friends:"friends",inbox:"inbox",profile:"profile"};
   document.querySelectorAll(".app-nav button").forEach(function(b){
@@ -7528,8 +7532,10 @@ var ENGAGE_SQL=[
 "  before insert on public.reel_comments",
 "  for each row execute function public.baraka_comment_author();"
 ].join("\n");
-var engage={loadedFor:null,loading:false,ready:false,
+var engage={loadedFor:null,loading:false,ready:false,knownFor:null,
   likeCounts:{},commentCounts:{},myLikes:{},myFavs:{},
+  serverLikes:{},serverFavs:{},pending:{},
+  loadQueued:false,loadForce:false,retrying:false,warnedLoad:false,
   comments:{},commentsLoaded:{}};
 function engageUser(){
   return (typeof sbUser!=="undefined"&&sbUser&&sbUser.id)?sbUser:null}
@@ -7537,6 +7543,80 @@ function engageFailToast(what){
   toast(isBarakaOwner()
     ?"⚠️ "+what+" server irratti hin kuufamne — Profile → 🌐 Website Koo → ❤️ SQL Like/Comment/Favorite copy godhiitii Supabase keessatti Run godhi"
     :"⚠️ "+what+" server irratti hin kuufamne — internet ilaaliitii irra deebi'ii yaali",6000);
+}
+/* ❤️ Like akka TikTok jiraata: tuqnaan battalumatti bilbila
+   kana irratti (local cache, account keetiin) kuufama, server
+   irrattis galmaa'a. Baraka cuftee deebitee yoo bante, ykn
+   Home/Profile/Discover deebitee yoo dhufte, qalamni dimaa fi
+   lakkoofsii akkuma jiranitti argamu — server fe'amuu dura
+   cache irraa mul'ata, booda server dhaan mirkanaa'a.
+   Server galmeessuun yoo kufe (internet cite) like hin badu:
+   pending keessa taa'ee online/deebi'uu irratti ofumaan
+   irra deebi'ee yaalama. Unlike qalama dimaa irra deebi'ii
+   tuquu qofaan ta'a. */
+function engageCacheApply(uid){
+  if(!uid||engage.knownFor===uid)return;
+  engage.knownFor=uid;engage.ready=false;engage.loadedFor=null;
+  engage.myLikes={};engage.myFavs={};engage.pending={};
+  engage.serverLikes={};engage.serverFavs={};
+  try{
+    var d=JSON.parse(localStorage.getItem(
+      "baraka-engage-v1:"+uid)||"null");
+    if(d){
+      (d.likes||[]).forEach(function(r){
+        if(r)engage.myLikes[String(r)]=true});
+      (d.favs||[]).forEach(function(r){
+        if(r)engage.myFavs[String(r)]=true});
+      if(d.pending&&typeof d.pending==="object")
+        Object.keys(d.pending).forEach(function(rid){
+          var p=d.pending[rid]||{},q={};
+          if(typeof p.like==="boolean")q.like=p.like;
+          if(typeof p.fav==="boolean")q.fav=p.fav;
+          if("like" in q||"fav" in q)engage.pending[rid]=q;
+        });
+      if(d.counts&&typeof d.counts==="object")
+        Object.keys(d.counts).forEach(function(rid){
+          if(!(rid in engage.likeCounts))
+            engage.likeCounts[rid]=
+              Math.max(0,Number(d.counts[rid]||0));
+        });
+    }
+  }catch(e){}
+  document.querySelectorAll(".short-card").forEach(applyEngageCard);
+}
+function engageCacheSave(){
+  var user=engageUser();
+  if(!user||engage.knownFor!==user.id)return;
+  var counts={};
+  Object.keys(engage.myLikes).forEach(function(rid){
+    if(rid in engage.likeCounts)counts[rid]=engage.likeCounts[rid]});
+  Object.keys(engage.pending).forEach(function(rid){
+    if(rid in engage.likeCounts)counts[rid]=engage.likeCounts[rid]});
+  try{localStorage.setItem("baraka-engage-v1:"+user.id,
+    JSON.stringify({likes:Object.keys(engage.myLikes),
+      favs:Object.keys(engage.myFavs),
+      pending:engage.pending,counts:counts}))}catch(e){}
+}
+function engageApplyAll(){
+  document.querySelectorAll(".short-card").forEach(applyEngageCard);
+  if($("viewProfile").classList.contains("on"))renderProfile();
+}
+function engageSetPending(rid,kind,on){
+  if(!engage.pending[rid])engage.pending[rid]={};
+  engage.pending[rid][kind]=on;
+}
+/* Server mirkaneesse: pending haqi. Yeroo eegaa turte namni
+   irra deebi'ee tuqee yoo jiraate, pending haaraan jiraata
+   akka booda server irratti sirraa'u. */
+function engageConfirm(rid,kind,on){
+  var p=engage.pending[rid];
+  if(p&&p[kind]===on){
+    delete p[kind];
+    if(!Object.keys(p).length)delete engage.pending[rid];
+    engageCacheSave();
+    return true;
+  }
+  return false;
 }
 function syncEngageCard(card){
   if(!card)return;
@@ -7561,11 +7641,18 @@ function syncEngageCard(card){
 function applyEngageCard(card){
   if(!card||!card.dataset.reelId){syncEngageCard(card);return}
   var rid=card.dataset.reelId;
-  if(engage.ready){
+  if(rid in engage.commentCounts)
+    card.dataset.commentCount=String(engage.commentCounts[rid]);
+  /* Cache ykn server irraa beekameera yoo ta'e qofa mallattoo
+     kaa'i: account hin beekamne dura qalama dimaa hin balleessin,
+     account biraa kan durii illee hin mul'isin. */
+  var user=engageUser(),uid=user?user.id:"guest";
+  if(engage.knownFor===uid||engage.loadedFor===uid){
     if(rid in engage.likeCounts)
       card.dataset.likeCount=String(engage.likeCounts[rid]);
-    if(rid in engage.commentCounts)
-      card.dataset.commentCount=String(engage.commentCounts[rid]);
+    else if(engage.myLikes[rid])
+      card.dataset.likeCount=String(Math.max(1,
+        Number(card.dataset.likeCount||0)));
     card.dataset.liked=engage.myLikes[rid]?"1":"";
     card.dataset.savedFav=engage.myFavs[rid]?"1":"";
   }
@@ -7574,8 +7661,23 @@ function applyEngageCard(card){
 async function engageLoad(force){
   if(typeof sb==="undefined"||!sb||!sb.from)return;
   var user=engageUser(),key=user?user.id:"guest";
-  if(engage.loading)return;
-  if(!force&&engage.loadedFor===key)return;
+  /* Cache dura: qalamni dimaa server eeguu malee deebi'a */
+  if(user)engageCacheApply(user.id);
+  else if(engage.knownFor!=="guest"){
+    engage.knownFor="guest";engage.ready=false;
+    engage.loadedFor=null;engage.myLikes={};engage.myFavs={};
+    engage.pending={};engage.serverLikes={};engage.serverFavs={};
+  }
+  /* Fe'iinsi biraa deemaa jira yoo ta'e (fakkeenya: keessummaa
+     fe'amaa ture, seensi dhuma irratti dhufe) gaaffii kana hin
+     gatin — xumuramee booda irra deebi'ee fe'ama. Dursee asitti
+     baduun qalama dimaa adiitti deebisaa ture. */
+  if(engage.loading){
+    engage.loadQueued=true;
+    engage.loadForce=engage.loadForce||!!force;
+    return;
+  }
+  if(!force&&engage.ready&&engage.loadedFor===key)return;
   engage.loading=true;
   try{
     var res=await Promise.all([
@@ -7592,55 +7694,180 @@ async function engageLoad(force){
           .then(function(r){return r},function(){return null})
         :Promise.resolve(null)
     ]);
-    /* Table hin jiru (SQL hin run taane): lakkoofsa reels irraa
-       dhufe akkuma jirutti dhiisi, homaa hin cabsin. */
-    if(!res[0]||res[0].error||!Array.isArray(res[0].data))return;
-    engage.likeCounts={};engage.myLikes={};
-    res[0].data.forEach(function(r){
-      if(r&&r.reel_id)
-        engage.likeCounts[r.reel_id]=Number(r.likes||0);
-    });
-    if(res[3]&&!res[3].error&&Array.isArray(res[3].data))
+    /* Yeroo fe'amu account jijjiirameera: deebii durii hin
+       fayyadamin, account haaraaf irra deebi'ii fe'i */
+    var nowUser=engageUser();
+    if((nowUser?nowUser.id:"guest")!==key){
+      engage.loadQueued=true;return;
+    }
+    var countsOk=!!(res[0]&&!res[0].error&&Array.isArray(res[0].data));
+    var favOk=!user||!!(res[2]&&!res[2].error&&Array.isArray(res[2].data));
+    var likeOk=!user||!!(res[3]&&!res[3].error&&Array.isArray(res[3].data));
+    if(likeOk&&user){
+      engage.serverLikes={};
       res[3].data.forEach(function(r){
-        if(r&&r.reel_id)engage.myLikes[r.reel_id]=true});
+        if(r&&r.reel_id)engage.serverLikes[String(r.reel_id)]=true});
+      engage.myLikes={};
+      Object.keys(engage.serverLikes).forEach(function(rid){
+        engage.myLikes[rid]=true});
+      /* Pending (server hin mirkaneessine) server irratti
+         mo'a: like kufe qalamni dimaa hin badu */
+      Object.keys(engage.pending).forEach(function(rid){
+        var p=engage.pending[rid];
+        if(p&&typeof p.like==="boolean"){
+          if(p.like)engage.myLikes[rid]=true;
+          else delete engage.myLikes[rid];
+        }
+      });
+    }
+    if(favOk&&user){
+      engage.serverFavs={};
+      res[2].data.forEach(function(r){
+        if(r&&r.reel_id)engage.serverFavs[String(r.reel_id)]=true});
+      engage.myFavs={};
+      Object.keys(engage.serverFavs).forEach(function(rid){
+        engage.myFavs[rid]=true});
+      Object.keys(engage.pending).forEach(function(rid){
+        var p=engage.pending[rid];
+        if(p&&typeof p.fav==="boolean"){
+          if(p.fav)engage.myFavs[rid]=true;
+          else delete engage.myFavs[rid];
+        }
+      });
+    }
+    if(countsOk){
+      var counts={};
+      res[0].data.forEach(function(r){
+        if(r&&r.reel_id)
+          counts[String(r.reel_id)]=Number(r.likes||0);
+      });
+      /* Lakkoofsa server + pending qofa: lama hin lakkaa'in.
+         Like koo server keessa jira yoo ta'e lakkoofsi sun
+         of keessaa qaba; pending yoo ta'e tokko dabali. */
+      Object.keys(engage.serverLikes).forEach(function(rid){
+        if(!(rid in counts))counts[rid]=1});
+      Object.keys(engage.pending).forEach(function(rid){
+        var p=engage.pending[rid];
+        if(!p||typeof p.like!=="boolean")return;
+        if(p.like&&!engage.serverLikes[rid])
+          counts[rid]=(counts[rid]||0)+1;
+        else if(!p.like&&engage.serverLikes[rid])
+          counts[rid]=Math.max(0,(counts[rid]||0)-1);
+      });
+      engage.likeCounts=counts;
+    }
     if(res[1]&&!res[1].error&&Array.isArray(res[1].data)){
       engage.commentCounts={};
       res[1].data.forEach(function(r){
         if(r&&r.reel_id)
-          engage.commentCounts[r.reel_id]=Number(r.comments||0);
+          engage.commentCounts[String(r.reel_id)]=
+            Number(r.comments||0);
       });
     }
-    engage.myFavs={};
-    if(res[2]&&!res[2].error&&Array.isArray(res[2].data))
-      res[2].data.forEach(function(r){
-        if(r&&r.reel_id)engage.myFavs[r.reel_id]=true});
-    engage.ready=true;engage.loadedFor=key;
-    document.querySelectorAll(".short-card").forEach(applyEngageCard);
-    if($("viewProfile").classList.contains("on"))renderProfile();
-  }catch(e){}finally{engage.loading=false}
-}
-async function engagePersist(table,card,on){
-  var rid=card.dataset.reelId;
-  if(!rid)return true; /* video bilbila qofa: local qofa */
-  var user=engageUser();
-  if(!user){
-    toast("🔐 Dura Baraka seeni — sana booda like, comment fi favorite kee kuufama",5000);
-    if(typeof showLogin==="function")showLogin();
-    return false;
-  }
-  if(typeof sb==="undefined"||!sb||!sb.from)return false;
-  try{
-    var res=on
-      ?await sb.from(table).insert({reel_id:rid,user_id:user.id})
-      :await sb.from(table).delete()
-          .eq("reel_id",rid).eq("user_id",user.id);
-    if(res&&res.error){
-      /* Duraan galmaa'eera (23505) = milkaa'eera */
-      if(on&&String(res.error.code||"")==="23505")return true;
-      return false;
+    /* Gaaffiin like/favorite kufe yoo ta'e cache akkuma jirutti
+       tura, loadedFor hin kaa'amu akka deebi'uu irratti irra
+       deebi'ee yaalamu; dogoggorri hin dhokfamu. */
+    engage.ready=likeOk&&favOk;
+    engage.loadedFor=engage.ready?key:null;
+    if(user&&engage.ready)engage.warnedLoad=false;
+    if(user&&!engage.ready&&!engage.warnedLoad){
+      engage.warnedLoad=true;
+      engageFailToast("❤️ Like");
     }
-    return true;
-  }catch(e){return false}
+    engageCacheSave();
+    engageApplyAll();
+  }catch(e){
+    if(user&&!engage.warnedLoad){
+      engage.warnedLoad=true;
+      engageFailToast("❤️ Like");
+    }
+  }finally{
+    engage.loading=false;
+    if(engage.loadQueued){
+      engage.loadQueued=false;
+      var f=engage.loadForce;engage.loadForce=false;
+      engageLoad(f);
+    }else if(Object.keys(engage.pending).length)
+      engageRetryPending();
+  }
+}
+/* Home/Profile/Discover deebi'uu, Baraka deebi'ee banuu fi
+   internet deebi'uu irratti: like server/cache irraa mirkaneessi,
+   pending yoo jiraate irra deebi'ii ergi. */
+function engageEnsure(){
+  if(typeof engage==="undefined"||!engage)return;
+  var user=engageUser();
+  if(user)engageCacheApply(user.id);
+  if(!engage.ready||engage.loadedFor!==(user?user.id:"guest"))
+    engageLoad();
+  else if(Object.keys(engage.pending).length)
+    engageRetryPending();
+}
+window.addEventListener("online",function(){engageEnsure()});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)engageEnsure()});
+/* Server irratti galmeessi. Deebii: "ok" galmaa'eera,
+   "already" server duraan akkas ture (like duraan jira /
+   unlike duraan ba'eera — lakkoofsa lama hin godhin),
+   "fail" hin galmoofne (pending keessa tura, irra deebi'ee
+   yaalama), "nouser" seensa barbaada. */
+async function engagePersistRid(table,rid,on){
+  var user=engageUser();
+  if(!user)return "nouser";
+  if(typeof sb==="undefined"||!sb||!sb.from)return "fail";
+  try{
+    if(on){
+      var res=await sb.from(table)
+        .insert({reel_id:rid,user_id:user.id});
+      if(res&&res.error)
+        return String(res.error.code||"")==="23505"
+          ?"already":"fail";
+      return "ok";
+    }
+    var del=await sb.from(table).delete()
+      .eq("reel_id",rid).eq("user_id",user.id)
+      .select("reel_id");
+    if(del&&del.error)return "fail";
+    if(del&&Array.isArray(del.data)&&del.data.length===0)
+      return "already";
+    return "ok";
+  }catch(e){return "fail"}
+}
+/* Pending hunda irra deebi'ii ergi: internet deebi'uu,
+   Baraka deebi'ee banuu ykn Home/Profile deebi'uu irratti.
+   Milkaa'e yoo ta'e lakkoofsa server irraa mirkaneessi. */
+async function engageRetryPending(){
+  if(engage.retrying)return;
+  var user=engageUser();if(!user)return;
+  engageCacheApply(user.id);
+  var rids=Object.keys(engage.pending);
+  if(!rids.length)return;
+  engage.retrying=true;
+  var changed=false;
+  try{
+    for(var i=0;i<rids.length;i++){
+      var rid=rids[i],pend=engage.pending[rid];
+      if(!pend)continue;
+      var kinds=[["like","reel_likes"],["fav","reel_favorites"]];
+      for(var j=0;j<kinds.length;j++){
+        var kind=kinds[j][0];
+        if(!(kind in pend))continue;
+        var want=pend[kind];
+        var r=await engagePersistRid(kinds[j][1],rid,want);
+        if(r==="ok"||r==="already"){
+          if(kind==="like"){
+            if(want)engage.serverLikes[rid]=true;
+            else delete engage.serverLikes[rid];
+          }else{
+            if(want)engage.serverFavs[rid]=true;
+            else delete engage.serverFavs[rid];
+          }
+          if(engageConfirm(rid,kind,want))changed=true;
+        }
+      }
+    }
+  }finally{engage.retrying=false}
+  if(changed){engageCacheSave();engageLoad(true)}
 }
 async function setLike(card,on,burst){
   var was=card.dataset.liked==="1";
@@ -7648,59 +7875,91 @@ async function setLike(card,on,burst){
     var h=card.querySelector(".heart-burst");
     if(h){h.classList.remove("go");void h.offsetWidth;h.classList.add("go")}
   }
+  /* Lama tuquun like qofa godha, hin balleessu akka TikTok.
+     Unlike qalama dimaa irra deebi'ii tuquu qofaan ta'a. */
   if(was===on){syncEngageCard(card);return}
+  var rid=card.dataset.reelId||"",user=engageUser();
+  if(rid&&!user){
+    toast("🔐 Dura Baraka seeni — sana booda like, comment fi favorite kee kuufama",5000);
+    if(typeof showLogin==="function")showLogin();
+    syncEngageCard(card);
+    return;
+  }
+  if(rid)engageCacheApply(user.id);
+  var hadPending=!!(rid&&engage.pending[rid]&&
+    "like" in engage.pending[rid]);
+  /* Battalumatti: qalama dimaa + lakkoofsa + cache + pending.
+     Server booda mirkaneessa; yoo kufe illee hin badu. */
   card.dataset.liked=on?"1":"";
   card.dataset.likeCount=String(Math.max(0,
     Number(card.dataset.likeCount||0)+(on?1:-1)));
-  syncEngageCard(card);
-  if(card.dataset.reelId){
-    if(on)engage.myLikes[card.dataset.reelId]=true;
-    else delete engage.myLikes[card.dataset.reelId];
-    engage.likeCounts[card.dataset.reelId]=
-      Number(card.dataset.likeCount||0);
+  if(rid){
+    if(on)engage.myLikes[rid]=true;
+    else delete engage.myLikes[rid];
+    engage.likeCounts[rid]=Number(card.dataset.likeCount||0);
+    engageSetPending(rid,"like",on);
+    engageCacheSave();
   }
-  if($("viewProfile").classList.contains("on"))renderProfile();
-  var ok=await engagePersist("reel_likes",card,on);
-  if(!ok){
-    card.dataset.liked=was?"1":"";
-    card.dataset.likeCount=String(Math.max(0,
-      Number(card.dataset.likeCount||0)+(on?-1:1)));
-    if(card.dataset.reelId){
-      if(was)engage.myLikes[card.dataset.reelId]=true;
-      else delete engage.myLikes[card.dataset.reelId];
-      engage.likeCounts[card.dataset.reelId]=
-        Number(card.dataset.likeCount||0);
-    }
-    syncEngageCard(card);
-    if($("viewProfile").classList.contains("on"))renderProfile();
-    if(engageUser())engageFailToast("❤️ Like");
+  engageApplyAll();
+  if(!rid)return; /* video bilbila qofa: local qofa */
+  var r=await engagePersistRid("reel_likes",rid,on);
+  if(r==="ok"||r==="already"){
+    if(on)engage.serverLikes[rid]=true;
+    else delete engage.serverLikes[rid];
+    /* Server duraan akkas ture yoo ta'e lakkoofsi sun like koo
+       of keessaa qaba ture — daballiin koo lama hin ta'in.
+       Pending faallaa ture yoo ta'e lakkoofsii duraan
+       sirraa'eera, hin tuqin. */
+    var stillWanted=(engage.myLikes[rid]===true)===on&&
+      engage.pending[rid]&&engage.pending[rid].like===on;
+    if(r==="already"&&!hadPending&&stillWanted)
+      engage.likeCounts[rid]=Math.max(0,
+        Number(engage.likeCounts[rid]||0)+(on?-1:1));
+    if(!engageConfirm(rid,"like",on))engageRetryPending();
+    engageCacheSave();engageApplyAll();
+    if(on&&engage.myLikes[rid])
+      toast("❤️ Jaallatteetta — "+card.dataset.title);
     return;
   }
-  if(on)toast("❤️ Jaallatteetta — "+card.dataset.title);
+  /* Galmeessuun kufe: qalamni dimaa fi lakkoofsii akkuma
+     jiranitti turu, ergaan mul'ata, booda ofumaan irra
+     deebi'ee yaalama — adiitti hin deebi'u. */
+  engageCacheSave();engageApplyAll();
+  engageFailToast("❤️ Like");
+  setTimeout(function(){engageRetryPending()},8000);
 }
 async function toggleFavorite(card){
   var was=card.dataset.savedFav==="1",on=!was;
-  card.dataset.savedFav=on?"1":"";
-  syncEngageCard(card);
-  if(card.dataset.reelId){
-    if(on)engage.myFavs[card.dataset.reelId]=true;
-    else delete engage.myFavs[card.dataset.reelId];
-  }
-  if($("viewProfile").classList.contains("on"))renderProfile();
-  var ok=await engagePersist("reel_favorites",card,on);
-  if(!ok){
-    card.dataset.savedFav=was?"1":"";
-    if(card.dataset.reelId){
-      if(was)engage.myFavs[card.dataset.reelId]=true;
-      else delete engage.myFavs[card.dataset.reelId];
-    }
+  var rid=card.dataset.reelId||"",user=engageUser();
+  if(rid&&!user){
+    toast("🔐 Dura Baraka seeni — sana booda like, comment fi favorite kee kuufama",5000);
+    if(typeof showLogin==="function")showLogin();
     syncEngageCard(card);
-    if($("viewProfile").classList.contains("on"))renderProfile();
-    if(engageUser())engageFailToast("🔖 Favorite");
     return;
   }
-  toast(on?"🔖 Favorites keessa kuufameera — Profile → Favorites ilaali"
-          :"Favorites keessaa ba'eera");
+  if(rid)engageCacheApply(user.id);
+  card.dataset.savedFav=on?"1":"";
+  if(rid){
+    if(on)engage.myFavs[rid]=true;
+    else delete engage.myFavs[rid];
+    engageSetPending(rid,"fav",on);
+    engageCacheSave();
+  }
+  engageApplyAll();
+  if(!rid)return;
+  var r=await engagePersistRid("reel_favorites",rid,on);
+  if(r==="ok"||r==="already"){
+    if(on)engage.serverFavs[rid]=true;
+    else delete engage.serverFavs[rid];
+    if(!engageConfirm(rid,"fav",on))engageRetryPending();
+    engageCacheSave();engageApplyAll();
+    toast(on?"🔖 Favorites keessa kuufameera — Profile → Favorites ilaali"
+            :"Favorites keessaa ba'eera");
+    return;
+  }
+  engageCacheSave();engageApplyAll();
+  engageFailToast("🔖 Favorite");
+  setTimeout(function(){engageRetryPending()},8000);
 }
 /* ===== FOLLOW — server Supabase irratti kuufama =====
    Namni nama hordofnaan (follow walgodhu) server irratti
@@ -24656,6 +24915,7 @@ $("loginGuest").addEventListener("click",function(){
   if(typeof syncOwnerAccess==="function")syncOwnerAccess();
   hideLogin();showView("shorts");selectNav("home");
   if(typeof sbLoadReels==="function")sbLoadReels();
+  if(typeof engageLoad==="function")engageLoad();
   toast("👤 Keessummaadhaan seenteetta — internet yoo deebi'e Settings keessatti seenuu dandeessa");
 });
 function sbPrettyName(raw){
@@ -24960,7 +25220,9 @@ async function sbDeleteReel(card){
 async function sbEnter(user,announce){
   if(!user)return;
   if(sbEnteringId===user.id&&sbUser&&sbUser.id===user.id){
-    hideLogin();sbLoadReels();return}
+    hideLogin();sbLoadReels();
+    if(typeof engageLoad==="function")engageLoad();
+    return}
   sbEnteringId=user.id;sbUser=user;sbGuest=false;
   /* Handle account durii haqi: profile haaraan hanga dhufutti
      Website Koo nama haaraatti hin mul'atin; kan Mohamedawel
@@ -24976,6 +25238,9 @@ async function sbEnter(user,announce){
   }
   hideLogin();
   sbLoadReels();
+  /* Seensa booda ❤️ like kee cache/server irraa battalumatti
+     deebi'a — keessummaa fe'iinsi isaa dura xumurame illee */
+  if(typeof engageLoad==="function")engageLoad();
   if(typeof followLoad==="function")followLoad();
   if(typeof startCallSignaling==="function"){
     startCallSignaling();loadContacts(true)}
@@ -25002,7 +25267,9 @@ async function sbLogout(){
   try{if(sb)await sb.auth.signOut()}catch(e){}
   sbUser=null;sbHandle="";sbEnteringId="";sbReelsLoaded=false;sbReelsLoadedFor=null;
   if(typeof engage!=="undefined"){
-    engage.loadedFor=null;engage.myLikes={};engage.myFavs={};
+    engage.loadedFor=null;engage.ready=false;engage.knownFor=null;
+    engage.myLikes={};engage.myFavs={};engage.pending={};
+    engage.serverLikes={};engage.serverFavs={};
     engage.commentsLoaded={};
   }
   if(typeof followState!=="undefined"){
