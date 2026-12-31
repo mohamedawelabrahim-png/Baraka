@@ -5473,6 +5473,7 @@ var LANG_PHRASE_EN=[
 ["Suuraa dheeraa Qur'aanaa — seeraa fi qajeelfama jireenyaa.","The longest surah of the Qur'an — law and guidance for life."],["Du'aa fi zikrii Qur'aanaa fi Sunnah irraa — guyyaa guyyaa.","Du'aa and dhikr from the Qur'an and Sunnah — daily."],
 ["host qofaaf bana. Ati linkii LIVE gadii qooduu dandeessa —","opens for the host only. You can share the LIVE link below —"],["Baraka banee yoo jiraate afeeraa arga; yookiin linkii LIVE","if Baraka is open they see the invite; or send the LIVE link"],
 ["mul'ata. Linkii LIVE yoo siif ergames linkii sana baniitii","appears here. If a LIVE link was sent to you, open that link and"],["afeeraa simateera — seenaa jira, gaaffiin isaa 👥 keessatti","accepted the invite — joining; their request is in 👥"],
+["seenaa jira — yoo ga'e battalumatti ol gala","is joining — they will come up at once when they arrive"],["hin seene — Ammas afeeri tuqiitii deebi'ii yaali","did not enter — tap Invite again and try again"],["⬆ Ol galchi tuqi — battalumatti seena","tap ⬆ Bring up — they enter at once"],["gaaffiin isaa asitti mul'ata, ⬆ Ol galchi tuqta","their request appears here, tap ⬆ Bring up"],["⚠️ Afeeraan hin ergamne — interneetii kee ilaaliitii deebi'ii yaali","⚠️ Invite not sent — check your internet and try again"],["⚠️ Gaaffii guest ilaaluu hin dandeenye — interneetii kee ilaali","⚠️ Could not check guest requests — check your internet"],["ol galchuu hin dandeenye — ⬆ Ol galchi deebi'ii tuqi","could not bring them up — tap ⬆ Bring up again"],["afeeraa simateera — seenaa jira, ⬆ Ol galchi tuqi — battalumatti seena","accepted the invite — joining, tap ⬆ Bring up — they enter at once"],["🔴 Seenaa jira — ⬆ Ol galchi tuqi","🔴 Joining — tap ⬆ Bring up"],["🎤 Mic kee banameera — haasa'i! Hayyama yoo gaafate Allow tuqi","🎤 Your mic is on — speak! If it asks permission, tap Allow"],["🎤 Mic kee banamaa jira — hayyama yoo gaafate Allow tuqi","🎤 Your mic is turning on — if it asks permission, tap Allow"],["🎤 Mic kee banameera — haasa'i!","🎤 Your mic is on — speak!"],["🎤 Mic banamuu dadhabe — mic button tuqi, hayyama yoo gaafate Allow tuqi","🎤 Mic could not turn on — tap the mic button, and tap Allow if asked"],["🎤 Yeroon haasaa keeti — mic kee banameera, haasa'i!","🎤 It is your turn — your mic is on, speak!"],["mic kee banamaa jira — haasa'i","your mic is turning on — speak"],["ol galcheetta — mic isaa banamaa jira, haasa'a","you brought them up — their mic is turning on, they can speak"],["ol galcheetta — seenee mic isaa banamaa jira, haasa'a","you brought them up — their mic is turning on, they can speak"],
 ["interneetii ilaaliitii deebi'ii yaali, ykn lat,lng galchi.","check your internet and try again, or enter lat,lng."],["Site controls → Permissions → Notifications → Allow godhi,","Site controls → Permissions → Notifications → Allow,"],
 [") — deebi'ii bilbili; yoo itti fufe VAPID/Code Push ilaali",") — call again; if it continues, check VAPID/Code Push"],["account ni akeekkachiifama, irra deddeebi'ee ykn cimaa yoo","the account is warned; if repeated or serious,"],
 ["SQL Editor keessatti run godhi — sana booda report, block,","SQL Editor — then reports, blocks,"],["galmee seensaa fi account dhorkuun server irratti hojjeta.","login records and account blocking work on the server."],
@@ -9556,7 +9557,8 @@ var liveApi=null,liveCodeStr="",liveMode=null,liveParticipants={},liveKnocking={
     liveGuestState={},liveHandUp={},liveDominantId=null,
     liveMicLockToastAt=0,liveHostLocked=false,liveCamHold=false,
     liveInvited={},livePendingInvite=null,liveSeatRequested=false,
-    liveOneLastAt=0,livePendingTurnId=null;
+    liveOneLastAt=0,livePendingTurnId=null,liveHostMicManualOff=false,
+    liveGuestMicManualOff=false;
 /* Guest room Baraka: guest 30 (15 ol, TikTok 9 caala) — host setting
    keessatti teessoo 5 / 9 / 20 / 30 filachuu danda'a, duraan 30 dha.
    Filannoo durii 15 kuufame ofumaan 30tti guddata. */
@@ -9797,10 +9799,53 @@ function liveSendTo(id,obj){
 }
 function liveCanSpeak(){
   if(liveStageDown)return false;
-  /* Yeroon ammallee hin kennamne: host qofa haasa'a,
-     guest dhaggeeffata hanga host yeroo kennutti */
-  if(!liveTurnId)return liveMode==="host";
+  /* Host mic isaa yeroo hunda banamaa jira; guest yeroo haasaa
+     isaa qofa haasa'a, warri kaan dhaggeeffatu */
+  if(liveMode==="host")return true;
+  if(!liveTurnId)return false;
   return liveTurnId===liveMyId;
+}
+/* Mic ofumaan bani: guest ol galfame / yeroo haasaa argate mic
+   tuquu hin eegu — battalumatti banama. Host mic isaas akkasuma
+   banamaa tura. Hayyamni mic yoo gaafatame Allow tuquu qofa.
+   Haalli dhugaa audioMuteStatusChanged dhaan mirkanaa'a; yoo
+   banamuu dadhabe toast ifaan mul'ata, callisaan hin dhaabbatu. */
+function autoUnmuteLiveMic(){
+  if(!liveApi||!liveJoined||liveStageDown)return;
+  if(liveMode==="host"&&liveHostMicManualOff)return;
+  if(!liveMicMuted){setLiveAvUI();return}
+  if(autoUnmuteLiveMic._pendingAt&&
+     Date.now()-autoUnmuteLiveMic._pendingAt<2500)return;
+  autoUnmuteLiveMic._pendingAt=Date.now();
+  liveGuestMicManualOff=false;
+  try{liveApi.executeCommand("toggleAudio")}catch(e){}
+  /* Button mic haala dhugaa qofa agarsiisa: hanga server
+     mirkaneessutti "banameera" hin jedhu */
+  if(liveMode==="guest")
+    toast("🎤 Mic kee banamaa jira — hayyama yoo gaafate Allow tuqi",6000);
+  var verify=function(finalCheck){
+    if(!liveApi||!liveJoined||liveStageDown)return;
+    var check=function(muted){
+      liveMicMuted=!!muted;
+      setLiveAvUI();syncLiveSelfUI();sendMyMicState();
+      if(!muted){
+        autoUnmuteLiveMic._pendingAt=0;
+        if(liveMode==="guest"&&liveCanSpeak())
+          toast("🎤 Mic kee banameera — haasa'i!",5000);
+      }else if(finalCheck){
+        autoUnmuteLiveMic._pendingAt=0;
+        if(liveMode==="guest"&&liveCanSpeak())
+          toast("🎤 Mic banamuu dadhabe — mic button tuqi, hayyama yoo gaafate Allow tuqi",7000);
+      }
+    };
+    try{
+      var p=liveApi.isAudioMuted&&liveApi.isAudioMuted();
+      if(p&&typeof p.then==="function")p.then(check).catch(function(){check(liveMicMuted)});
+      else check(liveMicMuted);
+    }catch(e){check(liveMicMuted)}
+  };
+  setTimeout(function(){verify(false)},1200);
+  setTimeout(function(){verify(true)},3000);
 }
 function liveDownIds(){
   return Object.keys(liveGuestState).filter(function(id){
@@ -9832,7 +9877,7 @@ function renderLiveTurn(){
     txt.textContent=loud+"🎤 Ati haasa'aa jirta — guest tokkoof "+
       "👥 keessatti 🎤 Haasaa kenni, warri kaan dhaggeeffatu.";
   else if(mine)
-    txt.textContent=loud+"🎤 Yeroon haasaa keeti — mic tuqiitii haasa'i! "+
+    txt.textContent=loud+"🎤 Yeroon haasaa keeti — mic kee banameera, haasa'i! "+
       "Mic kee cufuu fi banuu dandeessa.";
   else if(liveTurnId)
     txt.textContent="👂 Dhaggeeffadhu — "+loud+
@@ -9860,8 +9905,11 @@ function enforceMicLock(){
         (liveTurnName||"nama biraa")+" ti");
   }
 }
-/* Host yeroo haasaa kenna: speaker qofatu mic banata, warri
-   kaan mute ta'anii dhaggeeffatu. */
+/* Host yeroo haasaa kenna: guest speaker mic isaa ofumaan
+   banata (ergaan turn guest bira ga'ee mic isaa bana — host
+   nama biraa mic banuu hin danda'u), guest warri kaan mute
+   ta'anii dhaggeeffatu. Mic host yeroo hunda banamaa jira,
+   harka isaatiin cufe qofa cufamee tura. */
 function setLiveTurn(id,opts){
   if(liveMode!=="host"||!id)return;
   opts=opts||{};
@@ -9873,14 +9921,8 @@ function setLiveTurn(id,opts){
       try{liveApi.executeCommand("muteParticipant",pid)}catch(e){}
     }
   });
-  if(id!==liveMyId&&!liveMicMuted&&liveApi){
-    try{liveApi.executeCommand("toggleAudio")}catch(e){}
-    liveMicMuted=true;
-  }
-  if(id===liveMyId&&opts.unmute&&liveMicMuted&&liveApi){
-    try{liveApi.executeCommand("toggleAudio")}catch(e){}
-    liveMicMuted=false;
-  }
+  if(opts.unmute)liveHostMicManualOff=false;
+  if(liveMicMuted&&!liveHostMicManualOff)autoUnmuteLiveMic();
   broadcastLiveTurn();
   renderLiveGuests();
   if(!opts.quiet)
@@ -9896,7 +9938,10 @@ function setGuestStage(id,on){
   liveGuestState[id].stage=!!on;
   if(on)delete liveHandUp[id];
   liveSendTo(id,{type:"stage",on:!!on});
-  if(!on&&liveTurnId===id)setLiveTurn(liveMyId,{quiet:true});
+  /* Ol galchuun yeroo haasaa kennuu dha: mic guest battalumatti
+     banama, eeguu hin qabu */
+  if(on)setLiveTurn(id,{quiet:true});
+  else if(liveTurnId===id)setLiveTurn(liveMyId,{quiet:true});
   else broadcastLiveTurn();
   renderLiveGuests();
   toast(on
@@ -9908,7 +9953,10 @@ function applyMyStage(on){
   if(on)liveSeatRequested=false;
   var wasDown=liveStageDown;
   liveStageDown=!on;
-  if(liveStageDown===wasDown){renderLiveTurn();return}
+  if(liveStageDown===wasDown){
+    if(on&&liveTurnId&&liveTurnId===liveMyId)autoUnmuteLiveMic();
+    renderLiveTurn();return;
+  }
   if(liveStageDown){
     liveCamHold=true;
     if(!liveMicMuted&&liveApi){
@@ -9923,11 +9971,14 @@ function applyMyStage(on){
     toast("⬇ Host si gad buuseera — ilaalaa/dhaggeeffadhaa jirta, "+
       "chat ni danda'ama");
   }else{
-    /* Camera/mic harka keetiin qofa deebi'ee banama */
-    toast("⬆ Host si ol galcheera — teessoo guest irra jirta! "+
-      (liveCamWanted&&liveCamOff
-        ?"🎥 tuqiitii video kee bani. ":"")+
-      "Yeroo haasaa host siif kenna.");
+    /* Ol galfamteetta: mic kee ofumaan banama, video kees
+       yoo filatte deebi'ee banama — tuquu hin eegdu */
+    liveCamHold=false;
+    toast("⬆ Host si ol galcheera — teessoo guest irra jirta, "+
+      "mic kee banamaa jira — haasa'i!");
+    setTimeout(function(){autoUnmuteLiveMic()},350);
+    if(liveCamWanted)
+      setTimeout(function(){ensureLiveCam(liveSessionSeq)},700);
   }
   setLiveAvUI();syncLiveSelfUI();renderLiveTurn();sendMyMicState();
 }
@@ -10005,8 +10056,24 @@ function renderLiveOneBar(){
   var ids=Object.keys(liveKnocking).concat(
     Object.keys(liveHandUp).filter(function(id){
       return liveParticipants[id]&&!liveKnocking[id]}));
-  if(!ids.length){bar.innerHTML="";return}
-  bar.innerHTML=ids.slice(0,3).map(function(id){
+  /* Guest afeereame 🔴 Seeni tuqe: card ⬆ Ol galchi battalumatti
+     mul'ata, knock ga'uu hin eegu — tuqaan tokko seensisa */
+  var joiningIds=Object.keys(liveInvited).filter(function(cid){
+    var inv=liveInvited[cid];
+    return inv&&inv.state==="joining"&&
+      !liveKnockIdByName(inv.name)&&!liveParticipantByName(inv.name)});
+  if(!ids.length&&!joiningIds.length){bar.innerHTML="";return}
+  var joiningHtml=joiningIds.slice(0,3).map(function(cid){
+    var inv=liveInvited[cid];
+    return '<div class="live-one-card"><span class="grow">🔴 '+
+      esc(inv.name)+'<small>'+(inv.admitArmed
+        ?"seenaa jira — yoo ga'e battalumatti ol gala"
+        :"seenaa jira — ⬆ Ol galchi tuqi")+
+      '</small></span>'+
+      '<button class="live-one-up" type="button" data-live-bringup-invite="'+
+      esc(cid)+'">⬆ Ol galchi</button></div>';
+  }).join("");
+  bar.innerHTML=joiningHtml+ids.slice(0,Math.max(0,3-joiningIds.length)).map(function(id){
     var nm=liveKnocking[id]||liveNameOf(id);
     return '<div class="live-one-card"><span class="grow">'+
       liveGuestNumberEmoji(liveGuestNumber())+' '+
@@ -10017,8 +10084,8 @@ function renderLiveOneBar(){
       esc(id)+'">⬆ Ol galchi</button>'+
       '<button class="live-one-no" type="button" data-live-one-no="'+
       esc(id)+'" aria-label="Gaaffii kana cufi">✕</button></div>';
-  }).join("")+(ids.length>3
-    ?'<div class="live-one-more">+'+(ids.length-3)+
+  }).join("")+((ids.length+joiningIds.length)>3
+    ?'<div class="live-one-more">+'+(ids.length+joiningIds.length-3)+
      ' — 👥 keessatti ilaali</div>':"");
 }
 function registerLiveOneRequest(id,name){
@@ -10049,12 +10116,17 @@ function bringLiveGuestUp(id){
       toast("🚫 "+nm+" block ta'eera — hin seensine.");
       renderLiveGuests();return;
     }
-    livePendingTurnId=id;
     try{liveApi.executeCommand("answerKnockingParticipant",id,true)}
-    catch(e){}
+    catch(e){
+      toast("⚠️ "+nm+" ol galchuu hin dandeenye — ⬆ Ol galchi deebi'ii tuqi",6000);
+      renderLiveGuests();return;
+    }
+    livePendingTurnId=id;
     delete liveKnocking[id];
-    renderLiveGuests();
-    toast("⬆ "+nm+" ol galcheetta — seenee mic tuqiitii haasa'i jedhi");
+    Object.keys(liveInvited).forEach(function(cid){
+      if(liveInvited[cid].name===nm)liveInvited[cid].admitArmed=false});
+    renderLiveGuests();renderLiveFriendList();
+    toast("⬆ "+nm+" ol galcheetta — mic isaa banamaa jira, haasa'a");
     return;
   }
   if(!liveParticipants[id]){renderLiveGuests();return}
@@ -10062,12 +10134,12 @@ function bringLiveGuestUp(id){
     setGuestStage(id,true);
   setLiveTurn(id,{quiet:true});
   renderLiveGuests();
-  toast("⬆ "+nm+" ol galcheetta — mic tuqiitii haasa'i jedhi");
+  toast("⬆ "+nm+" ol galcheetta — mic isaa banamaa jira, haasa'a");
 }
 function sendLiveOneRequest(){
   if(liveMode!=="guest")return;
   if(!liveStageDown&&liveTurnId&&liveTurnId===liveMyId){
-    toast("🎤 Yeroon haasaa keeti — mic tuqiitii haasa'i");return;
+    toast("🎤 Yeroon haasaa keeti — mic kee banameera, haasa'i");return;
   }
   var gn=liveGuestNumber();
   if(Date.now()-liveOneLastAt<4000){
@@ -10076,16 +10148,37 @@ function sendLiveOneRequest(){
   liveOneLastAt=Date.now();
   liveSeatRequested=true;
   liveChatAdd(liveMyName||myDisplayName,String(gn));
-  liveSend({type:"chat",name:liveMyName||myDisplayName,
-    text:String(gn),one:true,number:gn});
-  if(liveHostId)liveSendTo(liveHostId,{type:"guest-request",
-    name:liveMyName||myDisplayName,one:true,number:gn});
+  var sendReq=function(){
+    if(liveMode!=="guest"||!liveSeatRequested)return;
+    if(!liveStageDown&&liveTurnId&&liveTurnId===liveMyId)return;
+    liveSend({type:"chat",name:liveMyName||myDisplayName,
+      text:String(gn),one:true,number:gn});
+    if(liveHostId)liveSendTo(liveHostId,{type:"guest-request",
+      name:liveMyName||myDisplayName,one:true,number:gn});
+    else liveSend({type:"state-request",
+      name:liveMyName||myDisplayName});
+  };
+  sendReq();
+  /* Gaaffiin tokko yoo bade host hin argu — hanga ol galtutti
+     sekondii 3, 6, 10tti ofumaan deebi'ee ergama (chat hin
+     baay'atu, gaaffii qofa). Host card tokko qofa arga. */
+  [3000,6000,10000].forEach(function(ms){
+    setTimeout(function(){
+      if(liveMode!=="guest"||!liveSeatRequested)return;
+      if(!liveStageDown&&liveTurnId&&liveTurnId===liveMyId)return;
+      if(liveHostId)liveSendTo(liveHostId,{type:"guest-request",
+        name:liveMyName||myDisplayName,one:true,number:gn});
+      else sendReq();
+    },ms);
+  });
   renderLiveOneBar();
   toast(liveGuestNumberEmoji(gn)+" "+gn+
     " ergamera — host yoo si ol galche teessoo guest irra teessa");
 }
 $("liveOneBar").addEventListener("click",function(e){
   if(e.target.closest("[data-live-one-ask]")){sendLiveOneRequest();return}
+  var bring=e.target.closest("[data-live-bringup-invite]");
+  if(bring){bringInvitedGuestUp(bring.dataset.liveBringupInvite);return}
   var up=e.target.closest("[data-live-one-up]");
   if(up){bringLiveGuestUp(up.dataset.liveOneUp);return}
   var no=e.target.closest("[data-live-one-no]");
@@ -10194,6 +10287,55 @@ function ensureLiveInviteCode(){
     liveCodeStr=generateRoomCode();
   return liveCodeStr||"";
 }
+/* Guest afeereame seenaa jiru: "Seenaa jira…" irratti hin dhaabbatu.
+   Host ⬆ Ol galchi yeroo tokko tuqa — knock yoo ga'eera ta'e
+   battalumatti seena, ammallee yoo hin geenye tuqaan sun
+   kuufamee knock ga'naan ofumaan ol gala. Sekondii 30 yoo
+   darbe hin seenne, button gara "Ammas afeeri" deebi'a. */
+function liveKnockIdByName(name){
+  var found=null;
+  Object.keys(liveKnocking).forEach(function(id){
+    if(liveKnocking[id]===name)found=id});
+  return found;
+}
+function liveParticipantByName(name){
+  return Object.keys(liveParticipants).some(function(pid){
+    return liveNameOf(pid)===name});
+}
+function bringInvitedGuestUp(contactId){
+  var inv=liveInvited[contactId];
+  if(!inv||liveMode!=="host")return;
+  var knockId=liveKnockIdByName(inv.name);
+  if(knockId){bringLiveGuestUp(knockId);return}
+  if(liveParticipantByName(inv.name)){
+    inv.state="joined";renderLiveFriendList();renderLiveGuests();return;
+  }
+  inv.admitArmed=true;
+  renderLiveFriendList();
+  toast("⬆ "+inv.name+" seenaa jira — yoo ga'e battalumatti ol gala",6000);
+}
+function checkLiveInviteTimeouts(){
+  if(liveMode!=="host")return;
+  var now=Date.now(),changed=false;
+  Object.keys(liveInvited).forEach(function(id){
+    var inv=liveInvited[id];
+    if(!inv)return;
+    if(liveParticipantByName(inv.name)){
+      if(inv.state!=="joined"){inv.state="joined";changed=true}
+      return;
+    }
+    if(inv.state==="joining"&&inv.joiningAt&&now-inv.joiningAt>30000&&
+       !liveKnockIdByName(inv.name)){
+      inv.state="declined";inv.admitArmed=false;changed=true;
+      toast("⏳ "+inv.name+" hin seene — Ammas afeeri tuqiitii deebi'ii yaali",7000);
+    }else if(inv.state==="invited"&&inv.at&&now-inv.at>90000){
+      inv.state="declined";inv.admitArmed=false;changed=true;
+      toast("⏳ "+inv.name+" hin seene — Ammas afeeri tuqiitii deebi'ii yaali",7000);
+    }
+  });
+  if(changed){renderLiveFriendList();renderLiveGuests()}
+}
+setInterval(checkLiveInviteTimeouts,1000);
 function closeLiveInvite(){
   $("liveInviteSheet").classList.remove("on");
   $("liveGuestsBtn").setAttribute("aria-expanded","false");
@@ -10241,10 +10383,10 @@ function renderLiveFriendList(){
       return liveNameOf(pid)===name}))st="joined";
     var label=st==="sending"?"Ergamaa…"
       :st==="invited"?"✓ Afeerame"
-      :st==="joining"?"Seenaa jira…"
+      :st==="joining"?"⬆ Ol galchi"
       :st==="joined"?"✓ Seeneera"
       :st==="declined"?"Ammas afeeri":"Afeeri";
-    var dis=(st==="sending"||st==="invited"||st==="joining"||st==="joined")
+    var dis=(st==="sending"||st==="invited"||st==="joined")
       ?" disabled":"";
     return '<div class="live-friend-row">'+
       '<span class="f-ava">'+
@@ -10253,7 +10395,8 @@ function renderLiveFriendList(){
           :esc(initials(name)))+
         (on?'<i class="f-dot" aria-hidden="true"></i>':"")+'</span>'+
       '<span class="grow"><b>'+esc(name)+'</b><span>'+
-        esc(on?"🟢 Amma online jira":contactHandle(c))+'</span></span>'+
+        esc(st==="joining"?"🔴 Seenaa jira — ⬆ Ol galchi tuqi"
+          :on?"🟢 Amma online jira":contactHandle(c))+'</span></span>'+
       '<button class="f-invite" type="button" data-live-invite-friend="'+
         esc(c.id)+'"'+dis+'>'+label+'</button></div>';
   }).join("");
@@ -10268,13 +10411,13 @@ async function inviteFriendToLive(contact){
   }
   var callId="live-"+generateRoomCode();
   liveInvited[contact.id]={state:"sending",callId:callId,
-    name:contactName(contact)};
+    name:contactName(contact),at:Date.now()};
   renderLiveFriendList();
   var ok=false;
   for(var i=0;i<3&&!ok;i++){
     ok=await sendCallSignal(contact.id,{type:"invite",callId:callId,
       room:"BarakaLive-"+normalizeCode(liveCodeStr),video:true});
-    if(!ok)await new Promise(function(r){setTimeout(r,1200*(i+1))});
+    if(!ok)await new Promise(function(r){setTimeout(r,600*(i+1))});
   }
   if(!ok){
     delete liveInvited[contact.id];
@@ -10282,7 +10425,10 @@ async function inviteFriendToLive(contact){
     toast("⚠️ Afeeraan hin ergamne — interneetii kee ilaaliitii deebi'ii yaali",6000);
     return;
   }
-  if(liveInvited[contact.id])liveInvited[contact.id].state="invited";
+  if(liveInvited[contact.id]){
+    liveInvited[contact.id].state="invited";
+    liveInvited[contact.id].at=Date.now();
+  }
   renderLiveFriendList();
   toast("👥 "+contactName(contact)+" afeerteetta — inni 🔴 Seeni tuqnaan "+
     "gaaffiin isaa asitti mul'ata, ⬆ Ol galchi tuqta",6000);
@@ -10302,8 +10448,11 @@ async function inviteFriendToLive(contact){
 }
 $("liveInviteList").addEventListener("click",function(e){
   var b=e.target.closest("[data-live-invite-friend]");if(!b||b.disabled)return;
-  var c=(typeof findContact==="function")
-    ?findContact(b.dataset.liveInviteFriend):null;
+  var fid=b.dataset.liveInviteFriend;
+  if(liveInvited[fid]&&liveInvited[fid].state==="joining"){
+    bringInvitedGuestUp(fid);return;
+  }
+  var c=(typeof findContact==="function")?findContact(fid):null;
   if(c)inviteFriendToLive(c);
 });
 $("liveInviteSearch").addEventListener("input",renderLiveFriendList);
@@ -10325,6 +10474,9 @@ function openLiveInvite(){
   renderLiveFriendList();
   if(typeof loadContacts==="function"&&myCallId())
     loadContacts(false).then(renderLiveFriendList).catch(function(){});
+  /* Accept guest battalumatti ilaali — poll hin eegin */
+  if(myCallId()&&typeof fetchRecentSignals==="function")
+    fetchRecentSignals(myCallId());
   $("liveInviteSheet").classList.add("on");
   $("liveGuestsBtn").setAttribute("aria-expanded","true");
 }
@@ -10416,9 +10568,19 @@ function joinPendingLive(){
   var name=($("liveGuestName").value||"").trim()||
     (myDisplayName!=="Keessummaa Baraka"?myDisplayName:"")||"Guest";
   if(inRoom){toast("Dura call amma jiru cufi — sana booda LIVE seeni");return}
-  /* Host beeksisi: seenaa jira (gaaffiin knock booda dhufa) */
-  if(inv.from&&inv.callId&&typeof sendCallSignal==="function")
-    sendCallSignal(inv.from,{type:"accept",callId:inv.callId});
+  warmLiveServer();
+  /* Host beeksisi: seenaa jira (gaaffiin knock booda dhufa).
+     Accept yoo kufe al tokko deebi'ee ergama — host card
+     ⬆ Ol galchi battalumatti akka argu. */
+  if(inv.from&&inv.callId&&typeof sendCallSignal==="function"){
+    var acceptTo=inv.from,acceptCall=inv.callId;
+    sendCallSignal(acceptTo,{type:"accept",callId:acceptCall})
+      .then(function(ok){
+        if(!ok)setTimeout(function(){
+          sendCallSignal(acceptTo,{type:"accept",callId:acceptCall});
+        },1200);
+      },function(){});
+  }
   if(inv.callId&&typeof deleteInviteRow==="function")
     deleteInviteRow(inv.callId);
   var code=inv.code;
@@ -10448,6 +10610,10 @@ function handleLiveSignal(p){
       toast("🔴 Afeeraa LIVE biraa si ga'eera — dura LIVE amma jiru cufi");
       return;
     }
+    if(livePendingInvite&&livePendingInvite.callId===p.callId)return;
+    /* Server LIVE dursee qopheessi: 🔴 Seeni tuqnaan battalumatti
+       bana, external_api.js fe'uu hin eegu */
+    warmLiveServer();
     var c=(typeof findContact==="function")?findContact(p.from):null;
     livePendingInvite={code:code,from:p.from,callId:p.callId,
       hostName:c?contactName(c):"Host",at:Date.now()};
@@ -10474,17 +10640,30 @@ function handleLiveSignal(p){
     }
   }else if(p.type==="accept"){
     var a=liveInvited[p.from];
-    if(a){a.state="joining";renderLiveFriendList()}
-    toast("🔴 "+((a&&a.name)||"Guest")+
-      " afeeraa simateera — seenaa jira, gaaffiin isaa 👥 keessatti "+
-      "mul'ata, ⬆ Ol galchi tuqta",7000);
+    if(!a||liveMode!=="host"){
+      /* LIVE durii xumurameera — guest room duwwaa keessa hin eegin */
+      if(typeof sendCallSignal==="function")
+        sendCallSignal(p.from,{type:"cancel",callId:p.callId});
+      return;
+    }
+    if(a.state==="joining"||a.state==="joined")return;
+    a.state="joining";a.joiningAt=Date.now();
+    renderLiveFriendList();renderLiveGuests();
+    if(typeof beep==="function")beep();
+    toast("🔴 "+a.name+
+      " afeeraa simateera — seenaa jira, ⬆ Ol galchi tuqi — "+
+      "battalumatti seena",7000);
   }else if(p.type==="decline"){
     var d=liveInvited[p.from];
-    if(d){d.state="declined";renderLiveFriendList()}
+    if(d){d.state="declined";d.admitArmed=false;
+      renderLiveFriendList();renderLiveGuests()}
     toast("📴 "+((d&&d.name)||"Guest")+" afeeraa LIVE hin simanne");
   }else if(p.type==="cancel"){
     if(livePendingInvite&&livePendingInvite.callId===p.callId){
       clearLivePendingInvite();
+      toast("🔴 LIVE xumurameera — afeeraan cufameera");
+    }else if(liveMode==="guest"&&liveApi&&!liveJoined){
+      endLive(true);
       toast("🔴 LIVE xumurameera — afeeraan cufameera");
     }
   }
@@ -10504,7 +10683,12 @@ $("liveMicBtn").addEventListener("click",function(){
     return;
   }
   if(liveApi){try{liveApi.executeCommand("toggleAudio")}catch(e){}}
-  liveMicMuted=!liveMicMuted;setLiveAvUI();syncLiveSelfUI();
+  liveMicMuted=!liveMicMuted;
+  /* Harka keetiin cufte yoo ta'e ofumaan hin banamu hanga
+     yeroo haasaa haaraa argattutti / host ol si galchutti */
+  if(liveMode==="host")liveHostMicManualOff=liveMicMuted;
+  if(liveMode==="guest")liveGuestMicManualOff=liveMicMuted;
+  setLiveAvUI();syncLiveSelfUI();
   sendMyMicState();
   toast(liveMicMuted?"🔇 Mic cufameera":"🎤 Mic banameera");
 });
@@ -10791,6 +10975,9 @@ function renderLiveGuests(){
       '🎤 yeroo haasaa kennita.</p>';
   $("liveGuestsList").innerHTML=html;
   $("liveViewerCount").textContent=liveGuestCount()+"/"+liveGuestMax();
+  var invBtn=$("liveInviteGuestsBtn");
+  if(invBtn)invBtn.textContent=
+    "👥 Guest ilaali / seensisi ("+liveGuestCount()+"/"+liveGuestMax()+")";
   var knock=Object.keys(liveKnocking).length+
     (host?Object.keys(liveHandUp).length:0),badge=$("liveKnockBadge");
   badge.hidden=!knock;badge.textContent=knock;
@@ -11094,6 +11281,13 @@ function liveVeilOn(mode){
   if(mode==="guest")
     toast("⏳ LIVE seenaa jira — host si seensisu eegi…");
   $("liveGridWrap").classList.add("loading");
+  /* Guest haguuggaan dheeraa hin turu: sekondii 5 booda bana,
+     fuulli eeggannaa server mul'ata — "Ask to join" yoo barbaachise
+     tuquu dandeessa, duwwaa keessa hin eegdu */
+  if(mode==="guest")liveLoadTimer=setTimeout(function(){
+    if(liveMode==="guest"&&liveApi&&!liveJoined)
+      $("liveGridWrap").classList.remove("loading");
+  },5000);
   liveLoadSlowTimer=setTimeout(function(){
     if(liveJoined||!liveApi)return;
     toast(liveMode==="guest"
@@ -11138,10 +11332,15 @@ function joinLive(code,name,mode){
   /* Guest dhaggeeffataa seena; yeroo haasaa argannaan mic
      ofii isaa banata. Host setting isaatiin seena. */
   liveMicMuted=mode==="guest"?true:!liveOwnSetting("mic");
+  liveHostMicManualOff=mode==="host"&&liveMicMuted;
+  liveGuestMicManualOff=false;
   /* Setting akka TikTok: filannoo kee (🎥 video / 👤 profile qofa)
-     host fi guest lamaan irrattuu hojjeta, dirqamaan hin jijjiiramu. */
+     host fi guest lamaan irrattuu hojjeta, dirqamaan hin jijjiiramu.
+     Guest garuu mic fi camera cufamee seena: hayyamni camera/mic
+     knock hin harkisu, gaaffiin host battalumatti ga'a. Host
+     ⬆ ol galchinaan mic fi video ofumaan banamu (yoo filatte). */
   liveCamWanted=liveOwnSetting("cam");
-  liveCamOff=!liveCamWanted;
+  liveCamOff=mode==="guest"?true:!liveCamWanted;
   liveHearts=0;$("liveHeartCount").textContent="0";
   $("liveShareCount").textContent="0";
   $("liveHeartBtn").classList.remove("heart-on");
@@ -11238,11 +11437,20 @@ function joinLive(code,name,mode){
   });
   liveApi.addEventListener("audioMuteStatusChanged",function(e){
     if(token!==liveSessionSeq)return;
-    liveMicMuted=!!e.muted;setLiveAvUI();syncLiveSelfUI();
+    /* Haalli dhugaa server irraa: button mic isa waliin wal sima */
+    liveMicMuted=!!e.muted;
+    if(!liveMicMuted)autoUnmuteLiveMic._pendingAt=0;
+    setLiveAvUI();syncLiveSelfUI();
     sendMyMicState();
     /* Yeroo haasaa kee hin taane mic yoo baname ofumaan cufama —
        tokko haasa'a, warri kaan dhaggeeffatu */
     if(!liveMicMuted)enforceMicLock();
+    /* Mic host ofumaan yoo cufame (harka isaatiin miti) deebisii bani */
+    if(liveMicMuted&&liveMode==="host"&&liveJoined&&
+       !liveHostMicManualOff)
+      setTimeout(function(){
+        if(token===liveSessionSeq&&liveMicMuted)autoUnmuteLiveMic();
+      },700);
   });
   /* Amma eenyu akka dhugaan haasa'aa jiru (sagalee) agarsiisi */
   liveApi.addEventListener("dominantSpeakerChanged",function(e){
@@ -11267,15 +11475,25 @@ function joinLive(code,name,mode){
     liveMyId=e.id||null;liveJoined=true;liveVeilOff();
     /* Jalqaba host haasa'a, guest dhaggeeffata — host yeroo
        haasaa tokko tokkoon kenna */
-    if(liveMode==="host"){liveTurnId=liveMyId;liveTurnName=name}
+    if(liveMode==="host"){liveTurnId=liveMyId;liveTurnName=name;
+      if(liveMicMuted&&!liveHostMicManualOff)
+        setTimeout(function(){
+          if(token===liveSessionSeq)autoUnmuteLiveMic()},600);}
     renderLiveTurn();
     setTimeout(function(){sendMyMicState()},700);
     if(liveMode==="guest"){
       enforceMicLock();
-      setTimeout(function(){
-        if(!liveTurnId)liveSend({type:"state-request",
-          name:liveMyName||myDisplayName});
-      },2500);
+      /* Lakkoofsa host fi yeroo haasaa battalumatti gaafadhu */
+      [400,1800].forEach(function(ms){
+        setTimeout(function(){
+          if(token!==liveSessionSeq||liveMode!=="guest")return;
+          if(!liveHostSettings||!liveTurnId)
+            liveSend({type:"state-request",
+              name:liveMyName||myDisplayName});
+        },ms);
+      });
+      if(liveTurnId&&liveTurnId===liveMyId&&!liveStageDown)
+        setTimeout(function(){autoUnmuteLiveMic()},500);
     }
     /* Tile kee irratti maqaa kee qofatu mul'ata, mata dureen
        room/server hin mul'atu */
@@ -11315,8 +11533,12 @@ function joinLive(code,name,mode){
           }
         }catch(err){}
       };
-      setTimeout(openLobby,250);
-      setTimeout(openLobby,1600);
+      /* Lobby moderator ta'uu dura yoo kufe, irra deebi'ii bani —
+         guest knock isaa host battalumatti akka ga'u */
+      setTimeout(openLobby,150);
+      setTimeout(openLobby,900);
+      setTimeout(openLobby,2200);
+      setTimeout(openLobby,4500);
       liveChatAdd("Baraka","🔴 LIVE jalqabeera — guest afeeri!");
       liveChatAdd("Baraka",liveGuestNumberEmoji(liveGuestNumber())+
         " Guest ol galchuuf “"+liveGuestNumber()+" barreessi” jedhi — "+
@@ -11350,15 +11572,26 @@ function joinLive(code,name,mode){
       return;
     }
     if(liveOwnSetting("autoAdmit")){
-      try{liveApi.executeCommand("answerKnockingParticipant",e.id,true)}catch(err){}
+      try{liveApi.executeCommand("answerKnockingParticipant",e.id,true);
+        livePendingTurnId=e.id;
+      }catch(err){}
       toast("⚡ "+nm+" ofumaan seeneera (auto-admit)");
       rememberPerson(nm);
       return;
     }
     liveKnocking[e.id]=nm;
+    var armed=false;
     Object.keys(liveInvited).forEach(function(id){
-      if(liveInvited[id].name===nm)liveInvited[id].state="joining"});
-    if($("liveInviteSheet").classList.contains("on"))renderLiveFriendList();
+      if(liveInvited[id].name===nm){
+        liveInvited[id].state="joining";
+        if(!liveInvited[id].joiningAt)
+          liveInvited[id].joiningAt=Date.now();
+        if(liveInvited[id].admitArmed)armed=true;
+      }});
+    renderLiveFriendList();
+    /* Host ⬆ Ol galchi dursee tuqeera: knock ga'naan battalumatti
+       seena, mic isaas banama — tuqaa lammaffaa hin eegu */
+    if(armed){bringLiveGuestUp(e.id);rememberPerson(nm);return}
     if(liveOwnSetting("knockSound"))beep();
     flashTitle(true);
     barakaNotify("🔔 Guest LIVE seenuuf gaafachaa jira",
@@ -11412,8 +11645,11 @@ function joinLive(code,name,mode){
     var nm=e.displayName||e.formattedDisplayName||"Guest";
     liveParticipants[e.id]=nm;
     Object.keys(liveInvited).forEach(function(id){
-      if(liveInvited[id].name===nm)liveInvited[id].state="joined"});
-    if($("liveInviteSheet").classList.contains("on"))renderLiveFriendList();
+      if(liveInvited[id].name===nm){
+        liveInvited[id].state="joined";
+        liveInvited[id].admitArmed=false;
+      }});
+    renderLiveFriendList();
     if(!liveGuestState[e.id])
       liveGuestState[e.id]={stage:true,micMuted:null};
     delete liveKnocking[e.id];
@@ -11434,7 +11670,7 @@ function joinLive(code,name,mode){
             on:!(liveGuestState[e.id]&&
                  liveGuestState[e.id].stage===false)});
         }
-      },300);
+      },50);
       /* Guest haaraa qofa mute godhi — haasa'aa kan jiru hin tuqin.
          Yeroon haasaa isaa yoo ta'e qofa mic banata. */
       setTimeout(function(){
@@ -11445,10 +11681,12 @@ function joinLive(code,name,mode){
     }
     if(liveMode==="host"&&livePendingTurnId===e.id){
       livePendingTurnId=null;
+      /* Ol galfameera: yeroo haasaa battalumatti kenni, mic
+         guest ofumaan banama */
       setTimeout(function(){
         if(liveApi&&liveMode==="host"&&liveParticipants[e.id])
           setLiveTurn(e.id,{quiet:true});
-      },800);
+      },300);
     }
     liveChatAdd("Baraka","👥 "+nm+" LIVE seeneera");
     try{liveApi.executeCommand("setTileView",true)}catch(err){}
@@ -11462,10 +11700,14 @@ function joinLive(code,name,mode){
     delete liveGuestState[e.id];delete liveHandUp[e.id];
     if(livePendingTurnId===e.id)livePendingTurnId=null;
     if(wasParticipant)liveChatAdd("Baraka",nm+" ba'eera");
-    /* Haasa'aa kan ture yoo ba'e yeroon gara host deebi'a */
+    Object.keys(liveInvited).forEach(function(id){
+      if(liveInvited[id].name===nm&&liveInvited[id].state==="joined")
+        liveInvited[id].state="declined"});
+    /* Haasa'aa kan ture yoo ba'e yeroon gara host deebi'a,
+       mic host ofumaan banama */
     if(liveMode==="host"&&liveTurnId===e.id)
       setLiveTurn(liveMyId,{quiet:true});
-    renderLiveGuests();
+    renderLiveGuests();renderLiveFriendList();
   });
   liveApi.addEventListener("endpointTextMessageReceived",function(e){
     try{
@@ -11514,10 +11756,10 @@ function joinLive(code,name,mode){
         else if(!iAmDown&&liveStageDown&&data.down)applyMyStage(true);
         var mineNow=liveTurnId&&liveTurnId===liveMyId;
         if(mineNow&&!liveStageDown){
-          /* Mic harka keetiin qofa banama */
-          if(!wasMine)
-            toast("🎤 Yeroon haasaa keeti — mic tuqiitii haasa'i! "+
-              "Mic kee cufuu/banuu dandeessa");
+          /* Yeroo haasaa argatteetta: mic kee ofumaan banama,
+             tuquu hin eegdu. Hayyama yoo gaafate Allow tuqi. */
+          liveGuestMicManualOff=false;
+          autoUnmuteLiveMic();
         }else if(!liveMicMuted){
           if(liveApi){
             try{liveApi.executeCommand("toggleAudio")}catch(err){}
@@ -13935,7 +14177,8 @@ async function callContactByName(name,kind){
    from_id = auth.uid() policy server irratti mirkanaa'a, kanaaf
    namni eenyummaa nama biraa fakkeessuu hin danda'u. Simataan
    ergaa isaa qofa arga (to_id = auth.uid()). */
-var privateUnavailable=false,seenSignalIds={},signalPollTimer=null;
+var privateUnavailable=false,seenSignalIds={},signalPollTimer=null,
+    signalFetchBusy=false,signalErrorToastAt=0,signalPollTick=0;
 /* Bilbila simatame/didame/cufe yaadadhu: invite row server irratti
    hanga push check xumuramutti hin haqamu (durii: simataan battalumatti
    haqe, Edge Function "no-invite" jedhee push hin ergu ture). */
@@ -14039,24 +14282,38 @@ async function fetchRecentSignals(id){
   /* signalForId hin eegin: push tuqamee Baraka yoo baname, channel
      subscribe xumuramuu dura invite argamuu qaba. */
   if(!id||typeof sb==="undefined"||!sb||id!==myCallId())return;
+  if(signalFetchBusy)return;
+  signalFetchBusy=true;
   try{
     var since=new Date(Date.now()-1200000).toISOString();
-    var res=await sb.from("call_signals").select("*")
+    /* Haaraa dura fidi: row dulloomaan 30 guutee invite/accept
+       haaraa akka hin dhoksine. Sana booda durii irraa hojjedhu,
+       cancel dura ilaali. */
+    var res=await sb.from("call_signals")
+      .select("id,from_id,to_id,type,call_id,room,video,created_at")
       .eq("to_id",id).gte("created_at",since)
-      .order("created_at",{ascending:true}).limit(30);
+      .order("created_at",{ascending:false}).limit(30);
     if(res.error)throw res.error;
     if(privateUnavailable){privateUnavailable=false;renderContacts()}
-    /* Cancel dura ilaali: bilbilli cufame invite isaa hin deebisu. */
     var rows=(res.data||[]).slice().sort(function(a,b){
       var rank=function(r){return r.type==="cancel"?0:1};
-      return rank(a)-rank(b)});
+      if(rank(a)!==rank(b))return rank(a)-rank(b);
+      return new Date(a.created_at)-new Date(b.created_at)});
     rows.forEach(onSignalRow);
     var stale=new Date(Date.now()-1500000).toISOString();
     sb.from("call_signals").delete().eq("to_id",id)
       .lt("created_at",stale).then(function(){},function(){});
   }catch(e){
     if(!privateUnavailable){privateUnavailable=true;renderContacts()}
-  }
+    /* LIVE keessatti kufaatiin callisaan hin turu */
+    if((typeof liveApi!=="undefined"&&liveApi)||
+       (typeof livePendingInvite!=="undefined"&&livePendingInvite)){
+      if(Date.now()-signalErrorToastAt>60000){
+        signalErrorToastAt=Date.now();
+        toast("⚠️ Gaaffii guest ilaaluu hin dandeenye — interneetii kee ilaali",6000);
+      }
+    }
+  }finally{signalFetchBusy=false}
 }
 function subscribeCallChannel(id){
   try{
@@ -14072,19 +14329,28 @@ function subscribeCallChannel(id){
         privateUnavailable=true;renderContacts();
       }
     });
-    /* Battalumatti ilaali (subscribe eegin malee), sana booda
-       sekondii 3tti — realtime yoo suuta ta'es bilbilli hin badu. */
+    /* Battalumatti ilaali (subscribe eegin malee). LIVE / invite /
+       bilbila keessatti sekondii 1tti, yeroo biraa sekondii 3tti —
+       realtime yoo suuta ta'es guest dafee seena. Deebi'uu
+       (visibility/focus/online) irrattis battalumatti ilaala. */
     fetchRecentSignals(id);
     clearInterval(signalPollTimer);
     signalPollTimer=setInterval(function(){
-      if(!document.hidden){fetchRecentSignals(id);return}
-      /* Duubaan yeroo dheeraa: realtime socket citee jiraachuu
-         danda'a — sekondii 30tti invite ilaali (push dura
-         dammaqsa; kun backup qofa, data xiqqaa). */
-      var now=Date.now();
-      if(now-lastHiddenSignalPollAt>=30000){
-        lastHiddenSignalPollAt=now;fetchRecentSignals(id)}
-    },3000);
+      if(document.hidden){
+        var nowH=Date.now();
+        if(nowH-lastHiddenSignalPollAt>=30000){
+          lastHiddenSignalPollAt=nowH;fetchRecentSignals(id)}
+        return;
+      }
+      signalPollTick++;
+      var urgent=(typeof liveApi!=="undefined"&&liveApi)||
+        (typeof livePendingInvite!=="undefined"&&livePendingInvite)||
+        (typeof outgoingCall!=="undefined"&&outgoingCall)||
+        (typeof incomingCall!=="undefined"&&incomingCall)||
+        ($("liveInviteSheet")&&
+         $("liveInviteSheet").classList.contains("on"));
+      if(urgent||signalPollTick%3===0)fetchRecentSignals(id);
+    },1000);
   }catch(e){privateUnavailable=true}
 }
 function subscribePresenceChannel(id){
