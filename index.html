@@ -716,6 +716,17 @@ select.field{appearance:none;color:var(--ink);background:var(--panel2)}
   padding:12px;text-align:center;font-family:Sora,sans-serif;font-weight:800;font-size:.82rem;line-height:1.35}
 .p-grid .g-meta{position:absolute;left:7px;right:7px;bottom:7px;font-size:.72rem;font-weight:850;
   text-shadow:0 1px 6px rgba(0,0,0,.8);display:flex;justify-content:space-between;gap:6px}
+/* 🎬 Tile Profile/Discover: frame video dhugaa mul'ata (magariisa +
+   maqaa qofa miti). Video dhaabatee jira, sagalee hin qabu. */
+.p-grid .grid-vid,.disc-grid .grid-vid{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;background:transparent;opacity:0;transition:opacity .25s}
+.p-grid .grid-vid.ready,.disc-grid .grid-vid.ready{opacity:1}
+.p-grid .grid-thumb-img,.disc-grid .grid-thumb-img{position:absolute;inset:0;width:100%;
+  height:100%;object-fit:cover;display:block}
+.p-grid .grid-thumb-stored,.disc-grid .grid-thumb-stored{opacity:0;transition:opacity .25s}
+.p-grid .grid-thumb-stored.ready,.disc-grid .grid-thumb-stored.ready{opacity:1}
+.p-grid .thumb .tri-big,.disc-grid .thumb .tri-big{font-size:1.7rem;opacity:.8}
+.disc-grid .g-meta{z-index:2}
 .p-grid .g-meta span:last-child{white-space:nowrap}
 .p-empty{padding:38px 16px 8px;color:#5d6470;font-weight:700;line-height:1.6}
 .p-empty .btn{margin-top:14px;border-radius:999px}
@@ -6591,35 +6602,263 @@ function feedVideoShouldPlay(card,v){
 }
 /* ===== EGRESS QUSACHUU (Supabase Cached Egress) =====
    Video mul'atu qofa fe'ama/taphata. Kan biroo hundi preload=none,
-   dhaabatee src isaa ni baafama (download ni cita). Grid
-   Profile/Discover video hin fe'u: suuraa (thumbnail) yookiin
-   maqaa qofa mul'ata. Suuraan video taphachaa jiru irraa
-   bilbila irratti qabatama — server irraa hin bu'u. */
+   dhaabatee src isaa ni baafama (download ni cita).
+   🎬 Grid Profile/Discover: tile hundi frame video dhugaa
+   agarsiisa — magariisa + maqaa qofa miti. Tile mul'atu/dhiyoo
+   jiru qofa fe'ama (IntersectionObserver, yeroo tokko 4 qofa),
+   video dhaabatee sagalee malee frame jalqabaa irratti dhaabata,
+   suuraan isaa qabamee img ta'a (scroll deebi'inaan irra hin
+   fe'amu). Tile fagoo src isaa baafama. Video haaraa maxxanfamu
+   thumbnail isaa storage keessa kuufama (<video>.thumb.jpg) —
+   booda tile suuraa xiqqaa qofa fe'a. Video duraanii abbaan
+   profile yoo bane thumbnail isaa ofumaan kuufama. */
 var feedThumbs={};
-function feedThumbKey(url){return String(url||"").split("?")[0]}
-function captureFeedThumb(card,v){
+function feedThumbKey(url){return String(url||"").split("?")[0].split("#")[0]}
+/* Maqaa keessoo fokkataa (vdfr1791..., lakkoofsa dheeraa) tile
+   irratti hin mul'atu — maqaa dhugaa qofa. */
+function cleanGridTitle(title){
+  var t=String(title||"").trim();
+  if(!t)return "";
+  if(/vdfr/i.test(t))return "";
+  if(/^\d{6,}$/.test(t))return "";
+  if(/^[a-z]{2,8}[ _-]?\d{8,}$/i.test(t))return "";
+  if(/\.(mp4|mov|webm|mkv|m4v)$/i.test(t))return "";
+  return t;
+}
+function captureThumbFromVideo(v,key){
   try{
-    var key=feedThumbKey(v.dataset.src||v.currentSrc||v.getAttribute("src"));
-    if(!key||feedThumbs[key]||!v.videoWidth||!v.videoHeight)return;
-    if(v.currentTime<0.1&&v.readyState<2)return;
+    if(!key||!v.videoWidth||!v.videoHeight)return "";
+    if(feedThumbs[key])return feedThumbs[key];
     var cv=document.createElement("canvas");
-    cv.width=180;cv.height=320;
-    var ctx=cv.getContext("2d");if(!ctx)return;
+    cv.width=270;cv.height=480;
+    var ctx=cv.getContext("2d");if(!ctx)return "";
     var sc=Math.max(cv.width/v.videoWidth,cv.height/v.videoHeight);
     var w=v.videoWidth*sc,h=v.videoHeight*sc;
     ctx.drawImage(v,(cv.width-w)/2,(cv.height-h)/2,w,h);
-    var url=cv.toDataURL("image/jpeg",0.62);
+    var url=cv.toDataURL("image/jpeg",0.68);
     if(url&&url.length>200){
       feedThumbs[key]=url;
-      try{v.poster=url}catch(e){}
+      maybeBackfillThumb(key,url);
+      return url;
     }
+  }catch(e){}
+  return "";
+}
+function captureFeedThumb(card,v){
+  try{
+    var key=feedThumbKey(v.dataset.src||v.currentSrc||v.getAttribute("src"));
+    if(!key||feedThumbs[key])return;
+    if(v.currentTime<0.1&&v.readyState<2)return;
+    var url=captureThumbFromVideo(v,key);
+    if(url)try{v.poster=url}catch(e){}
+  }catch(e){}
+}
+/* Thumbnail kuufame: video server irraa <path>.thumb.jpg */
+function storedThumbUrl(url){
+  var u=feedThumbKey(url);
+  if(u.indexOf("/object/public/reels/")<0)return "";
+  if(/\.thumb\.jpg$/i.test(u))return "";
+  return u+".thumb.jpg";
+}
+var gridThumbBackfill={};
+function maybeBackfillThumb(url,dataUrl){
+  try{
+    if(!url||!dataUrl||gridThumbBackfill[url])return;
+    var m=String(url).match(/\/object\/public\/reels\/(.+)$/);
+    if(!m)return;
+    var path=decodeURIComponent(m[1].split("?")[0].split("#")[0]);
+    if(/\.thumb\.jpg$/i.test(path))return;
+    if(typeof sb==="undefined"||!sb||
+       typeof sbUser==="undefined"||!sbUser||!sbUser.id)return;
+    if(path.split("/")[0]!==String(sbUser.id))return;
+    gridThumbBackfill[url]=true;
+    var parts=String(dataUrl).split(","),bin=atob(parts[1]||""),
+        arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    sb.storage.from("reels").upload(path+".thumb.jpg",
+      new Blob([arr],{type:"image/jpeg"}),
+      {contentType:"image/jpeg",upsert:true,cacheControl:"31536000"})
+      .then(function(){},function(){});
   }catch(e){}
 }
 function gridThumbHtml(url,title){
   var t=feedThumbs[feedThumbKey(url)];
-  if(t)return '<img src="'+t+'" alt="" loading="lazy" decoding="async">';
-  return '<span class="thumb" style="background:linear-gradient(150deg,#0d7a5c,#06231b)">'+
-    esc(title||"Baraka")+'</span>';
+  if(t)return '<img class="grid-thumb-img" src="'+t+'" alt="" '+
+    'loading="lazy" decoding="async">';
+  var fb='<span class="thumb" aria-hidden="true" '+
+    'style="background:linear-gradient(150deg,#0d7a5c,#06231b)">'+
+    '<span class="tri-big">▶</span></span>';
+  if(!url)return fb;
+  var stored=storedThumbUrl(url);
+  return fb+
+    '<video class="grid-vid" data-grid-src="'+esc(url)+'" muted '+
+    'playsinline preload="none" disablepictureinpicture '+
+    'tabindex="-1" aria-hidden="true"></video>'+
+    (stored?'<img class="grid-thumb-img grid-thumb-stored" src="'+
+      esc(stored)+'" alt="" loading="lazy" decoding="async">':"");
+}
+var gridVidObserver=null,gridVidQueue=[],gridVidLoading=0;
+function gridVidRelease(v){
+  if(v._gridTimer){clearTimeout(v._gridTimer);v._gridTimer=null}
+  if(v._gridLoading){v._gridLoading=false;
+    gridVidLoading=Math.max(0,gridVidLoading-1);gridVidPump()}
+}
+function gridVidUnload(v){
+  var qi=gridVidQueue.indexOf(v);
+  if(qi>=0)gridVidQueue.splice(qi,1);
+  gridVidRelease(v);
+  if(v.getAttribute("src")){
+    try{v.pause()}catch(e){}
+    v.classList.remove("ready");
+    v._gridSeeked=false;v._gridDone=false;
+    v.removeAttribute("src");
+    try{v.load()}catch(e){}
+  }
+}
+function gridVidFinish(v){
+  if(!v.isConnected){gridVidRelease(v);return}
+  if(v._gridDone)return;
+  if(v.readyState<2)return;
+  v._gridDone=true;
+  v.classList.add("ready");
+  var key=feedThumbKey(v.dataset.gridSrc);
+  var dataUrl=captureThumbFromVideo(v,key);
+  gridVidRelease(v);
+  if(dataUrl){
+    /* Frame qabameera: img godhi, video baasi — scroll deebi'inaan
+       suuraan jira, video irra hin fe'amu. */
+    var img=document.createElement("img");
+    img.className="grid-thumb-img";img.alt="";img.src=dataUrl;
+    if(gridVidObserver)try{gridVidObserver.unobserve(v)}catch(e){}
+    if(v.parentNode)v.parentNode.replaceChild(img,v);
+  }
+  /* Canvas yoo dhorkame (CORS) video dhaabate frame isaa
+     agarsiisa; fagoo yoo ta'e baafamee dhiyoo deebi'inaan fe'ama. */
+}
+function gridVidFail(v){
+  gridVidRelease(v);
+  v.classList.remove("ready");
+  v._gridSeeked=false;v._gridDone=false;
+  if(v.getAttribute("src")){v.removeAttribute("src");
+    try{v.load()}catch(e){}}
+  v._gridRetries=(v._gridRetries||0)+1;
+  if(v._gridRetries<3)setTimeout(function(){
+    if(!v.isConnected||v.dataset.gridDone)return;
+    var r=v.getBoundingClientRect();
+    if(r.bottom>-400&&r.top<window.innerHeight+400)gridVidEnqueue(v);
+  },2500);
+}
+function gridVidWire(v){
+  if(v._gridWired)return;v._gridWired=true;
+  v.addEventListener("loadedmetadata",function(){
+    try{
+      var d=v.duration||0;
+      if(d>1.2&&!v._gridSeeked){
+        v._gridSeeked=true;
+        v.currentTime=Math.min(0.5,d/4);
+        return;
+      }
+    }catch(e){}
+    gridVidFinish(v);
+  });
+  v.addEventListener("seeked",function(){gridVidFinish(v)});
+  v.addEventListener("loadeddata",function(){
+    if(!v._gridSeeked)gridVidFinish(v)});
+  v.addEventListener("error",function(){gridVidFail(v)});
+}
+function gridVidPump(){
+  while(gridVidLoading<4&&gridVidQueue.length){
+    var v=gridVidQueue.shift();
+    if(!v.isConnected||v._gridDone||v.dataset.gridDone||
+       v.getAttribute("src"))continue;
+    var tile=v.parentNode;
+    var stored=tile?tile.querySelector(".grid-thumb-stored.ready"):null;
+    if(stored){v.dataset.gridDone="1";continue}
+    v._gridLoading=true;gridVidLoading++;
+    v.muted=true;v.preload="metadata";
+    var url=v.dataset.gridSrc||"";
+    v.src=url+(url.indexOf("#")<0?"#t=0.1":"");
+    v._gridTimer=setTimeout(function(){
+      if(v.readyState>=2&&!v._gridDone)gridVidFinish(v);
+      else gridVidRelease(v)},20000);
+  }
+}
+function gridVidEnqueue(v){
+  if(v._gridDone||v.dataset.gridDone||v.getAttribute("src"))return;
+  if(gridVidQueue.indexOf(v)<0)gridVidQueue.push(v);
+  gridVidPump();
+}
+function observeGridVideos(root){
+  var scope=root||document;
+  scope.querySelectorAll("img.grid-thumb-stored").forEach(function(img){
+    if(img._gridWired)return;img._gridWired=true;
+    function ok(){
+      img.classList.add("ready");
+      var tile=img.parentNode;
+      var v=tile?tile.querySelector("video.grid-vid"):null;
+      if(v){v.dataset.gridDone="1";gridVidUnload(v);
+        if(gridVidObserver)try{gridVidObserver.unobserve(v)}catch(e){}}
+    }
+    function bad(){if(img.parentNode)img.parentNode.removeChild(img)}
+    img.addEventListener("load",ok);
+    img.addEventListener("error",bad);
+    if(img.complete){if(img.naturalWidth>0)ok();else bad()}
+  });
+  var vids=scope.querySelectorAll("video.grid-vid");
+  if(!("IntersectionObserver" in window)){
+    vids.forEach(function(v){gridVidWire(v);gridVidEnqueue(v)});
+    return;
+  }
+  if(!gridVidObserver){
+    gridVidObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var v=en.target;
+        if(!v.isConnected){gridVidUnload(v);
+          try{gridVidObserver.unobserve(v)}catch(e){}return}
+        if(en.isIntersecting){gridVidWire(v);gridVidEnqueue(v)}
+        else if(!v.dataset.gridDone)gridVidUnload(v);
+      });
+    },{rootMargin:"400px 0px"});
+  }
+  vids.forEach(function(v){gridVidWire(v);gridVidObserver.observe(v)});
+}
+/* Video haaraa maxxanfamuuf thumbnail bilbila irratti qabi */
+function makeVideoThumb(localUrl){
+  return new Promise(function(resolve){
+    var done=false;
+    var v=document.createElement("video");
+    v.muted=true;v.playsInline=true;v.preload="auto";
+    function finish(out){
+      if(done)return;done=true;
+      try{v.removeAttribute("src");v.load()}catch(e){}
+      resolve(out||null);
+    }
+    setTimeout(function(){finish(null)},8000);
+    v.addEventListener("error",function(){finish(null)});
+    v.addEventListener("loadedmetadata",function(){
+      try{
+        var d=v.duration||0;
+        v.currentTime=d>1.2?Math.min(0.5,d/4):0.1;
+      }catch(e){finish(null)}
+    });
+    v.addEventListener("seeked",function(){
+      try{
+        if(!v.videoWidth||!v.videoHeight){finish(null);return}
+        var cv=document.createElement("canvas");
+        cv.width=360;cv.height=640;
+        var ctx=cv.getContext("2d");if(!ctx){finish(null);return}
+        var sc=Math.max(cv.width/v.videoWidth,cv.height/v.videoHeight);
+        var w=v.videoWidth*sc,h=v.videoHeight*sc;
+        ctx.drawImage(v,(cv.width-w)/2,(cv.height-h)/2,w,h);
+        var dataUrl=cv.toDataURL("image/jpeg",0.72);
+        if(cv.toBlob)cv.toBlob(function(blob){
+          finish(blob?{blob:blob,dataUrl:dataUrl}:null);
+        },"image/jpeg",0.72);
+        else finish(null);
+      }catch(e){finish(null)}
+    });
+    v.src=localUrl;
+  });
 }
 function unloadFeedVideo(v){
   if(!v)return;
@@ -8238,7 +8477,7 @@ function renderProfile(){
   }
   function cardTile(c){
     return '<button type="button" data-grid-video="'+esc(c.dataset.title)+
-      '" aria-label="'+esc(c.dataset.title)+'">'+
+      '" aria-label="'+esc(cleanGridTitle(c.dataset.title)||"Video")+'">'+
       (c.querySelector(".pin-badge")?'<span class="pin-mark">📌 Pinned</span>':"")+
       gridThumbHtml(c.dataset.videoUrl,c.dataset.title)+
       viewsSpan(cardViews(c))+'</button>';
@@ -8264,8 +8503,8 @@ function renderProfile(){
       return c.dataset.owner==="me"&&c.dataset.privacy&&c.dataset.privacy!=="public"}):[];
     var draftTiles=draftList.map(function(d,i){
       return '<button type="button" data-grid-draft="'+i+'" aria-label="Draft: '+
-        esc(d.title||d.file.name)+'"><span class="pin-mark">📝 Draft</span>'+
-        '<video src="'+d.url+'" playsinline muted preload="none"></video>'+
+        esc(cleanGridTitle(d.title)||"Draft")+'"><span class="pin-mark">📝 Draft</span>'+
+        gridThumbHtml(d.url,d.title)+
         viewsSpan(0)+'</button>';
     }).join("");
     grid=(draftTiles||privCards.length)
@@ -8298,7 +8537,7 @@ function renderProfile(){
       return (b.pinned?1:0)-(a.pinned?1:0)});
     grid=shownVideos.length?shownVideos.map(function(v){
       return '<button type="button" data-grid-video="'+esc(v.title)+
-        '" aria-label="'+esc(v.title)+'">'+
+        '" aria-label="'+esc(cleanGridTitle(v.title)||"Video")+'">'+
         (v.pinned?'<span class="pin-mark">📌 Pinned</span>':"")+
         gridThumbHtml(v.url,v.title)+
         viewsSpan(cardViews(findCard(v.title,"me")))+'</button>';
@@ -8306,11 +8545,10 @@ function renderProfile(){
     :reelsGridEmpty();
   }else{
     grid=LESSONS.length?LESSONS.map(function(l,i){
-      var g=THUMB_GRADS[i%THUMB_GRADS.length];
       return '<button type="button" data-grid-video="'+esc(l.title)+
-        '" aria-label="'+esc(l.title)+'">'+
-        '<span class="thumb" style="background:linear-gradient(150deg,'+g[0]+','+g[1]+')">'+
-        esc(l.title)+'</span>'+viewsSpan(cardViews(findCard(l.title)))+'</button>';
+        '" aria-label="'+esc(cleanGridTitle(l.title)||"Video")+'">'+
+        gridThumbHtml(l.videoUrl||l.url||"",l.title)+
+        viewsSpan(cardViews(findCard(l.title)))+'</button>';
     }).join("")
     :reelsGridEmpty();
   }
@@ -8420,6 +8658,7 @@ function renderProfile(){
         '<button class="btn ghost" type="button" data-p-me>'+esc(pt("myProfile"))+'</button></div>')+
     '</div>'+
   '</div>';
+  observeGridVideos($("profileBody"));
 }
 $("profileBody").addEventListener("click",function(e){
   if(e.target.closest("[data-theme-toggle]")){
@@ -18899,6 +19138,9 @@ async function publishReel(){
     /* 📍 Bakka maxxansaa hayyama waliin fudhadhu — upload waliin
        wal faana deema, maxxansi hin turu. */
     var locPromise=barakaReelLocation();
+    /* 🎬 Thumbnail video haaraa: maxxansa waliin kuufama, tile
+       Profile/Discover suuraa qofa fe'a (video guutuu miti). */
+    var thumbPromise=makeVideoThumb(localUrl);
     try{
       /* Session haaromsi: token dhumee yoo jiraate upload
          RLS dhaan kufee sababni hin mul'atu ture. */
@@ -18964,6 +19206,18 @@ async function publishReel(){
       if(ins.error)throw ins.error;
       reelId=ins.data&&ins.data.id?String(ins.data.id):"";
       saved=true;pendingReelUpload=null;
+      try{
+        var th=await thumbPromise;
+        if(th&&th.blob){
+          if(th.dataUrl)feedThumbs[feedThumbKey(videoUrl)]=th.dataUrl;
+          gridThumbBackfill[feedThumbKey(videoUrl)]=true;
+          await Promise.race([
+            sb.storage.from("reels").upload(storagePath+".thumb.jpg",
+              th.blob,{contentType:"image/jpeg",upsert:true,
+                cacheControl:"31536000"}),
+            new Promise(function(r){setTimeout(r,6000)})]);
+        }
+      }catch(e){}
       /* 📍 Biyyaa/magaalaa/bakka abbaa qofaaf kuusi — yoo kufe
          maxxansi hin kufu. */
       await barakaSaveReelLocation(reelId,uid,locPromise);
@@ -20059,9 +20313,11 @@ function discoverGridHtml(){
       'Reels (+) tuqiitii video galchi — asitti mul\'ata.'+
       '<br><button class="btn tiktok" type="button" data-disc-reels>🎬 Reels Galchi (+)</button></div>';
   return '<div class="disc-grid">'+cards.map(function(c){
-    return '<button type="button" data-disc-video="'+esc(c.dataset.title)+'">'+
+    var ct=cleanGridTitle(c.dataset.title);
+    return '<button type="button" data-disc-video="'+esc(c.dataset.title)+
+      '" aria-label="'+esc(ct||"Video")+'">'+
       gridThumbHtml(c.dataset.videoUrl,c.dataset.title)+
-      '<span class="g-meta">'+esc(c.dataset.title)+' · 👁 '+(c.dataset.views||0)+
+      '<span class="g-meta">'+(ct?esc(ct)+' · ':"")+'▶ '+(c.dataset.views||0)+
       '</span></button>';
   }).join("")+'</div>';
 }
@@ -20132,10 +20388,12 @@ function renderDiscover(){
     '<div id="discGridWrap">'+discoverGridHtml()+'</div>'+
     '<p class="session-note" style="margin:18px 0 0">🔎 Discover kun video fuula kana irratti jiru qofa agarsiisa — server hin jiru.</p>'+
   '</div>';
+  observeGridVideos($("discoverBody"));
   var input=$("discSearch");
   input.addEventListener("input",function(){
     discoverQuery=this.value;
     $("discGridWrap").innerHTML=discoverGridHtml();
+    observeGridVideos($("discGridWrap"));
     var pw=$("discPeopleWrap");
     if(pw)pw.innerHTML=discoverPeopleHtml();
   });
