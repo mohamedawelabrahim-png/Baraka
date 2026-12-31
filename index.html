@@ -841,9 +841,10 @@ body.baraka-dark .invite-status{color:#3ddc97}
 .live-gear{border:0;background:rgba(255,255,255,.14);color:#fff;width:38px;height:38px;
   border-radius:50%;display:grid;place-items:center;padding:0;flex:none}
 .live-gear svg{width:21px;height:21px}
-.live-gridwrap{position:relative;flex:none;height:clamp(252px,46dvh,470px);
-  margin:0 6px;display:grid;grid-template-columns:repeat(4,1fr);
-  grid-template-rows:1.95fr 1fr 1fr;gap:5px;grid-auto-flow:dense}
+.live-gridwrap{position:relative;flex:none;height:clamp(300px,54dvh,540px);
+  width:min(calc(100% - 12px),560px);margin:0 auto;display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:2.7fr .85fr .85fr;gap:5px;grid-auto-flow:dense}
 #liveJitsiBox{grid-column:span 4;grid-row:span 3;min-height:0;min-width:0;
   background:#1d1d1f;border-radius:9px;overflow:hidden}
 #liveJitsiBox iframe{width:100%;height:100%;border:0;display:block}
@@ -883,7 +884,7 @@ body.baraka-dark .invite-status{color:#3ddc97}
    dhufnaan qofa golee gubbaa-bitaa xiqqaan (badge Host jala)
    bakka logo server sana eega — fuula/room namaa hin cufu. */
 .live-hostlabel{position:absolute;z-index:8;left:8px;
-  top:calc((100% - 10px)*.4937 - 40px);max-width:calc(50% - 16px);
+  top:calc((100% - 10px)*.6136 - 40px);max-width:calc(50% - 16px);
   display:none;align-items:center;gap:7px;padding:4px 11px 4px 4px;
   background:rgba(0,0,0,.55);border-radius:999px;color:#fff;
   pointer-events:none;backdrop-filter:blur(4px)}
@@ -902,9 +903,9 @@ body.baraka-dark .invite-status{color:#3ddc97}
   .live-hostlabel{top:36px}
 .live-gridwrap .live-profiletile.on ~ .live-hostlabel{display:none!important}
 .live-cornerguard{position:absolute;z-index:7;top:0;left:0;
-  width:96px;height:32px;background:#1d1d1f;
-  border-radius:9px 0 12px 0;display:none;pointer-events:none}
-.live-gridwrap.joined:not([data-n="0"]):not([data-n="1"])
+  width:min(208px,62%);height:86px;background:#17181a;
+  border-radius:9px 0 16px 0;display:none;pointer-events:none}
+.live-gridwrap.joined:not([data-n="0"])
   .live-cornerguard{display:block}
 /* Haguuggaa yeroo LIVE banamu: logo B, maqaa Baraka, barreeffamni
    "LIVE banamaa jira…" fi spinner delete ta'aniiru, lammata hin
@@ -930,12 +931,13 @@ body.baraka-dark .invite-status{color:#3ddc97}
    Server tile xiqqaa keessatti video ofii dhoksuu danda'a ture —
    kanaaf Host yeroo kophaa jiru fuulli isaa asitti direct mul'ata.
    Guest yoo seene (data-n>=2) kun dhokatee tile server mul'ata.
-   object-fit:contain — cover dhaan tile guutuun suuraa namaa
-   cinaa/gubbaa-jala muree zoom guddaa godha ture; contain
-   suuraa kaameraa guutuu muramuu malee normal agarsiisa. */
+   Tile Host/Guest dheeraa (portrait) dha, fuulli guutee mul'ata —
+   object-fit:cover, cinaa duwwaan (pillarbox) hin jiru. Mallattoo
+   server (logo + barreeffama systemli) golee gubbaa-bitaa
+   cornerguard guddaan cufa, badge Host isa irra jira. */
 .live-selfvideo{position:absolute;z-index:7;left:0;top:0;
-  width:calc(50% - 2.5px);height:calc((100% - 10px)*.4937);
-  object-fit:contain;object-position:center;border-radius:9px;
+  width:calc(50% - 2.5px);height:calc((100% - 10px)*.6136);
+  object-fit:cover;object-position:center;border-radius:9px;
   background:#1d1d1f;display:none;
   transform:scaleX(-1);pointer-events:none}
 .live-selfvideo.on{display:block}
@@ -945,7 +947,7 @@ body.baraka-dark .invite-status{color:#3ddc97}
    bakka Host/Guest mul'ata, camera hin banamu. Guest dhufnaan
    tile server irratti avatar profile kee mul'ata, kun dhokata. */
 .live-profiletile{position:absolute;z-index:6;left:0;top:0;
-  width:calc(50% - 2.5px);height:calc((100% - 10px)*.4937);
+  width:calc(50% - 2.5px);height:calc((100% - 10px)*.6136);
   border-radius:9px;background:#232326;display:none;place-items:center;
   overflow:hidden;pointer-events:none}
 .live-profiletile.on{display:grid}
@@ -961,9 +963,9 @@ body.baraka-dark .invite-status{color:#3ddc97}
   text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.8)}
 .live-profiletile .lp-mute{position:absolute;right:8px;bottom:7px;color:#ff8fa5}
 .live-profiletile .lp-mute svg{width:17px;height:17px;display:block}
-.call-brandcover{position:absolute;z-index:5;left:14px;
-  top:calc(70px + env(safe-area-inset-top,0px));width:178px;max-width:54%;
-  height:56px;display:none;align-items:center;gap:9px;padding:0 14px;
+.call-brandcover{position:absolute;z-index:5;left:10px;
+  top:calc(44px + env(safe-area-inset-top,0px));width:208px;max-width:62%;
+  height:76px;display:none;align-items:center;gap:9px;padding:0 14px;
   background:rgba(7,40,61,.92);border-radius:12px;color:#fff;
   font-family:Sora,sans-serif;font-weight:800;font-size:1.02rem;
   pointer-events:none}
@@ -9975,6 +9977,11 @@ function applyMyStage(on){
   liveStageDown=!on;
   if(liveStageDown===wasDown){
     if(on&&liveTurnId&&liveTurnId===liveMyId)autoUnmuteLiveMic();
+    if(on&&liveCamWanted&&!liveCamHold){
+      liveCamRetries=0;
+      setTimeout(function(){ensureLiveCam(liveSessionSeq)},500);
+      setTimeout(function(){ensureLiveCam(liveSessionSeq)},2200);
+    }
     renderLiveTurn();return;
   }
   if(liveStageDown){
@@ -9997,8 +10004,11 @@ function applyMyStage(on){
     toast("⬆ Host si ol galcheera — teessoo guest irra jirta, "+
       "mic kee banamaa jira — haasa'i!");
     setTimeout(function(){autoUnmuteLiveMic()},350);
-    if(liveCamWanted)
+    if(liveCamWanted){
+      liveCamRetries=0;
       setTimeout(function(){ensureLiveCam(liveSessionSeq)},700);
+      setTimeout(function(){ensureLiveCam(liveSessionSeq)},2400);
+    }
   }
   setLiveAvUI();syncLiveSelfUI();renderLiveTurn();sendMyMicState();
 }
@@ -11470,7 +11480,8 @@ function joinLive(code,name,mode,opts){
       enableWelcomePage:false,enableClosePage:false,
       dynamicBrandingUrl:"",defaultLogoUrl:"",
       startWithAudioMuted:liveMicMuted,startWithVideoMuted:liveCamOff,
-      disableTileView:false,tileView:{numberOfVisibleTiles:13},
+      disableTileView:false,tileView:{numberOfVisibleTiles:13,disableTileEnlargement:false},
+      filmStrip:{disabled:true,disableStageFilmstrip:true},
       disableSelfView:false,filmStripOnly:false,
       hideDominantSpeakerBadge:true,
       /* Camera config salphaa akka Call: resolution/constraints/
@@ -11502,7 +11513,7 @@ function joinLive(code,name,mode,opts){
       SHOW_BRAND_WATERMARK:false,SHOW_POWERED_BY:false,
       DEFAULT_LOGO_URL:"",DEFAULT_WELCOME_PAGE_LOGO_URL:"",
       JITSI_WATERMARK_LINK:"",BRAND_WATERMARK_LINK:"",
-      APP_NAME:"Baraka",PROVIDER_NAME:"Baraka",HIDE_DEEP_LINKING_LOGO:true,
+      APP_NAME:"Baraka",NATIVE_APP_NAME:"Baraka",PROVIDER_NAME:"Baraka",HIDE_DEEP_LINKING_LOGO:true,
       SHOW_PROMOTIONAL_CLOSE_PAGE:false,HIDE_INVITE_MORE_HEADER:true,
       SHOW_CHROME_EXTENSION_BANNER:false,MOBILE_APP_PROMO:false,
       AUTHENTICATION_ENABLE:false,
@@ -11517,7 +11528,7 @@ function joinLive(code,name,mode,opts){
       DISABLE_DOMINANT_SPEAKER_INDICATOR:true,
       TILE_VIEW_MAX_COLUMNS:4,
       /* Video guutuun akka fit ta'u — muramee zoom akka hin taane */
-      VIDEO_LAYOUT_FIT:"both",
+      VIDEO_LAYOUT_FIT:"width",
       DEFAULT_BACKGROUND:"#1d1d1f"
     }
   });
@@ -11588,6 +11599,15 @@ function joinLive(code,name,mode,opts){
       });
       if(liveTurnId&&liveTurnId===liveMyId&&!liveStageDown)
         setTimeout(function(){autoUnmuteLiveMic()},500);
+      /* Guest fuula isaa host haa argu, hostis guest haa argu:
+         video filatte yoo ta'e camera seenaan booda ofumaan
+         banama (profile qofa filatte yoo ta'e suuraan profile
+         qofti mul'ata). Seenuun dafee ta'a — camera booda bana. */
+      if(liveCamWanted&&!liveStageDown){
+        liveCamRetries=0;
+        setTimeout(function(){ensureLiveCam(token)},1000);
+        setTimeout(function(){ensureLiveCam(token)},2800);
+      }
       /* Lakkoofsa dura ergite (seenuu dura / retry booda):
          amma seennaan gaaffiin host bira deebi'ee ga'a,
          card ⬆ Ol galchi tokko qofa mul'ata */
@@ -11891,8 +11911,11 @@ function joinLive(code,name,mode,opts){
              tuquu hin eegdu. Hayyama yoo gaafate Allow tuqi. */
           liveGuestMicManualOff=false;
           autoUnmuteLiveMic();
-          if(liveCamWanted)
+          if(liveCamWanted){
+            liveCamRetries=0;
             setTimeout(function(){ensureLiveCam(liveSessionSeq)},700);
+            setTimeout(function(){ensureLiveCam(liveSessionSeq)},2400);
+          }
         }else if(!liveMicMuted){
           if(liveApi){
             try{liveApi.executeCommand("toggleAudio")}catch(err){}
@@ -16603,7 +16626,9 @@ function joinRoomEmbedded(room,name,video){
     parentNode:box,width:"100%",height:"100%",
     userInfo:{displayName:name},
     configOverwrite:{
-      prejoinConfig:{enabled:false},disableDeepLinking:true,
+      prejoinConfig:{enabled:false},prejoinPageEnabled:false,
+      disableDeepLinking:true,
+      lobby:{autoKnock:true},hideLobbyButton:true,enableLobbyChat:false,
       enableWelcomePage:false,enableClosePage:false,
       dynamicBrandingUrl:"",defaultLogoUrl:"",
       startWithAudioMuted:false,startWithVideoMuted:!video,
@@ -16618,11 +16643,11 @@ function joinRoomEmbedded(room,name,video){
       SHOW_BRAND_WATERMARK:false,SHOW_POWERED_BY:false,
       DEFAULT_LOGO_URL:"",DEFAULT_WELCOME_PAGE_LOGO_URL:"",
       JITSI_WATERMARK_LINK:"",BRAND_WATERMARK_LINK:"",
-      APP_NAME:"Baraka",PROVIDER_NAME:"Baraka",HIDE_DEEP_LINKING_LOGO:true,
+      APP_NAME:"Baraka",NATIVE_APP_NAME:"Baraka",PROVIDER_NAME:"Baraka",HIDE_DEEP_LINKING_LOGO:true,
       SHOW_PROMOTIONAL_CLOSE_PAGE:false,HIDE_INVITE_MORE_HEADER:true,
       DISABLE_JOIN_LEAVE_NOTIFICATIONS:true,
       /* Video guutuun akka fit ta'u — muramee zoom akka hin taane */
-      VIDEO_LAYOUT_FIT:"both",
+      VIDEO_LAYOUT_FIT:"height",
       DEFAULT_BACKGROUND:"#073d5e"
     }
   });
