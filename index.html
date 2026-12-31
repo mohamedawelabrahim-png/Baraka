@@ -3068,12 +3068,6 @@ window.__barakaDark===false?"app-light":"app-dark");</script>
   <!-- ===== SHORT VIDEO akka TikTok — addunyaa guutuu ===== -->
   <section class="view on" id="viewShorts" aria-label="Reels Baraka">
     <div class="feed" id="feed">
-      <div class="feed-empty" id="feedEmpty" hidden>
-        <span class="fe-plus" aria-hidden="true">+</span>
-        <h2 data-i18n="feedEmptyTitle">Amma Reels hin jiru</h2>
-        <p data-i18n="feedEmptySub">(+) tuqiitii kaameraadhaan of waraabi ykn video galchi — asitti mul'ata.</p>
-        <button type="button" id="feedEmptyReels" data-i18n="feedEmptyBtn">🎬 Reels Galchi (+)</button>
-      </div>
     </div>
     <div class="feed-top">
       <button class="live-pill" id="livePill" type="button" aria-label="Guest LIVE akka TikTok"><i></i>LIVE</button>
@@ -4297,7 +4291,7 @@ function flashCopied(btn,label){var old=btn.textContent;btn.textContent=label;bt
 
 /* ---------- afaan addunyaa: Afaan Oromoo / English / عربي ---------- */
 var I18N={
-en:{following:"Following",foryou:"For You",searchPh:"Search Reels…",feedEmptyTitle:"No Reels yet",feedEmptySub:"Tap (+) to record yourself with the camera or upload a video — it will appear here.",feedEmptyBtn:"🎬 Upload Reels (+)",close:"Close",
+en:{following:"Following",foryou:"For You",searchPh:"Search Reels…",close:"Close",
 callTitle:"Call",worldwide:"Choose a Baraka friend contact and call",
 videoCall:"Video Call",audioCall:"Audio Call",installTitle:"📲 Download Baraka",
 yourName:"Your name",yourCode:"🔐 Code sent to you",endCall:"📴 End Call",
@@ -4368,7 +4362,7 @@ liveStart:"🔴 Start LIVE",liveGuestTitle:"👥 Join a LIVE as Guest",
 liveJoin:"👥 Join Guest LIVE",
 liveNote:"🔔 The host gets notifications only while Baraka is open in the LIVE.",
 liveChatPh:"Write a comment…",liveEnd:"End"},
-ar:{following:"أتابع",foryou:"لك",searchPh:"ابحث في Reels…",feedEmptyTitle:"لا Reels بعد",feedEmptySub:"اضغط (+) لتسجيل نفسك بالكاميرا أو رفع فيديو — سيظهر هنا.",feedEmptyBtn:"🎬 رفع Reels (+)",close:"إغلاق",
+ar:{following:"أتابع",foryou:"لك",searchPh:"ابحث في Reels…",close:"إغلاق",
 callTitle:"المكالمة",worldwide:"اختر جهة اتصال من أصدقاء Baraka واتصل",
 videoCall:"مكالمة فيديو",audioCall:"مكالمة صوتية",installTitle:"📲 حمّل تطبيق Baraka",
 yourName:"اسمك",yourCode:"🔐 الرمز المرسل إليك",endCall:"📴 إنهاء المكالمة",
@@ -7109,7 +7103,6 @@ function syncFeedEmpty(){
   var searching=$("searchBar")&&$("searchBar").classList.contains("on");
   if(e)e.hidden=anyVisible||searching||!sbReelsTried;
 }
-$("feedEmptyReels").addEventListener("click",function(){openReelsUpload()});
 syncFeedEmpty();
 /* App irraa ba'ee deebi'inaan, ykn internet deebi'inaan,
    video taphataa ture bakka dhaabbatetti ofumaan itti fufa. */
@@ -8086,7 +8079,7 @@ var PT={
    emptyFollowing:"Amma nama hin hordofne. @Baraka hordofiitii asitti argi.",
    emptyFollowers:"Amma hordoftoonni hin jiran. Profile kee qoodi, Reels galchi, LIVE jalqabi — namoonni si hordofu.",
    emptyLikes:"Amma like hin goone. Feed irratti ❤️ tuqi yookiin video lama tuqi.",
-   likedVideos:"Video jaallatte",sessionNote:"❤️ Like, 💬 comment, 🔖 favorite, 👥 follow fi 👁 view server Baraka irratti kuufamu — fuula cuftee yoo bantus ni jiraatu.",
+   likedVideos:"Video jaallatte",
    photoAdd:"📷 Suuraa profile dabali",photoChange:"📷 Suuraa profile jijjiiri",photoTitle:"Suuraa Profile",
    photoTake:"📷 Suuraa kaasi (kaameraa)",photoGallery:"🖼 Gallery irraa filadhu",photoRemove:"🗑 Suuraa baasi",
    photoCancel:"Dhiisi",photoSave:"✓ Olkaa'i",photoEdit:"Suuraa sirreessi",photoZoom:"Guddina",
@@ -8105,7 +8098,7 @@ var PT={
    emptyFollowing:"You are not following anyone yet. Follow @Baraka and see them here.",
    emptyFollowers:"No followers yet. Share your profile, upload Reels and go LIVE — people will follow you.",
    emptyLikes:"No likes yet. Tap ❤️ in the feed or double-tap a video.",
-   likedVideos:"Videos you liked",sessionNote:"❤️ Likes, 💬 comments, 🔖 favorites, 👥 follows and 👁 views are saved on the Baraka server — they stay after you close the page.",
+   likedVideos:"Videos you liked",
    photoAdd:"📷 Add profile photo",photoChange:"📷 Change profile photo",photoTitle:"Profile Photo",
    photoTake:"📷 Take photo (camera)",photoGallery:"🖼 Choose from gallery",photoRemove:"🗑 Remove photo",
    photoCancel:"Cancel",photoSave:"✓ Save",photoEdit:"Adjust photo",photoZoom:"Zoom",
@@ -8124,7 +8117,7 @@ var PT={
    emptyFollowing:"لا تتابع أحداً بعد. تابع @Baraka وستراه هنا.",
    emptyFollowers:"لا متابعون بعد. شارك ملفك وارفع Reels وابدأ بثاً — سيتابعك الناس.",
    emptyLikes:"لا إعجاب بعد. اضغط ❤️ في الخلاصة أو انقر الفيديو مرتين.",
-   likedVideos:"الفيديوهات التي أعجبتك",sessionNote:"❤️ الإعجاب و💬 التعليقات و🔖 المفضلة و👥 المتابعة و👁 المشاهدات محفوظة على خادم Baraka — تبقى بعد إغلاق الصفحة.",
+   likedVideos:"الفيديوهات التي أعجبتك",
    photoAdd:"📷 أضف صورة الملف",photoChange:"📷 غيّر صورة الملف",photoTitle:"صورة الملف",
    photoTake:"📷 التقط صورة (الكاميرا)",photoGallery:"🖼 اختر من المعرض",photoRemove:"🗑 احذف الصورة",
    photoCancel:"إلغاء",photoSave:"✓ حفظ",photoEdit:"ضبط الصورة",photoZoom:"التكبير",
@@ -8425,7 +8418,6 @@ function renderProfile(){
         (myPhotoUrl?'<img src="'+esc(myPhotoUrl)+'" alt="">':emptyAva())+'</span>'+
         '<span class="grow"><b>'+esc(pt("myProfile"))+'</b><span>'+esc(myHandle())+'</span></span>'+
         '<button class="btn ghost" type="button" data-p-me>'+esc(pt("myProfile"))+'</button></div>')+
-    '<p class="session-note">'+esc(pt("sessionNote"))+'</p>'+
     '</div>'+
   '</div>';
 }
